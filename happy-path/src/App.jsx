@@ -1614,6 +1614,23 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
                     >
                       {favoritedPlans.includes(plan.id) ? '♥' : '♡'}
                     </button>
+                    <button
+                      onClick={() => {
+                        setSavedPlans(savedPlans.filter(p => p.id !== plan.id))
+                        setFavoritedPlans(favoritedPlans.filter(id => id !== plan.id))
+                      }}
+                      style={{
+                        background: 'none',
+                        border: 'none',
+                        fontSize: 16,
+                        cursor: 'pointer',
+                        padding: 0,
+                        color: C.muted,
+                      }}
+                      title="Delete"
+                    >
+                      🗑️
+                    </button>
                   </div>
                 </div>
               ))

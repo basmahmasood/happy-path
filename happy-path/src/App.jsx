@@ -1475,6 +1475,7 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
         setShowConfirmation(false)
         setSavedPlans([...savedPlans, plan])
         setStep('preview')
+        setActiveTab('yourplans') // Switch to Your Plans tab
       }, 1500)
     }
   }

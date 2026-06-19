@@ -8,24 +8,24 @@ export default function PrivatePublicToggle({ isPublic, onChange, size = 'normal
   // Size presets
   const sizes = {
     normal: {
-      containerGap: 16,
-      labelFontSize: 12,
-      labelMinWidth: 54,
-      toggleWidth: 56,
-      toggleHeight: 32,
-      thumbWidth: 26,
-      thumbHeight: 26,
-      thumbTranslateX: 28,
+      containerGap: 12,
+      labelFontSize: 11,
+      labelMinWidth: 50,
+      toggleWidth: 60,
+      toggleHeight: 28,
+      thumbWidth: 24,
+      thumbHeight: 24,
+      thumbTranslateX: 32,
     },
     small: {
       containerGap: 10,
       labelFontSize: 10,
       labelMinWidth: 40,
-      toggleWidth: 44,
+      toggleWidth: 50,
       toggleHeight: 24,
       thumbWidth: 20,
       thumbHeight: 20,
-      thumbTranslateX: 20,
+      thumbTranslateX: 26,
     },
   };
 
@@ -54,7 +54,7 @@ export default function PrivatePublicToggle({ isPublic, onChange, size = 'normal
     position: 'relative',
     width: `${s.toggleWidth}px`,
     height: `${s.toggleHeight}px`,
-    borderRadius: '999px',
+    borderRadius: '14px',
     background: currentColor,
     border: 'none',
     cursor: 'pointer',

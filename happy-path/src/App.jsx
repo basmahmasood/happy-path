@@ -1468,6 +1468,7 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
         selectedDate,
         isPublic,
         createdAt: new Date(),
+        source: 'created',
       }
       setConfirmedPlan(plan)
       setShowConfirmation(true)
@@ -1536,14 +1537,22 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
         </div>
 
         {activeTab === 'yourplans' ? (
-          // Your Plans Tab Content
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          // Your Plans Tab Content with Sections
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             {savedPlans.length === 0 ? (
               <div style={{ fontSize: 13, color: C.muted, textAlign: 'center', padding: '20px' }}>
                 No plans yet. Create your first plan!
               </div>
             ) : (
-              savedPlans.map((plan) => (
+              <>
+                {/* Your Public Paths Section */}
+                {savedPlans.filter(p => p.source === 'created' && p.isPublic).length > 0 && (
+                  <div>
+                    <div style={{ fontSize: 12, fontWeight: 700, color: C.muted, marginBottom: 8, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                      Your Public Paths
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                      {savedPlans.filter(p => p.source === 'created' && p.isPublic).map((plan) => (
                 <div
                   key={plan.id}
                   style={{
@@ -1633,7 +1642,308 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
                     </button>
                   </div>
                 </div>
-              ))
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Your Private Paths Section */}
+                {savedPlans.filter(p => p.source === 'created' && !p.isPublic).length > 0 && (
+                  <div>
+                    <div style={{ fontSize: 12, fontWeight: 700, color: C.muted, marginBottom: 8, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                      Your Private Paths
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                      {savedPlans.filter(p => p.source === 'created' && !p.isPublic).map((plan) => (
+                <div
+                  key={plan.id}
+                  style={{
+                    background: C.card,
+                    borderRadius: 16,
+                    padding: 14,
+                    border: `1px solid ${C.border}`,
+                    boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'flex-start',
+                  }}
+                >
+                  <div style={{ flex: 1 }}>
+                    <div style={{ fontSize: 13, fontWeight: 700, color: C.text, marginBottom: 6 }}>
+                      {plan.startLocation || 'Choose start'} → {plan.endLocation}
+                    </div>
+                    <div style={{ fontSize: 12, color: C.muted }}>
+                      {formatDate(plan.selectedDate)} at {plan.selectedTime}
+                    </div>
+                    <div style={{ fontSize: 11, color: C.muted, marginTop: 4 }}>
+                      {plan.isPublic ? '👥 Public' : '🔒 Private'}
+                    </div>
+                  </div>
+                  <div style={{ display: 'flex', gap: 8, marginLeft: 12, flexShrink: 0 }}>
+                    <button
+                      onClick={() => {
+                        setStartLocation(plan.startLocation)
+                        setEndLocation(plan.endLocation)
+                        setSelectedTime(plan.selectedTime)
+                        setSelectedDate(plan.selectedDate)
+                        setIsPublic(plan.isPublic)
+                        setActiveTab('create')
+                      }}
+                      style={{
+                        background: 'none',
+                        border: 'none',
+                        fontSize: 16,
+                        cursor: 'pointer',
+                        padding: 0,
+                      }}
+                      title="Edit"
+                    >
+                      ✏️
+                    </button>
+                    <button
+                      onClick={() => {
+                        if (favoritedPlans.includes(plan.id)) {
+                          setFavoritedPlans(favoritedPlans.filter(id => id !== plan.id))
+                        } else {
+                          setFavoritedPlans([...favoritedPlans, plan.id])
+                        }
+                      }}
+                      style={{
+                        background: favoritedPlans.includes(plan.id) ? '#FFD4E8' : 'none',
+                        border: `1px solid ${favoritedPlans.includes(plan.id) ? '#FF7EC8' : C.border}`,
+                        borderRadius: 10,
+                        width: 36,
+                        height: 36,
+                        fontSize: 16,
+                        cursor: 'pointer',
+                        color: favoritedPlans.includes(plan.id) ? '#FF7EC8' : C.muted,
+                      }}
+                      title="Favorite"
+                    >
+                      {favoritedPlans.includes(plan.id) ? '♥' : '♡'}
+                    </button>
+                    <button
+                      onClick={() => {
+                        setSavedPlans(savedPlans.filter(p => p.id !== plan.id))
+                        setFavoritedPlans(favoritedPlans.filter(id => id !== plan.id))
+                      }}
+                      style={{
+                        background: 'none',
+                        border: 'none',
+                        fontSize: 16,
+                        cursor: 'pointer',
+                        padding: 0,
+                        color: C.muted,
+                      }}
+                      title="Delete"
+                    >
+                      🗑️
+                    </button>
+                  </div>
+                </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Event Paths Section */}
+                {savedPlans.filter(p => p.source === 'event').length > 0 && (
+                  <div>
+                    <div style={{ fontSize: 12, fontWeight: 700, color: C.muted, marginBottom: 8, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                      Event Paths
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                      {savedPlans.filter(p => p.source === 'event').map((plan) => (
+                <div
+                  key={plan.id}
+                  style={{
+                    background: C.card,
+                    borderRadius: 16,
+                    padding: 14,
+                    border: `1px solid ${C.border}`,
+                    boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'flex-start',
+                  }}
+                >
+                  <div style={{ flex: 1 }}>
+                    <div style={{ fontSize: 13, fontWeight: 700, color: C.text, marginBottom: 6 }}>
+                      {plan.startLocation || 'Choose start'} → {plan.endLocation}
+                    </div>
+                    <div style={{ fontSize: 12, color: C.muted }}>
+                      {formatDate(plan.selectedDate)} at {plan.selectedTime}
+                    </div>
+                    <div style={{ fontSize: 11, color: C.muted, marginTop: 4 }}>
+                      📅 From Event
+                    </div>
+                  </div>
+                  <div style={{ display: 'flex', gap: 8, marginLeft: 12, flexShrink: 0 }}>
+                    <button
+                      onClick={() => {
+                        setStartLocation(plan.startLocation)
+                        setEndLocation(plan.endLocation)
+                        setSelectedTime(plan.selectedTime)
+                        setSelectedDate(plan.selectedDate)
+                        setIsPublic(plan.isPublic)
+                        setActiveTab('create')
+                      }}
+                      style={{
+                        background: 'none',
+                        border: 'none',
+                        fontSize: 16,
+                        cursor: 'pointer',
+                        padding: 0,
+                      }}
+                      title="Edit"
+                    >
+                      ✏️
+                    </button>
+                    <button
+                      onClick={() => {
+                        if (favoritedPlans.includes(plan.id)) {
+                          setFavoritedPlans(favoritedPlans.filter(id => id !== plan.id))
+                        } else {
+                          setFavoritedPlans([...favoritedPlans, plan.id])
+                        }
+                      }}
+                      style={{
+                        background: favoritedPlans.includes(plan.id) ? '#FFD4E8' : 'none',
+                        border: `1px solid ${favoritedPlans.includes(plan.id) ? '#FF7EC8' : C.border}`,
+                        borderRadius: 10,
+                        width: 36,
+                        height: 36,
+                        fontSize: 16,
+                        cursor: 'pointer',
+                        color: favoritedPlans.includes(plan.id) ? '#FF7EC8' : C.muted,
+                      }}
+                      title="Favorite"
+                    >
+                      {favoritedPlans.includes(plan.id) ? '♥' : '♡'}
+                    </button>
+                    <button
+                      onClick={() => {
+                        setSavedPlans(savedPlans.filter(p => p.id !== plan.id))
+                        setFavoritedPlans(favoritedPlans.filter(id => id !== plan.id))
+                      }}
+                      style={{
+                        background: 'none',
+                        border: 'none',
+                        fontSize: 16,
+                        cursor: 'pointer',
+                        padding: 0,
+                        color: C.muted,
+                      }}
+                      title="Delete"
+                    >
+                      🗑️
+                    </button>
+                  </div>
+                </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Neighbors walk Paths Section */}
+                {savedPlans.filter(p => p.source === 'joined_walk').length > 0 && (
+                  <div>
+                    <div style={{ fontSize: 12, fontWeight: 700, color: C.muted, marginBottom: 8, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                      Neighbors walk Paths
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                      {savedPlans.filter(p => p.source === 'joined_walk').map((plan) => (
+                <div
+                  key={plan.id}
+                  style={{
+                    background: C.card,
+                    borderRadius: 16,
+                    padding: 14,
+                    border: `1px solid ${C.border}`,
+                    boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'flex-start',
+                  }}
+                >
+                  <div style={{ flex: 1 }}>
+                    <div style={{ fontSize: 13, fontWeight: 700, color: C.text, marginBottom: 6 }}>
+                      {plan.startLocation || 'Choose start'} → {plan.endLocation}
+                    </div>
+                    <div style={{ fontSize: 12, color: C.muted }}>
+                      {formatDate(plan.selectedDate)} at {plan.selectedTime}
+                    </div>
+                    <div style={{ fontSize: 11, color: C.muted, marginTop: 4 }}>
+                      👥 Joined {plan.walkHost}'s walk
+                    </div>
+                  </div>
+                  <div style={{ display: 'flex', gap: 8, marginLeft: 12, flexShrink: 0 }}>
+                    <button
+                      onClick={() => {
+                        setStartLocation(plan.startLocation)
+                        setEndLocation(plan.endLocation)
+                        setSelectedTime(plan.selectedTime)
+                        setSelectedDate(plan.selectedDate)
+                        setIsPublic(plan.isPublic)
+                        setActiveTab('create')
+                      }}
+                      style={{
+                        background: 'none',
+                        border: 'none',
+                        fontSize: 16,
+                        cursor: 'pointer',
+                        padding: 0,
+                      }}
+                      title="Edit"
+                    >
+                      ✏️
+                    </button>
+                    <button
+                      onClick={() => {
+                        if (favoritedPlans.includes(plan.id)) {
+                          setFavoritedPlans(favoritedPlans.filter(id => id !== plan.id))
+                        } else {
+                          setFavoritedPlans([...favoritedPlans, plan.id])
+                        }
+                      }}
+                      style={{
+                        background: favoritedPlans.includes(plan.id) ? '#FFD4E8' : 'none',
+                        border: `1px solid ${favoritedPlans.includes(plan.id) ? '#FF7EC8' : C.border}`,
+                        borderRadius: 10,
+                        width: 36,
+                        height: 36,
+                        fontSize: 16,
+                        cursor: 'pointer',
+                        color: favoritedPlans.includes(plan.id) ? '#FF7EC8' : C.muted,
+                      }}
+                      title="Favorite"
+                    >
+                      {favoritedPlans.includes(plan.id) ? '♥' : '♡'}
+                    </button>
+                    <button
+                      onClick={() => {
+                        setSavedPlans(savedPlans.filter(p => p.id !== plan.id))
+                        setFavoritedPlans(favoritedPlans.filter(id => id !== plan.id))
+                      }}
+                      style={{
+                        background: 'none',
+                        border: 'none',
+                        fontSize: 16,
+                        cursor: 'pointer',
+                        padding: 0,
+                        color: C.muted,
+                      }}
+                      title="Delete"
+                    >
+                      🗑️
+                    </button>
+                  </div>
+                </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </>
             )}
           </div>
         ) : (

@@ -1498,10 +1498,10 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
             onClick={() => {
               setActiveTab('create')
               setStep('form')
-              setStartLocation(null)
-              setEndLocation(null)
-              setSelectedTime(null)
-              setSelectedDate(null)
+              setStartLocation('')
+              setEndLocation('')
+              setSelectedTime('10:30 AM')
+              setSelectedDate('2026-05-08')
             }}
             style={{
               flex: 1,
@@ -1731,10 +1731,10 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
             onClick={() => {
               setActiveTab('create')
               setStep('form')
-              setStartLocation(null)
-              setEndLocation(null)
-              setSelectedTime(null)
-              setSelectedDate(null)
+              setStartLocation('')
+              setEndLocation('')
+              setSelectedTime('10:30 AM')
+              setSelectedDate('2026-05-08')
             }}
             style={{
               flex: 1,

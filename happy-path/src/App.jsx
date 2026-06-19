@@ -1430,7 +1430,7 @@ const primaryButtonStyle = {
   transition: 'all 0.2s',
 }
 
-function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPlans = [], setSavedPlans = () => {}, favoritedPlans = [], setFavoritedPlans = () => {}, initialTab = 'create', onInitialTabUsed = () => {} }) {
+function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPlans = [], setSavedPlans = () => {}, favoritedPlans = [], setFavoritedPlans = () => {}, initialTab = 'create', onInitialTabUsed = () => {}, planningFromEvent = false, setPlanningFromEvent = () => {} }) {
   const [step, setStep] = useState('form')
   const [activeTab, setActiveTab] = useState(initialTab) // 'create' or 'yourplans'
   const [startLocation, setStartLocation] = useState('')
@@ -1468,7 +1468,7 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
         selectedDate,
         isPublic,
         createdAt: new Date(),
-        source: 'created',
+        source: planningFromEvent ? 'event' : 'created',
       }
       setConfirmedPlan(plan)
       setShowConfirmation(true)
@@ -1477,6 +1477,9 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
         setSavedPlans([...savedPlans, plan])
         setStep('preview')
         setActiveTab('yourplans') // Switch to Your Plans tab
+        if (planningFromEvent) {
+          setPlanningFromEvent(false) // Reset the flag
+        }
       }, 1500)
     }
   }
@@ -3204,6 +3207,7 @@ export default function App() {
   const [savedEvents, setSavedEvents] = useState([]) // Saved events for profile
   const [pathStartLocation, setPathStartLocation] = useState(null)
   const [pathEndLocation, setPathEndLocation] = useState(null)
+  const [planningFromEvent, setPlanningFromEvent] = useState(false) // Track if planning from an event
   const [savedSafeWalk, setSavedSafeWalk] = useState(null) // Safe walk added to home page
   const [savedPlans, setSavedPlans] = useState([]) // Plans saved from joining walks or creating plans
   const [favoritedPlans, setFavoritedPlans] = useState([]) // Plans marked as favorite
@@ -3406,6 +3410,7 @@ export default function App() {
               onPlanEvent={(location) => {
                 setActiveTab('plan')
                 setPathEndLocation(location)
+                setPlanningFromEvent(true)
               }}
               savedEvents={savedEvents}
               setSavedEvents={setSavedEvents}
@@ -3429,6 +3434,8 @@ export default function App() {
               setFavoritedPlans={setFavoritedPlans}
               initialTab={planTabToOpen}
               onInitialTabUsed={() => setPlanTabToOpen('create')}
+              planningFromEvent={planningFromEvent}
+              setPlanningFromEvent={setPlanningFromEvent}
             />
           ) : activeTab === 'neighbors' ? (
             <NeighborsView onJoinWalk={handleJoinWalk} />

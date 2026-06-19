@@ -1648,8 +1648,19 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
               </div>
             </div>
 
-            {/* Bottom section: Button + Toggle */}
+            {/* Bottom section: Toggle + Button */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12, paddingTop: 12, borderTop: `1px solid ${C.border}`, flexShrink: 0 }}>
+              {/* Private/Public Toggle Section - Left Aligned */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 6, justifyContent: 'flex-start', width: '100%' }}>
+                <div style={{ display: 'flex', justifyContent: 'flex-start' }}>
+                  <PrivatePublicToggle isPublic={isPublic} onChange={setIsPublic} size="small" />
+                </div>
+                {/* Privacy Description */}
+                <div style={{ fontSize: 11, color: C.muted }}>
+                  {isPublic ? 'Public — neighbors can see this planned walk.' : 'Private — only you will see this walk.'}
+                </div>
+              </div>
+
               {/* Set Path Button - Full Width */}
               <button
                 onClick={handleSetPath}
@@ -1668,16 +1679,6 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
               >
                 Set Path
               </button>
-
-              {/* Private/Public Toggle - Left Aligned */}
-              <div style={{ display: 'flex', justifyContent: 'flex-start', width: '100%' }}>
-                <PrivatePublicToggle isPublic={isPublic} onChange={setIsPublic} size="small" />
-              </div>
-
-              {/* Privacy Description */}
-              <div style={{ fontSize: 11, color: C.muted }}>
-                {isPublic ? 'Public — neighbors can see this planned walk.' : 'Private — only you will see this walk.'}
-              </div>
             </div>
           </div>
         )}

@@ -1806,12 +1806,14 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
               right: 50,
               background: 'none',
               border: 'none',
-              fontSize: 18,
+              fontSize: 16,
               cursor: 'pointer',
+              padding: 0,
               color: C.muted,
             }}
+            title="Edit"
           >
-            ✎
+            ✏️
           </button>
 
           {/* Save Icon */}
@@ -1827,12 +1829,14 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
               right: 16,
               background: 'none',
               border: 'none',
-              fontSize: 18,
+              fontSize: 16,
               cursor: 'pointer',
-              color: isSaved ? '#FF7EC8' : C.muted,
+              padding: 0,
+              color: C.muted,
             }}
+            title="Favorite"
           >
-            {isSaved ? '❤' : '🤍'}
+            {isSaved ? '♥' : '♡'}
           </button>
 
           <div style={{ fontSize: 14, fontWeight: 800, color: C.text, marginBottom: 12, paddingRight: 60 }}>

@@ -1,25 +1,85 @@
-/* iPhone 15 Pro Max Mockup Frame */
+/* Responsive Mobile Device Mockup */
 
 .mockup-wrapper {
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
   min-height: 100vh;
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   padding: 20px;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  gap: 20px;
+}
+
+.mockup-controls {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.15);
+  padding: 15px 25px;
+  border-radius: 12px;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+}
+
+.device-selector {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.device-selector label {
+  font-weight: 600;
+  color: white;
+  font-size: 14px;
+}
+
+.device-select {
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.1);
+  color: white;
+  font-weight: 500;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.2s ease;
+}
+
+.device-select:hover {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+.device-select:focus {
+  outline: none;
+  background: rgba(255, 255, 255, 0.25);
+  border-color: white;
+}
+
+.device-select option {
+  background: #667eea;
+  color: white;
+}
+
+.device-info {
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 13px;
+  font-weight: 500;
 }
 
 .mockup-container {
   perspective: 1000px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .phone-frame {
   position: relative;
-  width: 430px;
-  height: 932px;
   background: #000;
-  border-radius: 52px;
+  border-radius: 50px;
   border: 12px solid #1a1a1a;
   box-shadow:
     0 0 0 1px #333,

@@ -1861,16 +1861,6 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
           </div>
         )}
 
-        {/* SafeWalk Map Button */}
-        <button onClick={() => onNavigateToMap?.()} style={{
-          width: '100%',
-          ...primaryButtonStyle,
-          padding: '12px',
-          fontSize: 14,
-        }}>
-          View on SafeWalk map
-        </button>
-
         {/* View All Plans Button */}
         <button
           onClick={() => {

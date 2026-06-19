@@ -1,85 +1,25 @@
-/* Responsive Mobile Device Mockup */
+/* iPhone 15 Pro Max Fixed Mockup (430x932) */
 
 .mockup-wrapper {
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
   min-height: 100vh;
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   padding: 20px;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  gap: 20px;
-}
-
-.mockup-controls {
-  display: flex;
-  gap: 20px;
-  align-items: center;
-  background: rgba(255, 255, 255, 0.15);
-  padding: 15px 25px;
-  border-radius: 12px;
-  backdrop-filter: blur(10px);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
-}
-
-.device-selector {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.device-selector label {
-  font-weight: 600;
-  color: white;
-  font-size: 14px;
-}
-
-.device-select {
-  padding: 8px 12px;
-  border-radius: 8px;
-  border: 2px solid rgba(255, 255, 255, 0.3);
-  background: rgba(255, 255, 255, 0.1);
-  color: white;
-  font-weight: 500;
-  cursor: pointer;
-  font-family: inherit;
-  transition: all 0.2s ease;
-}
-
-.device-select:hover {
-  background: rgba(255, 255, 255, 0.2);
-  border-color: rgba(255, 255, 255, 0.5);
-}
-
-.device-select:focus {
-  outline: none;
-  background: rgba(255, 255, 255, 0.25);
-  border-color: white;
-}
-
-.device-select option {
-  background: #667eea;
-  color: white;
-}
-
-.device-info {
-  color: rgba(255, 255, 255, 0.9);
-  font-size: 13px;
-  font-weight: 500;
 }
 
 .mockup-container {
   perspective: 1000px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
 }
 
 .phone-frame {
   position: relative;
+  width: 430px;
+  height: 932px;
   background: #000;
-  border-radius: 50px;
+  border-radius: 52px;
   border: 12px solid #1a1a1a;
   box-shadow:
     0 0 0 1px #333,
@@ -142,65 +82,6 @@
   z-index: 999;
 }
 
-/* iPhone 15 Pro Max specific styling */
-.mockup-container.iphone-15-pro-max .phone-frame {
-  width: 430px;
-  height: 932px;
-}
-
-/* Responsive adjustments for different screen sizes */
-@media (max-width: 1200px) {
-  .mockup-wrapper {
-    min-height: auto;
-    padding: 10px;
-  }
-
-  .phone-frame {
-    transform: scale(0.85);
-    transform-origin: top center;
-  }
-}
-
-@media (max-width: 900px) {
-  .phone-frame {
-    transform: scale(0.7);
-    transform-origin: top center;
-  }
-}
-
-@media (max-width: 600px) {
-  .phone-frame {
-    transform: scale(0.5);
-    transform-origin: top center;
-  }
-}
-
-/* Portrait orientation on mobile */
-@media (max-width: 768px) {
-  .mockup-wrapper {
-    min-height: 100vh;
-    padding: 0;
-  }
-
-  .phone-frame {
-    width: 100%;
-    height: auto;
-    aspect-ratio: 430 / 932;
-    border-radius: 40px;
-    border: 8px solid #1a1a1a;
-    transform: none;
-  }
-}
-
-/* Light theme variant */
-.mockup-wrapper.light {
-  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
-}
-
-.mockup-wrapper.dark {
-  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
-}
-
 /* Animation: subtle phone rotate effect on load */
 @keyframes phoneEnter {
   from {
@@ -217,32 +98,6 @@
   animation: phoneEnter 0.6s ease-out;
 }
 
-/* Different iPhone models (for responsive testing) */
-.mockup-container.iphone-13 .phone-frame {
-  width: 390px;
-  height: 844px;
-}
-
-.mockup-container.iphone-13-mini .phone-frame {
-  width: 375px;
-  height: 812px;
-}
-
-.mockup-container.iphone-12-pro .phone-frame {
-  width: 390px;
-  height: 844px;
-}
-
-.mockup-container.iphone-14-pro-max .phone-frame {
-  width: 430px;
-  height: 932px;
-}
-
-.mockup-container.iphone-15-pro-max .phone-frame {
-  width: 430px;
-  height: 932px;
-}
-
 /* Ensure smooth scrolling and content visibility */
 .phone-screen::-webkit-scrollbar {
   width: 4px;
@@ -255,6 +110,15 @@
 .phone-screen::-webkit-scrollbar-thumb {
   background: rgba(0, 0, 0, 0.2);
   border-radius: 2px;
+}
+
+/* Light theme variant */
+.mockup-wrapper.light {
+  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+}
+
+.mockup-wrapper.dark {
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
 }
 
 /* Print styles for exporting as PDF/image */
@@ -273,7 +137,6 @@
     box-shadow:
       0 0 0 1px #333,
       0 2px 8px rgba(0, 0, 0, 0.1);
-    transform: none !important;
   }
 }
 

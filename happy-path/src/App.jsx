@@ -1650,25 +1650,31 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
 
             {/* Bottom section: Fixed Toggle + Button */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12, paddingTop: 12, borderTop: `1px solid ${C.border}`, flexShrink: 0 }}>
-              <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+              {/* Private/Public Toggle - Left Aligned */}
+              <div style={{ display: 'flex', justifyContent: 'flex-start', width: '100%' }}>
                 <PrivatePublicToggle isPublic={isPublic} onChange={setIsPublic} size="small" />
-                <button
-                  onClick={handleSetPath}
-                  disabled={!startLocation || !endLocation || !selectedTime || !selectedDate}
-                  style={{
-                    ...primaryButtonStyle,
-                    flex: 1,
-                    padding: '12px',
-                    fontSize: 13,
-                    background: startLocation && endLocation && selectedTime && selectedDate ? primaryButtonStyle.background : '#FFD4E8',
-                    cursor: startLocation && endLocation && selectedTime && selectedDate ? 'pointer' : 'not-allowed',
-                    opacity: startLocation && endLocation && selectedTime && selectedDate ? 1 : 0.6,
-                  }}
-                >
-                  Set Path
-                </button>
               </div>
 
+              {/* Set Path Button - Full Width */}
+              <button
+                onClick={handleSetPath}
+                disabled={!startLocation || !endLocation || !selectedTime || !selectedDate}
+                style={{
+                  ...primaryButtonStyle,
+                  width: '100%',
+                  padding: '14px',
+                  fontSize: 14,
+                  fontWeight: 700,
+                  background: startLocation && endLocation && selectedTime && selectedDate ? primaryButtonStyle.background : '#FFD4E8',
+                  cursor: startLocation && endLocation && selectedTime && selectedDate ? 'pointer' : 'not-allowed',
+                  opacity: startLocation && endLocation && selectedTime && selectedDate ? 1 : 0.6,
+                  borderRadius: 18,
+                }}
+              >
+                Set Path
+              </button>
+
+              {/* Privacy Description */}
               <div style={{ fontSize: 11, color: C.muted }}>
                 {isPublic ? 'Public — neighbors can see this planned walk.' : 'Private — only you will see this walk.'}
               </div>

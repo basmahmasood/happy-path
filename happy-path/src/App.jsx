@@ -1495,7 +1495,14 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
         {/* Tab Structure */}
         <div style={{ display: 'flex', gap: 8, borderBottom: `1px solid ${C.border}`, marginBottom: 8 }}>
           <button
-            onClick={() => setActiveTab('create')}
+            onClick={() => {
+              setActiveTab('create')
+              setStep('form')
+              setStartLocation(null)
+              setEndLocation(null)
+              setSelectedTime(null)
+              setSelectedDate(null)
+            }}
             style={{
               flex: 1,
               paddingBottom: 12,
@@ -1721,7 +1728,14 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
         {/* Tab Structure */}
         <div style={{ display: 'flex', gap: 8, borderBottom: `1px solid ${C.border}`, marginBottom: 8 }}>
           <button
-            onClick={() => setActiveTab('create')}
+            onClick={() => {
+              setActiveTab('create')
+              setStep('form')
+              setStartLocation(null)
+              setEndLocation(null)
+              setSelectedTime(null)
+              setSelectedDate(null)
+            }}
             style={{
               flex: 1,
               paddingBottom: 12,

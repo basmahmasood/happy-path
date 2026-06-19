@@ -1,0 +1,3380 @@
+import { useState, useEffect } from 'react'
+import LeafletMapView from './LeafletMapView'
+import SafeMapView from './SafeMapView'
+import PrivatePublicToggle from './PrivatePublicToggle'
+import ScrollableTimePicker from './ScrollableTimePicker'
+import RouteSelector from './RouteSelector'
+import logo from './assets/logo.png'
+import { sanJoseLandmarks, generateWaypointsBetween, calculateDistance, calculateSafetyScore, generatePOIAlongPath } from './locationData'
+import iconHome from './assets/home.svg'
+import iconNeighbors from './assets/neighbors.png'
+import iconPlan from './assets/plan.svg'
+import iconProfile from './assets/profile.svg'
+import iconMap from './assets/map.svg'
+import iconEvents from './assets/events.svg'
+// Profile pictures for Neighbors Screen
+import profilepic1 from '../hp_assets/profiles/profile picture 1.svg'
+import profilepic3 from '../hp_assets/profiles/profile picture 3.svg'
+import profilepic4 from '../hp_assets/profiles/profile picture 4.svg'
+import profilepic5 from '../hp_assets/profiles/profile picture 5.svg'
+import profilepic7 from '../hp_assets/profiles/profile picture 7.svg'
+import profilepic8 from '../hp_assets/profiles/profile picture 8.svg'
+import profilepic9 from '../hp_assets/profiles/profile picture 9.svg'
+import profilepic11 from '../hp_assets/profiles/profile picture 11.svg'
+import profilepic12 from '../hp_assets/profiles/profile picture 12.svg'
+import yourwalk from '../hp_assets/yourwalk.svg'
+// Predefined route map assets
+import mapScreenshot1 from '../hp_assets/maps/screenshot1.png'
+import mapScreenshot2 from '../hp_assets/maps/screenshot2.png'
+import mapScreenshot3 from '../hp_assets/maps/screenshot3.png'
+// Nearby right now card assets
+import farmerMarketSvg from '../hp_assets/welcome/farmer market.svg'
+import comedyNightSvg from '../hp_assets/welcome/Comedy Night.svg'
+import artWorkshopSvg from '../hp_assets/welcome/Art Workshop.svg'
+
+// ── Design Tokens ────────────────────────────────────────────────
+const C = {
+  bg: '#FAF8FF',
+  card: '#FFFFFF',
+  accent: '#FF7EC8',
+  accentPale: '#FFD4E8',
+  text: '#1D1D1D',
+  muted: '#777777',
+  border: '#EDD7F0',
+  teal: '#5B95FE',
+  pink: '#FF7EC8',
+  purple: '#D8A3FF',
+  blue: '#5B95FE',
+  green: '#987AE3',
+  orange: '#FF9F5A',
+}
+
+// ── Predefined Routes (Curated Figma Maps) ───────────────────────
+// ── Venues & Routes Data ─────────────────────────────────────────
+const venues = [
+  { x: 110, y: 130, emoji: '', label: 'Farmers Market', color: C.green },
+  { x: 220, y: 85, emoji: '', label: 'Comedy Night', color: C.orange },
+  { x: 310, y: 145, emoji: '', label: 'Open Mic', color: C.teal },
+  { x: 165, y: 195, emoji: '', label: 'Cozy Café', color: C.accent },
+  { x: 270, y: 210, emoji: '', label: 'Rose Garden', color: C.green },
+  { x: 80, y: 230, emoji: '', label: 'Library', color: C.teal },
+  { x: 340, y: 80, emoji: '', label: 'Art Studio', color: C.orange },
+]
+
+const routes = [
+  {
+    color: C.teal,
+    points: [[55, 260], [90, 200], [130, 155], [175, 110], [230, 90], [290, 105], [330, 140]],
+    label: 'Teal Route',
+  },
+  {
+    color: C.accent,
+    points: [[55, 260], [85, 240], [120, 225], [160, 200], [200, 185], [245, 175], [290, 190], [330, 210]],
+    label: 'Orange Route',
+  },
+  {
+    color: C.orange,
+    points: [[55, 260], [75, 220], [80, 170], [95, 130], [115, 100], [155, 75], [210, 65], [270, 75], [320, 90]],
+    label: 'Yellow Route',
+  },
+]
+
+// Array of profile pictures for randomization
+const profilePictures = [profilepic1, profilepic3, profilepic4, profilepic5, profilepic7, profilepic8, profilepic9, profilepic11, profilepic12]
+
+const walks = [
+  {
+    host: 'maya_walks',
+    avatar: profilePictures[0],
+    handle: '@maya_walks',
+    title: 'Sunrise Farmers Market Loop',
+    time: 'Sat 7:30am',
+    dur: '45 min',
+    joined: 8,
+    emoji: '',
+    color: C.green,
+    tags: ['Morning', 'Social', 'Weekend'],
+    desc: 'A gentle morning stroll through the market. Coffee stop included!',
+  },
+  {
+    host: 'dev_explores',
+    avatar: profilePictures[1],
+    handle: '@dev_explores',
+    title: 'Mural Hunt Downtown',
+    time: 'Sun 11am',
+    dur: '90 min',
+    joined: 4,
+    emoji: '',
+    color: C.teal,
+    tags: ['Art', 'Weekend', 'Morning'],
+    desc: 'Hunt for hidden street art with a local guide. Bring your camera!',
+  },
+  {
+    host: 'sara_steps',
+    avatar: profilePictures[2],
+    handle: '@sara_steps',
+    title: 'Harbor Sunset Walk',
+    time: 'Fri 6:30pm',
+    dur: '30 min',
+    joined: 12,
+    emoji: '',
+    color: C.orange,
+    tags: ['Scenic', 'Evening'],
+    desc: 'Golden hour along the harbor. Perfect for winding down the week.',
+  },
+]
+
+const forecast = [
+  { time: '7am', icon: '', temp: '62°' },
+  { time: '10am', icon: '', temp: '68°' },
+  { time: '1pm', icon: '', temp: '72°' },
+  { time: '4pm', icon: '', temp: '69°' },
+  { time: '7pm', icon: '', temp: '64°' },
+]
+
+const tomorrowPlans = [
+  {
+    emoji: '',
+    title: 'Morning Constitutional',
+    sub: 'Best window: 7–9am · Perfect weather',
+    color: C.orange,
+    badge: 'Ideal',
+    desc: 'Light breeze, 65°F. Your best window for a long walk this week.',
+  },
+  {
+    emoji: '',
+    title: 'Saturday Market',
+    sub: '9am–1pm · 0.4 mi away',
+    color: C.green,
+    badge: 'Nearby',
+    desc: 'Local vendors, fresh produce, live music. Free entry.',
+  },
+  {
+    emoji: '',
+    title: 'Outdoor Theatre',
+    sub: '6pm · $8 suggested · Riverfront',
+    color: C.teal,
+    badge: 'Popular',
+    desc: 'Free outdoor Shakespeare. Bring a blanket and snacks!',
+  },
+]
+
+// ── Event Filtering Function ────────────────────────────────────────
+function filterEventsByTime(eventsList, timeFilter) {
+  if (timeFilter === 'All') return eventsList
+
+  // Parse event dates - handle formats like "Sat May 9", "Today", "Tomorrow"
+  const parseEventDate = (dateStr) => {
+    if (dateStr.toLowerCase() === 'today') return new Date()
+    if (dateStr.toLowerCase() === 'tonight') return new Date()
+    if (dateStr.toLowerCase() === 'tomorrow') {
+      const tomorrow = new Date()
+      tomorrow.setDate(tomorrow.getDate() + 1)
+      return tomorrow
+    }
+
+    const [dayName, month, day] = dateStr.split(' ')
+    const year = new Date().getFullYear()
+    return new Date(`${month} ${day}, ${year}`)
+  }
+
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+
+  const tomorrow = new Date(today)
+  tomorrow.setDate(tomorrow.getDate() + 1)
+
+  const weekEnd = new Date(today)
+  weekEnd.setDate(weekEnd.getDate() + 7)
+
+  return eventsList.filter(event => {
+    const eventDate = parseEventDate(event.date)
+    eventDate.setHours(0, 0, 0, 0)
+
+    switch (timeFilter) {
+      case 'Today':
+        return eventDate.getTime() === today.getTime()
+      case 'Tonight':
+        // Events after 5 PM today
+        return eventDate.getTime() === today.getTime() && parseInt(event.time) >= 17
+      case 'Tomorrow':
+        return eventDate.getTime() === tomorrow.getTime()
+      case 'This Week':
+        return eventDate >= today && eventDate <= weekEnd
+      case 'This Weekend':
+        const dayOfWeek = eventDate.getDay()
+        return dayOfWeek === 6 || dayOfWeek === 0 // Saturday or Sunday
+      default:
+        return true
+    }
+  })
+}
+
+// ── Helper Function to Get Route Map ────────────────────────────
+function getRouteMap(startLocation, endLocation) {
+  const start = startLocation?.toLowerCase().trim() || ''
+  const end = endLocation?.toLowerCase().trim() || ''
+
+  // South Market Street → Community Family Festival
+  if ((start.includes('south market') || start.includes('market street')) &&
+      end.includes('community family')) {
+    return mapScreenshot1
+  }
+
+  // San Jose State University → Tech Museum
+  if (start.includes('san jose state') &&
+      (end.includes('tech museum') || end.includes('tech'))) {
+    return mapScreenshot2
+  }
+
+  // MLK Library / Martin Luther King Jr. Library → Little Italy
+  if ((start.includes('mlk') || start.includes('martin luther king')) &&
+      end.includes('italy')) {
+    return mapScreenshot3
+  }
+
+  // Default to screenshot1 for any other combination
+  return mapScreenshot1
+}
+
+const events = [
+  {
+    emoji: '',
+    title: 'Community Family Festival: Scout-O-Rama',
+    date: 'Sat May 9',
+    time: '10:00am',
+    location: 'History Park, San Jose',
+    address: '635 Phelan Ave, San Jose, CA 95110',
+    price: 'Free',
+    color: C.green,
+    attendees: 180,
+    tags: ['Family', 'Outdoor', 'Community'],
+    desc: 'Scout celebration with activities, demonstrations, and family fun for all ages.',
+    featured: true,
+    coords: [37.3312, -121.8904],
+    source: 'Eventbrite',
+    sourceUrl: 'https://www.eventbrite.com/d/ca--san-jose/all-events/',
+    recurring: false,
+  },
+  {
+    emoji: '',
+    title: 'The Bay ❤️\'s R & B - San Jose',
+    date: 'Sat May 9',
+    time: '1:30pm',
+    location: 'Downtown San Jose',
+    address: '194 S Market St, San Jose, CA 95113',
+    price: 'Free',
+    color: C.orange,
+    attendees: 320,
+    tags: ['Music', 'R&B', 'Festival'],
+    desc: 'Community celebration of R&B music with local artists, food vendors, and dancing.',
+    featured: false,
+    coords: [37.3382, -121.8863],
+    source: 'Eventbrite',
+    sourceUrl: 'https://www.eventbrite.com/d/ca--san-jose/all-events/',
+    recurring: false,
+  },
+  {
+    emoji: '',
+    title: 'Les Play House Festival: San Jose',
+    date: 'Fri May 8',
+    time: '8:00pm',
+    location: 'SP2 Communal Bar + Restaurant',
+    address: 'Downtown San Jose',
+    price: 'Free',
+    color: C.accent,
+    attendees: 145,
+    tags: ['Entertainment', 'Festival', 'Evening'],
+    desc: 'Live performances, theater, and entertainment showcasing local talent.',
+    featured: false,
+    coords: [37.3340, -121.8840],
+    source: 'Eventbrite',
+    sourceUrl: 'https://www.eventbrite.com/d/ca--san-jose/all-events/',
+    recurring: false,
+  },
+  {
+    emoji: '',
+    title: 'Startup World Cup Silicon Valley 2026',
+    date: 'Thu May 7',
+    time: '5:00pm',
+    location: 'Computer History Museum',
+    address: '1401 N Shoreline Blvd, Mountain View, CA 94043',
+    price: 'Free',
+    color: C.teal,
+    attendees: 450,
+    tags: ['Business', 'Startups', 'Tech'],
+    desc: 'Global startup competition and networking event for entrepreneurs.',
+    featured: false,
+    coords: [37.3861, -122.0839],
+    source: 'Eventbrite',
+    sourceUrl: 'https://www.eventbrite.com/d/ca--san-jose/all-events/',
+    recurring: false,
+  },
+  {
+    emoji: '',
+    title: 'South Bay Expo 2026',
+    date: 'Sun May 24',
+    time: '12:00pm',
+    location: 'San Jose Convention Center',
+    address: '100 N 27th St, San Jose, CA 95116',
+    price: 'Free',
+    color: C.orange,
+    attendees: 500,
+    tags: ['Expo', 'Family', 'Community'],
+    desc: 'Large expo featuring local businesses, vendors, entertainment, and family activities.',
+    featured: false,
+    coords: [37.3382, -121.8863],
+    source: 'Eventbrite',
+    sourceUrl: 'https://www.eventbrite.com/d/ca--san-jose/all-events/',
+    recurring: false,
+  },
+  {
+    emoji: '',
+    title: 'Pride & Joy - Sunnyvale',
+    date: 'Sat May 16',
+    time: '7:00pm',
+    location: 'Sunnyvale Theater',
+    address: '135 W Main St, Sunnyvale, CA 94086',
+    price: 'Free',
+    color: C.teal,
+    attendees: 220,
+    tags: ['Entertainment', 'Community', 'Evening'],
+    desc: 'Celebration of Pride with performances, music, and community gathering.',
+    featured: false,
+    coords: [37.3688, -122.0363],
+    source: 'Eventbrite',
+    sourceUrl: 'https://www.eventbrite.com/d/ca--san-jose/all-events/',
+    recurring: false,
+  },
+  {
+    emoji: '',
+    title: 'Plug and Play Silicon Valley May Summit 2026',
+    date: 'Tue May 19',
+    time: '8:00am',
+    location: 'Plug and Play Tech Center',
+    address: '440 N Wolfe Rd, Sunnyvale, CA 94085',
+    price: 'Free',
+    color: C.accent,
+    attendees: 800,
+    tags: ['Business', 'Tech', 'Conference'],
+    desc: 'Major tech industry summit with keynotes, workshops, and networking opportunities.',
+    featured: false,
+    coords: [37.3688, -122.0363],
+    source: 'Eventbrite',
+    sourceUrl: 'https://www.eventbrite.com/d/ca--san-jose/all-events/',
+    recurring: false,
+  },
+  {
+    emoji: '',
+    title: 'Women in Tech SV - AI - OutGeekWomen',
+    date: 'Thu Jun 18',
+    time: '6:00pm',
+    location: 'San Jose',
+    address: 'Downtown San Jose',
+    price: 'Free',
+    color: C.teal,
+    attendees: 180,
+    tags: ['Tech', 'Women', 'AI', 'Networking'],
+    desc: 'Networking event for women in technology focused on AI innovations and career growth.',
+    featured: true,
+    coords: [37.3382, -121.8863],
+    source: 'Eventbrite',
+    sourceUrl: 'https://www.eventbrite.com/d/ca--san-jose/all-events/',
+    recurring: false,
+  },
+  {
+    emoji: '',
+    title: 'FoodieLand Food Festival - San Jose',
+    date: 'Fri-Sun Jun 26-28',
+    time: '3:00pm',
+    location: 'Santa Clara County Fairgrounds',
+    address: '344 Tully Rd, San Jose, CA 95111',
+    price: 'Free',
+    color: C.orange,
+    attendees: 2000,
+    tags: ['Food', 'Festival', 'Family', 'Outdoor'],
+    desc: 'Massive food festival featuring cuisines from around the world, cooking demos, and entertainment.',
+    featured: false,
+    coords: [37.2707, -121.4921],
+    source: 'Eventbrite',
+    sourceUrl: 'https://www.eventbrite.com/d/ca--san-jose/all-events/',
+    recurring: false,
+  },
+  {
+    emoji: '',
+    title: 'James Garner - Tribute to Johnny Cash',
+    date: 'Sat Jun 13',
+    time: '7:00pm',
+    location: 'Sunnyvale Theater',
+    address: '135 W Main St, Sunnyvale, CA 94086',
+    price: 'Free',
+    color: C.accent,
+    attendees: 320,
+    tags: ['Music', 'Tribute', 'Entertainment'],
+    desc: 'Live tribute performance celebrating the legacy of Johnny Cash with classic songs.',
+    featured: false,
+    coords: [37.3688, -122.0363],
+    source: 'Eventbrite',
+    sourceUrl: 'https://www.eventbrite.com/d/ca--san-jose/all-events/',
+    recurring: false,
+  },
+  {
+    emoji: '',
+    title: 'Whiskey in the Park 2026',
+    date: 'Sat Jun 20',
+    time: '5:00pm',
+    location: 'History Park, San Jose',
+    address: '635 Phelan Ave, San Jose, CA 95110',
+    price: 'Free',
+    color: C.orange,
+    attendees: 400,
+    tags: ['Social', 'Festival', 'Food & Drink'],
+    desc: 'Outdoor celebration with craft whiskey tastings, food vendors, live music, and socializing.',
+    featured: false,
+    coords: [37.3312, -121.8904],
+    source: 'Eventbrite',
+    sourceUrl: 'https://www.eventbrite.com/d/ca--san-jose/all-events/',
+    recurring: false,
+  },
+  {
+    emoji: '',
+    title: 'AI Supply Chain Hackathon 2026',
+    date: 'Wed Jun 24',
+    time: '5:00pm',
+    location: 'Plug and Play Tech Center',
+    address: '440 N Wolfe Rd, Sunnyvale, CA 94085',
+    price: 'Free',
+    color: C.teal,
+    attendees: 200,
+    tags: ['Hackathon', 'Tech', 'AI', 'Community'],
+    desc: 'Collaborative hackathon tackling food security and supply chain challenges with AI solutions.',
+    featured: false,
+    coords: [37.3688, -122.0363],
+    source: 'Eventbrite',
+    sourceUrl: 'https://www.eventbrite.com/d/ca--san-jose/all-events/',
+    recurring: false,
+  },
+  {
+    emoji: '',
+    title: 'National CNA Educator Conference',
+    date: 'Fri-Sat Jun 5-6',
+    time: '9:00am',
+    location: 'West Valley College',
+    address: '14000 Fruitvale Ave, Saratoga, CA 95070',
+    price: 'Free',
+    color: C.teal,
+    attendees: 150,
+    tags: ['Education', 'Conference', 'Professional'],
+    desc: 'Conference for nursing educators featuring workshops and professional development.',
+    featured: false,
+    coords: [37.2567, -122.0267],
+    source: 'Eventbrite',
+    sourceUrl: 'https://www.eventbrite.com/d/ca--san-jose/all-events/',
+    recurring: false,
+  },
+  {
+    emoji: '',
+    title: 'ArtNow 2026: Before / Between / Beyond Awards',
+    date: 'Sat Jun',
+    time: '3:00pm',
+    location: 'New Museum Los Gatos',
+    address: '106 E Main St, Los Gatos, CA 95030',
+    price: 'Free',
+    color: C.green,
+    attendees: 180,
+    tags: ['Arts', 'Awards', 'Culture'],
+    desc: 'Contemporary art awards ceremony and exhibition celebrating emerging and established artists.',
+    featured: false,
+    coords: [37.2328, -121.9726],
+    source: 'Eventbrite',
+    sourceUrl: 'https://www.eventbrite.com/d/ca--san-jose/all-events/',
+    recurring: false,
+  },
+  {
+    emoji: '',
+    title: 'Free First Sunday at NUMU',
+    date: 'Various Sundays',
+    time: '10:00am',
+    location: 'New Museum Los Gatos',
+    address: '106 E Main St, Los Gatos, CA 95030',
+    price: 'Free',
+    color: C.teal,
+    attendees: 120,
+    tags: ['Arts', 'Museum', 'Family'],
+    desc: 'Free admission Sundays at the New Museum featuring rotating art exhibitions and community programs.',
+    featured: false,
+    coords: [37.2328, -121.9726],
+    source: 'Eventbrite',
+    sourceUrl: 'https://www.eventbrite.com/d/ca--san-jose/all-events/',
+    recurring: true,
+  },
+  {
+    emoji: '',
+    title: 'Agentic Internet Workshop #2',
+    date: 'Fri Jun',
+    time: '8:00am',
+    location: 'Computer History Museum',
+    address: '1401 N Shoreline Blvd, Mountain View, CA 94043',
+    price: 'Free',
+    color: C.accent,
+    attendees: 250,
+    tags: ['Workshop', 'Tech', 'Innovation'],
+    desc: 'Technical workshop exploring agentic AI systems and the future of autonomous internet technologies.',
+    featured: false,
+    coords: [37.3861, -122.0839],
+    source: 'Eventbrite',
+    sourceUrl: 'https://www.eventbrite.com/d/ca--san-jose/all-events/',
+    recurring: false,
+  },
+  {
+    emoji: '',
+    title: 'Downtown Farmers Market',
+    date: 'Every Wednesday',
+    time: '9:00am – 1:30pm',
+    location: '101 Paseo de San Antonio',
+    address: 'Downtown San Jose, CA 95113',
+    price: 'Free',
+    color: C.green,
+    attendees: 300,
+    tags: ['Farmers Market', 'Chill', 'Local'],
+    desc: 'Fresh produce, local vendors, and hot meals in the heart of downtown. Free 90-min parking at ParkSJ garages. Celebrating 1 year of markets — prize giveaways!',
+    featured: false,
+    coords: [37.3382, -121.8863],
+    source: 'SJ Downtown',
+    sourceUrl: 'https://sjdowntown.com',
+    recurring: true,
+  },
+  {
+    emoji: '',
+    title: 'Today Morning Yoga',
+    date: 'Today',
+    time: '8:00am',
+    location: 'Plaza de Cesar Chavez',
+    address: 'San Jose Downtown',
+    price: 'Free',
+    color: C.green,
+    attendees: 35,
+    tags: ['Wellness', 'Morning', 'Fitness'],
+    desc: 'Morning yoga session in the park. Bring a mat or use the provided ones.',
+    featured: false,
+    coords: [37.3370, -121.8873],
+    source: 'Local Events',
+    sourceUrl: 'https://sjdowntown.com',
+    recurring: false,
+  },
+  {
+    emoji: '',
+    title: 'Tonight Jazz Night',
+    date: 'Today',
+    time: '6:00pm',
+    location: 'San Jose Jazz Heritage Center',
+    address: 'San Jose Downtown',
+    price: '$15',
+    color: C.orange,
+    attendees: 120,
+    tags: ['Music', 'Jazz', 'Evening'],
+    desc: 'Live jazz performances by local musicians. Doors open at 5:30 PM.',
+    featured: false,
+    coords: [37.3382, -121.8863],
+    source: 'Live Music Events',
+    sourceUrl: 'https://sjdowntown.com',
+    recurring: false,
+  },
+  {
+    emoji: '',
+    title: 'Tomorrow Street Fair',
+    date: 'Tomorrow',
+    time: '10:00am',
+    location: 'East Santa Clara Street',
+    address: 'San Jose Downtown',
+    price: 'Free',
+    color: C.teal,
+    attendees: 250,
+    tags: ['Fair', 'Community', 'Shopping'],
+    desc: 'Street fair with local vendors, crafts, food trucks, and live performances.',
+    featured: false,
+    coords: [37.3390, -121.8850],
+    source: 'SJ Events',
+    sourceUrl: 'https://sjdowntown.com',
+    recurring: false,
+  },
+  {
+    emoji: '',
+    title: 'This Weekend Art Walk',
+    date: 'Sat May 25',
+    time: '11:00am',
+    location: 'Gallery District Downtown',
+    address: 'San Jose Downtown',
+    price: 'Free',
+    color: C.accent,
+    attendees: 180,
+    tags: ['Art', 'Weekend', 'Culture'],
+    desc: 'Gallery walk featuring local artists, installations, and interactive art experiences.',
+    featured: false,
+    coords: [37.3375, -121.8880],
+    source: 'Arts Council',
+    sourceUrl: 'https://sjdowntown.com',
+    recurring: false,
+  },
+  {
+    emoji: '',
+    title: 'This Weekend Farmers Market',
+    date: 'Sun May 26',
+    time: '9:00am',
+    location: 'Downtown Farmers Market',
+    address: 'San Jose Downtown',
+    price: 'Free',
+    color: C.green,
+    attendees: 400,
+    tags: ['Market', 'Weekend', 'Food'],
+    desc: 'Weekly farmers market with fresh produce, local goods, and food vendors.',
+    featured: false,
+    coords: [37.3365, -121.8890],
+    source: 'Farmers Market Assoc',
+    sourceUrl: 'https://sjdowntown.com',
+    recurring: true,
+  },
+]
+
+// ── Event Venue Markers (San Jose area) ──────────────────────────
+const eventVenues = [
+  { name: 'History Park', emoji: '', lat: 37.3312, lng: -121.8904, color: C.green },
+  { name: 'Downtown San Jose', emoji: '', lat: 37.3382, lng: -121.8863, color: C.orange },
+  { name: 'SP2 Restaurant', emoji: '', lat: 37.3340, lng: -121.8840, color: C.accent },
+  { name: 'Computer History Museum', emoji: '', lat: 37.3861, lng: -122.0839, color: C.teal },
+  { name: 'Sunnyvale Theater', emoji: '', lat: 37.3688, lng: -122.0363, color: C.orange },
+  { name: 'Plug and Play', emoji: '', lat: 37.3688, lng: -122.0363, color: C.accent },
+  { name: 'County Fairgrounds', emoji: '', lat: 37.2707, lng: -121.4921, color: C.orange },
+  { name: 'New Museum Los Gatos', emoji: '', lat: 37.2328, lng: -121.9726, color: C.teal },
+]
+
+// Convert lat/lng to SVG coordinates (simple projection for Bay Area)
+function latLngToSVG(lat, lng) {
+  // Bounding box: roughly 37.2 to 37.4 lat, -122.1 to -121.8 lng
+  const x = ((lng + 122.1) / (122.1 - 121.8)) * 390
+  const y = ((37.4 - lat) / (37.4 - 37.2)) * 290
+  return [Math.max(10, Math.min(380, x)), Math.max(10, Math.min(280, y))]
+}
+
+// ── SVG Map Component ────────────────────────────────────────────
+function MapView({ style, minimal = false }) {
+  const [active, setActive] = useState(null)
+
+  return (
+    <div style={{ position: 'relative', borderRadius: 16, overflow: 'hidden', ...style }}>
+      <svg viewBox="0 0 390 290" width="100%" style={{ display: 'block' }}>
+        <rect width="390" height="290" fill={minimal ? '#EDD7F0' : '#FAF8FF'} />
+
+        {[60, 120, 180, 240, 300].map((x) => (
+          <line key={`v${x}`} x1={x} y1="0" x2={x} y2="290"
+            stroke={minimal ? '#E8D9EC' : '#EDD7F0'} strokeWidth="8" />
+        ))}
+        {[50, 100, 150, 200, 250].map((y) => (
+          <line key={`h${y}`} x1="0" y1={y} x2="390" y2={y}
+            stroke={minimal ? '#E8D9EC' : '#EDD7F0'} strokeWidth="8" />
+        ))}
+
+        {!minimal && (
+          <>
+            <ellipse cx="160" cy="160" rx="45" ry="30" fill="#5B95FE" opacity="0.2" />
+            <ellipse cx="290" cy="230" rx="35" ry="22" fill="#5B95FE" opacity="0.15" />
+          </>
+        )}
+
+        {routes.map((r, i) => (
+          <polyline
+            key={i}
+            points={r.points.map((p) => p.join(',')).join(' ')}
+            fill="none"
+            stroke={r.color}
+            strokeWidth="3.5"
+            strokeDasharray="6 4"
+            strokeLinecap="round"
+            opacity="0.9"
+          />
+        ))}
+
+        {venues.map((v, i) => (
+          <g key={i} style={{ cursor: 'pointer' }} onClick={() => setActive(active === i ? null : i)}>
+            <circle cx={v.x} cy={v.y} r="16" fill={C.card}
+              stroke={active === i ? v.color : C.border}
+              strokeWidth={active === i ? 2.5 : 1.5}
+              filter="url(#shadow)" />
+            <text x={v.x} y={v.y + 5} textAnchor="middle" fontSize="13">
+              {v.emoji}
+            </text>
+          </g>
+        ))}
+
+        {/* Event venue markers */}
+        {eventVenues.map((venue, i) => {
+          const [x, y] = latLngToSVG(venue.lat, venue.lng)
+          return (
+            <g key={`event-${i}`} style={{ cursor: 'pointer' }} onClick={() => setActive(`event-${i}`)}>
+              <circle cx={x} cy={y} r="14" fill={C.card}
+                stroke={active === `event-${i}` ? venue.color : C.border}
+                strokeWidth={active === `event-${i}` ? 2.5 : 1.5}
+                filter="url(#shadow)" />
+              <text x={x} y={y + 4} textAnchor="middle" fontSize="12">
+                {venue.emoji}
+              </text>
+            </g>
+          )
+        })}
+
+        <circle cx="55" cy="260" r="9" fill={C.accent} stroke="white" strokeWidth="2.5" />
+        <circle cx="55" cy="260" r="14" fill={C.accent} opacity="0.2" />
+
+        <text x="360" y="22" fontSize="18" textAnchor="middle">
+        </text>
+
+        <rect x="8" y="8" width="70" height="18" rx="9" fill={C.card} opacity="0.85" />
+        <text x="43" y="20" textAnchor="middle" fontSize="9" fontWeight="700"
+          fill={C.muted} fontFamily="Plus Jakarta Sans, sans-serif">
+          Apr & May 2026
+        </text>
+
+        <defs>
+          <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+            <feDropShadow dx="0" dy="1" stdDeviation="2" floodOpacity="0.12" />
+          </filter>
+        </defs>
+      </svg>
+
+      {active !== null && (
+        <div
+          style={{
+            position: 'absolute',
+            left: typeof active === 'string' && active.startsWith('event-')
+              ? `${(latLngToSVG(eventVenues[parseInt(active.split('-')[1])].lat, eventVenues[parseInt(active.split('-')[1])].lng)[0] / 390) * 100}%`
+              : `${(venues[active].x / 390) * 100}%`,
+            top: typeof active === 'string' && active.startsWith('event-')
+              ? `${(latLngToSVG(eventVenues[parseInt(active.split('-')[1])].lat, eventVenues[parseInt(active.split('-')[1])].lng)[1] / 290) * 100}%`
+              : `${(venues[active].y / 290) * 100}%`,
+            transform: 'translate(-50%, -130%)',
+            background: C.card,
+            border: `1px solid ${C.border}`,
+            borderRadius: 10,
+            padding: '5px 10px',
+            fontSize: 11,
+            fontWeight: 600,
+            color: C.text,
+            whiteSpace: 'nowrap',
+            boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
+            pointerEvents: 'none',
+          }}
+        >
+          {typeof active === 'string' && active.startsWith('event-')
+            ? `${eventVenues[parseInt(active.split('-')[1])].emoji} ${eventVenues[parseInt(active.split('-')[1])].name}`
+            : `${venues[active].emoji} ${venues[active].label}`}
+        </div>
+      )}
+
+      <div
+        style={{
+          position: 'absolute',
+          bottom: 8,
+          right: 8,
+          background: 'rgba(255,255,255,0.9)',
+          borderRadius: 8,
+          padding: '5px 8px',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 3,
+        }}
+      >
+        {routes.map((r, i) => (
+          <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
+            <div style={{ width: 18, height: 2.5, background: r.color, borderRadius: 2 }}></div>
+            <span style={{ fontSize: 9, color: C.muted, fontWeight: 600 }}>
+              {r.label}
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+// ── Today View ───────────────────────────────────────────────────
+function TodayView({ onShowRoutes }) {
+  const [startLocation, setStartLocation] = useState('Current Location')
+  const [endLocation, setEndLocation] = useState('')
+  const [randomLocations, setRandomLocations] = useState({})
+
+  const popularSpots = ['Riverside Park', 'Downtown Market', 'Botanical Garden', 'Harbor Walk']
+
+  useEffect(() => {
+    const shuffled = [...sanJoseLandmarks].sort(() => Math.random() - 0.5)
+    setRandomLocations({
+      start: { name: 'Current Location', coords: [37.3382, -121.8863] },
+      end: shuffled[0] || shuffled[0],
+    })
+  }, [])
+
+  // Home view: Show location input + planned walks
+  return (
+    <div style={{ padding: '14px 14px', display: 'flex', flexDirection: 'column', gap: 12, overflow: 'auto', flex: 1 }}>
+      {/* Location Selection Section */}
+      <div>
+        <div style={{ fontSize: 20, fontWeight: 800, color: C.text, marginBottom: 10 }}>
+          Where would you like to walk?
+        </div>
+
+        {/* Route Selector */}
+        <RouteSelector
+          startLocation={startLocation}
+          onStartChange={setStartLocation}
+          startOptions={landmarks.map(l => l.name)}
+          endLocation={endLocation}
+          onEndChange={setEndLocation}
+          endOptions={['Little Italy', 'Tech Museum', 'Civic Center', 'Adobe Headquarters', 'Young-Hoff', 'SOFA District', 'Market Street']}
+        />
+
+        {/* Popular Spots */}
+        <div style={{ marginBottom: 12 }}>
+          <div style={{ fontSize: 12, fontWeight: 700, color: C.muted, marginBottom: 8, textTransform: 'uppercase', letterSpacing: 0.5 }}>
+            Popular spots neighbors are walking to
+          </div>
+          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+            {popularSpots.map((spot) => (
+              <button
+                key={spot}
+                onClick={() => setEndLocation(spot)}
+                style={{
+                  background: endLocation === spot ? 'linear-gradient(135deg, #FF7EC8 0%, #D8A3FF 100%)' : C.card,
+                  border: `1px solid ${endLocation === spot ? '#FF7EC8' : C.border}`,
+                  borderRadius: 20,
+                  padding: '6px 12px',
+                  fontSize: 12,
+                  fontWeight: 600,
+                  color: endLocation === spot ? 'white' : C.text,
+                  cursor: 'pointer',
+                  transition: 'all 0.2s',
+                }}
+              >
+                {spot}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Show Routes Button */}
+        <button
+          onClick={() => onShowRoutes?.(startLocation, endLocation)}
+          disabled={!endLocation}
+          style={{
+            width: '100%',
+            padding: '12px',
+            background: endLocation ? 'linear-gradient(135deg, #FF7EC8 0%, #D8A3FF 100%)' : C.muted,
+            color: 'white',
+            border: 'none',
+            borderRadius: 16,
+            fontSize: 14,
+            fontWeight: 700,
+            cursor: endLocation ? 'pointer' : 'not-allowed',
+            transition: 'all 0.2s',
+            opacity: endLocation ? 1 : 0.5,
+          }}
+        >
+          Show Routes
+        </button>
+      </div>
+
+      {/* Your Happy Walks Section */}
+      <div style={{ fontSize: 20, fontWeight: 800, color: C.text, marginTop: 8 }}>
+        Your Happy Walks
+      </div>
+
+      {/* Ongoing Walks Section */}
+      <div>
+        <div style={{ fontSize: 14, fontWeight: 700, color: C.text, marginBottom: 10 }}>
+          🔴 Ongoing now
+        </div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <div
+            style={{
+              background: 'linear-gradient(135deg, #FFE5F0 0%, #FFF0F5 100%)',
+              borderRadius: 12,
+              padding: '14px',
+              border: `1.5px solid #FF7EC8`,
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              cursor: 'pointer',
+            }}
+          >
+            <div style={{ flex: 1 }}>
+              <div style={{ fontSize: 13, fontWeight: 700, color: C.text }}>
+                Harbor Sunset Walk
+              </div>
+              <div style={{ fontSize: 11, color: C.muted, marginTop: 4 }}>
+                👤 Sara K. · 📍 0.5 mi away · ⏱️ 12 min remaining
+              </div>
+            </div>
+            <button
+              style={{
+                background: '#FF7EC8',
+                color: 'white',
+                border: 'none',
+                borderRadius: 20,
+                padding: '6px 14px',
+                fontSize: 12,
+                fontWeight: 700,
+                cursor: 'pointer',
+                whiteSpace: 'nowrap',
+                marginLeft: 8,
+              }}
+            >
+              View
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Planned Walks Section */}
+      <div>
+        <div style={{ fontSize: 14, fontWeight: 700, color: C.text, marginBottom: 10 }}>
+          📅 Planned for you
+        </div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          {[
+            { title: 'Downtown to Riverside Park Loop', date: 'Tomorrow 9am', duration: '35 min', color: '#FF7EC8' },
+            { title: 'Tech Museum to Kelley Park Walk', date: 'Saturday 10am', duration: '45 min', color: '#D8A3FF' },
+            { title: 'Market Street Cultural Trail', date: 'Next Sunday 2pm', duration: '25 min', color: '#5B95FE' },
+          ].map((walk, idx) => (
+            <div
+              key={idx}
+              style={{
+                background: C.card,
+                borderRadius: 12,
+                padding: '12px 14px',
+                border: `1.5px solid ${walk.color}33`,
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                cursor: 'pointer',
+              }}
+            >
+              <div style={{ flex: 1 }}>
+                <div style={{ fontSize: 13, fontWeight: 700, color: C.text }}>
+                  {walk.title}
+                </div>
+                <div style={{ fontSize: 11, color: C.muted, marginTop: 4 }}>
+                  {walk.date} · {walk.duration}
+                </div>
+              </div>
+              <button
+                style={{
+                  background: walk.color,
+                  color: 'white',
+                  border: 'none',
+                  borderRadius: 20,
+                  padding: '6px 14px',
+                  fontSize: 12,
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  whiteSpace: 'nowrap',
+                  marginLeft: 8,
+                }}
+              >
+                Start
+              </button>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Group Walks Section */}
+      <div>
+        <div style={{ fontSize: 14, fontWeight: 700, color: C.text, marginBottom: 10 }}>
+          👥 Group walks
+        </div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          {[
+            { host: 'Maya R.', title: 'Sunrise Farmers Market Loop', time: 'Tomorrow 7:30am', joined: 8, color: C.accent },
+            { host: 'Dev P.', title: 'Mural Hunt Downtown', time: 'Sunday 11am', joined: 4, color: C.teal },
+            { host: 'Sara K.', title: 'Harbor Sunset Walk', time: 'Friday 6:30pm', joined: 12, color: C.orange },
+          ].map((walk, idx) => (
+            <div
+              key={idx}
+              style={{
+                background: C.card,
+                borderRadius: 12,
+                padding: '12px 14px',
+                border: `1px solid ${C.border}`,
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                cursor: 'pointer',
+              }}
+            >
+              <div style={{ flex: 1 }}>
+                <div style={{ fontSize: 13, fontWeight: 700, color: C.text }}>
+                  {walk.title}
+                </div>
+                <div style={{ fontSize: 11, color: C.muted, marginTop: 4 }}>
+                  {walk.host} · {walk.time} · {walk.joined} joined
+                </div>
+              </div>
+              <button
+                style={{
+                  background: C.accentPale,
+                  color: C.accent,
+                  border: `1.5px solid ${C.accent}`,
+                  borderRadius: 20,
+                  padding: '6px 12px',
+                  fontSize: 12,
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  whiteSpace: 'nowrap',
+                  marginLeft: 8,
+                }}
+              >
+                Join
+              </button>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div style={{ height: 8 }} />
+    </div>
+  )
+}
+
+// Separate Explore View Component
+function ExploreView({ onCustomPathCreate, onNavigateToMap }) {
+  const [startLocation, setStartLocation] = useState('')
+  const [endLocation, setEndLocation] = useState('')
+  const [randomLocations, setRandomLocations] = useState({})
+  const [started, setStarted] = useState(false)
+  const popularSpots = ['Riverside Park', 'Downtown Market', 'Botanical Garden', 'Harbor Walk']
+
+  // Initialize with empty selections (no random locations)
+  useEffect(() => {
+    // No initialization needed - users will select from dropdowns
+  }, [])
+
+  const handleMapHappyPath = () => {
+    if (startLocation && endLocation) {
+      // Get the predefined route map for this location pair
+      const mapImage = getRouteMap(startLocation, endLocation)
+
+      // Create a route object with the predefined map
+      const predefinedRoute = {
+        name: `${startLocation} to ${endLocation}`,
+        startLocation,
+        endLocation,
+        mapImage,
+        color: '#FF7EC8',
+        isPredefined: true,
+      }
+
+      onCustomPathCreate?.(predefinedRoute)
+      onNavigateToMap?.()
+    }
+  }
+
+  return (
+    <div style={{ padding: '14px 14px', display: 'flex', flexDirection: 'column', gap: 20, overflow: 'auto', flex: 1 }}>
+      {/* Welcome Header */}
+      <div style={{ fontSize: 20, fontWeight: 800, color: C.text }}>
+        Welcome Sarah!
+      </div>
+
+      {/* Your Usual Walk - Moved to top */}
+      <div style={{
+        background: '#E8F4FF',
+        borderRadius: 16,
+        padding: 16,
+        border: `1px solid ${C.border}`,
+        display: 'flex',
+        alignItems: 'center',
+        gap: 14,
+      }}>
+        <img
+          src={yourwalk}
+          alt="Your usual walk"
+          style={{
+            width: 48,
+            height: 48,
+            borderRadius: 14,
+            flexShrink: 0,
+            objectFit: 'cover',
+          }}
+        />
+        <div style={{ flex: 1 }}>
+          <div style={{ fontSize: 13, fontWeight: 700, color: C.text }}>Your usual walk</div>
+          <div style={{ fontSize: 11, color: C.muted, marginTop: 2 }}>Riverside loop · 12 min</div>
+          <div style={{ fontSize: 10, color: C.teal, fontWeight: 600, marginTop: 3 }}>
+            You've walked this 5× this month
+          </div>
+        </div>
+        <button
+          onClick={() => {
+            setStarted(!started)
+            onNavigateToMap?.()
+          }}
+          style={{
+            background: 'linear-gradient(135deg, #FF7EC8 0%, #D8A3FF 100%)',
+            color: 'white',
+            border: 'none',
+            borderRadius: 16,
+            padding: '7px 12px',
+            fontSize: 11,
+            fontWeight: 700,
+            cursor: 'pointer',
+            transition: 'all 0.2s',
+            opacity: started ? 0.8 : 1,
+          }}
+        >
+          {started ? '✓ Go!' : 'Start'}
+        </button>
+      </div>
+
+      {/* Route Selector */}
+      <div style={{ marginBottom: 14 }}>
+        <RouteSelector
+          startLocation={startLocation}
+          onStartChange={setStartLocation}
+          startOptions={landmarks.map(l => l.name)}
+          endLocation={endLocation}
+          onEndChange={setEndLocation}
+          endOptions={['Little Italy', 'Tech Museum', 'Civic Center', 'Adobe Headquarters', 'Young-Hoff', 'SOFA District', 'Market Street']}
+        />
+      </div>
+
+      {/* Map Happy Path Button */}
+      <button
+        onClick={handleMapHappyPath}
+        disabled={!startLocation || !endLocation}
+        style={{
+          width: '100%',
+          ...primaryButtonStyle,
+          padding: '12px',
+          fontSize: 14,
+          background: startLocation && endLocation ? primaryButtonStyle.background : '#FFD4E8',
+          cursor: startLocation && endLocation ? 'pointer' : 'not-allowed',
+          opacity: startLocation && endLocation ? 1 : 0.6,
+        }}
+      >
+        Map Happy Path
+      </button>
+
+      {/* Nearby Highlights - with more spacing */}
+      <div>
+        <div style={{ fontSize: 13, fontWeight: 700, color: C.text, marginBottom: 10 }}>
+          Nearby right now
+        </div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          {[
+            { svg: farmerMarketSvg, title: 'Farmers Market', sub: 'Open now · 0.3 mi', color: C.green },
+            { svg: comedyNightSvg, title: 'Comedy Night', sub: 'Tonight 8pm · 0.5 mi', color: C.orange },
+            { svg: artWorkshopSvg, title: 'Art Workshop', sub: 'Sat 2pm · Free', color: C.teal },
+          ].map((item, i) => (
+            <div
+              key={i}
+              onClick={() => onNavigateToMap?.()}
+              style={{
+                background: C.card,
+                borderRadius: 12,
+                padding: '11px 14px',
+                border: `1px solid ${C.border}`,
+                display: 'flex',
+                alignItems: 'center',
+                gap: 12,
+                cursor: 'pointer',
+              }}
+            >
+              <img
+                src={item.svg}
+                alt={item.title}
+                style={{
+                  width: 38,
+                  height: 38,
+                  borderRadius: 12,
+                  objectFit: 'cover',
+                  flexShrink: 0,
+                }}
+              />
+              <div style={{ flex: 1 }}>
+                <div style={{ fontSize: 13, fontWeight: 700, color: C.text }}>
+                  {item.title}
+                </div>
+                <div style={{ fontSize: 11, color: C.muted, marginTop: 1 }}>
+                  {item.sub}
+                </div>
+              </div>
+              <div style={{
+                fontSize: 9,
+                fontWeight: 700,
+                color: item.color,
+                background: `${item.color}18`,
+                borderRadius: 8,
+                padding: '3px 7px',
+              }}>
+                GO →
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div style={{ height: 8 }} />
+    </div>
+  )
+}
+
+// ── Neighbors View ───────────────────────────────────────────────
+function NeighborsView({ onJoinWalk }) {
+  const [randomizedWalks, setRandomizedWalks] = useState([])
+
+  useEffect(() => {
+    // Shuffle walks array
+    const shuffledWalks = [...walks].sort(() => Math.random() - 0.5)
+    setRandomizedWalks(shuffledWalks)
+  }, [])
+
+  const displayWalks = randomizedWalks.length > 0 ? randomizedWalks : walks
+
+  return (
+    <div style={{ padding: '14px 14px', display: 'flex', flexDirection: 'column', gap: 20, overflow: 'auto' }}>
+      {/* Header - Plain Title (No Card Styling) */}
+      <div style={{ fontSize: 16, fontWeight: 800, color: C.text }}>
+        Walk with neighbors
+      </div>
+
+      {/* Morning Walks */}
+      {displayWalks.filter(w => w.tags.includes('Morning')).length > 0 && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <div style={{ fontSize: 13, fontWeight: 700, color: C.text, paddingLeft: 4, marginTop: 4, marginBottom: 4 }}>
+            ☀️ Morning Walks
+          </div>
+          {displayWalks.filter(w => w.tags.includes('Morning')).map((w, i) => (
+            <WalkCard key={i} w={w} onJoinWalk={onJoinWalk} />
+          ))}
+        </div>
+      )}
+
+      {/* Evening Walks */}
+      {displayWalks.filter(w => w.tags.includes('Evening')).length > 0 && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <div style={{ fontSize: 13, fontWeight: 700, color: C.text, paddingLeft: 4, marginTop: 4, marginBottom: 4 }}>
+            🌙 Evening Walks
+          </div>
+          {displayWalks.filter(w => w.tags.includes('Evening')).map((w, i) => (
+            <WalkCard key={i} w={w} onJoinWalk={onJoinWalk} />
+          ))}
+        </div>
+      )}
+
+      {/* Weekend Walks */}
+      {displayWalks.filter(w => w.tags.includes('Weekend')).length > 0 && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <div style={{ fontSize: 13, fontWeight: 700, color: C.text, paddingLeft: 4, marginTop: 4, marginBottom: 4 }}>
+            🎉 Weekend Walks
+          </div>
+          {displayWalks.filter(w => w.tags.includes('Weekend')).map((w, i) => (
+            <WalkCard key={i} w={w} onJoinWalk={onJoinWalk} />
+          ))}
+        </div>
+      )}
+
+      <div style={{ height: 8 }} />
+    </div>
+  )
+}
+
+function WalkCard({ w, onJoinWalk }) {
+  const [joined, setJoined] = useState(false)
+
+  return (
+    <div
+      style={{
+        background: C.card,
+        borderRadius: 16,
+        overflow: 'hidden',
+        border: `1px solid ${C.border}`,
+        boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
+      }}
+    >
+      <div style={{ height: 4, background: w.color }} />
+
+      <div style={{ padding: '14px 16px' }}>
+        {/* Host row */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
+          <img
+            src={w.avatar}
+            alt={w.host}
+            style={{
+              width: 34,
+              height: 34,
+              borderRadius: '50%',
+              objectFit: 'cover',
+            }}
+          />
+          <div>
+            <div style={{ fontSize: 12, fontWeight: 700, color: C.text }}>
+              {w.host}
+            </div>
+          </div>
+        </div>
+
+        <div style={{
+          fontSize: 15,
+          fontWeight: 800,
+          color: C.text,
+          marginBottom: 5,
+          lineHeight: 1.2,
+        }}>
+          {w.title}
+        </div>
+        <div style={{ fontSize: 11, color: C.muted, marginBottom: 10, lineHeight: 1.4 }}>
+          {w.desc}
+        </div>
+
+        {/* Meta chips */}
+        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 12 }}>
+          {[`⏰ ${w.time}`, `⏱️ ${w.dur}`, `👥 ${w.joined} going`].map((chip, i) => (
+            <span
+              key={i}
+              style={{
+                background: C.bg,
+                borderRadius: 20,
+                padding: '3px 9px',
+                fontSize: 10,
+                fontWeight: 600,
+                color: C.text,
+              }}
+            >
+              {chip}
+            </span>
+          ))}
+        </div>
+
+        {/* Tags */}
+        <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap', marginBottom: 12 }}>
+          {w.tags.map((t) => (
+            <span
+              key={t}
+              style={{
+                background: `${w.color}18`,
+                borderRadius: 8,
+                padding: '2px 7px',
+                fontSize: 10,
+                fontWeight: 700,
+                color: w.color,
+              }}
+            >
+              {t}
+            </span>
+          ))}
+        </div>
+
+        {/* Footer */}
+        <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+          <button
+            onClick={() => {
+              setJoined(!joined)
+              if (!joined && onJoinWalk) {
+                onJoinWalk(w)
+              }
+            }}
+            style={{
+              flex: 1,
+              background: 'linear-gradient(135deg, #FF7EC8 0%, #D8A3FF 100%)',
+              color: 'white',
+              border: 'none',
+              borderRadius: 20,
+              padding: '9px 0',
+              fontSize: 12,
+              fontWeight: 700,
+              cursor: 'pointer',
+              transition: 'all 0.2s',
+              opacity: joined ? 1 : 0.9,
+            }}
+          >
+            {joined ? '✓ Joined!' : 'Join walk'}
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// ── Tomorrow View ────────────────────────────────────────────────
+const landmarks = [
+  { emoji: '🏫', name: 'San Jose State University', addr: 'SJSU Campus' },
+  { emoji: '📚', name: 'MLK Library', addr: 'Downtown' },
+  { emoji: '🎨', name: 'San Jose Museum', addr: 'Museum Quarter' },
+  { emoji: '🛣️', name: 'South Market Street', addr: 'Market Street' },
+  { emoji: '🏛️', name: 'Civic Center', addr: 'City Hall Area' },
+]
+
+const formatDate = (dateString) => {
+  const [year, month, day] = dateString.split('-').map(Number)
+  const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+  return `${months[month - 1]} ${day}, ${year}`
+}
+
+// Primary button style (based on Neighbors page button)
+const primaryButtonStyle = {
+  background: 'linear-gradient(135deg, #FF7EC8 0%, #D8A3FF 100%)',
+  color: 'white',
+  border: 'none',
+  borderRadius: 20,
+  fontSize: 12,
+  fontWeight: 700,
+  cursor: 'pointer',
+  transition: 'all 0.2s',
+}
+
+function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPlans = [], setSavedPlans = () => {}, favoritedPlans = [], setFavoritedPlans = () => {}, initialTab = 'create', onInitialTabUsed = () => {} }) {
+  const [step, setStep] = useState('form')
+  const [activeTab, setActiveTab] = useState(initialTab) // 'create' or 'yourplans'
+  const [startLocation, setStartLocation] = useState('')
+  const [endLocation, setEndLocation] = useState(endLocationProp || '')
+  const [selectedTime, setSelectedTime] = useState('10:30 AM')
+  const [selectedDate, setSelectedDate] = useState('2026-05-08')
+  const [isPublic, setIsPublic] = useState(false)
+  const [showConfirmation, setShowConfirmation] = useState(false)
+  const [confirmedPlan, setConfirmedPlan] = useState(null)
+  const [isEditing, setIsEditing] = useState(false)
+  const [isSaved, setIsSaved] = useState(false)
+  const [showSaveConfirm, setShowSaveConfirm] = useState(false)
+
+  // Reset planTabToOpen after using initialTab
+  useEffect(() => {
+    if (initialTab === 'yourplans') {
+      onInitialTabUsed()
+    }
+  }, [initialTab, onInitialTabUsed])
+
+  const allTimes = ['7:00 AM', '8:30 AM', '10:30 AM', '12:00 PM', '2:30 PM', '4:00 PM', '6:30 PM', '8:00 PM', '10:00 PM', '12:00 AM']
+  const afternoonTimes = ['10:30 AM', '12:00 PM', '2:30 PM', '4:00 PM', '6:30 PM', '8:00 PM', '10:00 PM']
+
+  const getTimesForDate = () => {
+    return selectedDate === '2026-05-08' ? afternoonTimes : allTimes
+  }
+
+  const handleSetPath = () => {
+    if (startLocation && endLocation && selectedTime && selectedDate) {
+      const plan = {
+        id: Date.now(),
+        startLocation,
+        endLocation,
+        selectedTime,
+        selectedDate,
+        isPublic,
+        createdAt: new Date(),
+      }
+      setConfirmedPlan(plan)
+      setShowConfirmation(true)
+      setTimeout(() => {
+        setShowConfirmation(false)
+        setSavedPlans([...savedPlans, plan])
+        setStep('preview')
+      }, 1500)
+    }
+  }
+
+  // Get calendar days for the selected month
+  const getDaysInMonth = (date) => {
+    return new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate()
+  }
+
+  const getFirstDayOfMonth = (date) => {
+    return new Date(date.getFullYear(), date.getMonth(), 1).getDay()
+  }
+
+  if (step === 'form') {
+    return (
+      <div style={{ padding: '14px 14px', display: 'flex', flexDirection: 'column', gap: 14, overflow: 'auto', flex: 1 }}>
+        {/* Tab Structure */}
+        <div style={{ display: 'flex', gap: 8, borderBottom: `1px solid ${C.border}`, marginBottom: 8 }}>
+          <button
+            onClick={() => setActiveTab('create')}
+            style={{
+              flex: 1,
+              paddingBottom: 12,
+              background: 'none',
+              border: 'none',
+              borderBottom: activeTab === 'create' ? `3px solid #FF7EC8` : 'none',
+              fontSize: 14,
+              fontWeight: 700,
+              color: activeTab === 'create' ? '#FF7EC8' : C.muted,
+              cursor: 'pointer',
+            }}
+          >
+            Create Plan
+          </button>
+          <button
+            onClick={() => setActiveTab('yourplans')}
+            style={{
+              flex: 1,
+              paddingBottom: 12,
+              background: 'none',
+              border: 'none',
+              borderBottom: activeTab === 'yourplans' ? `3px solid #FF7EC8` : 'none',
+              fontSize: 14,
+              fontWeight: 700,
+              color: activeTab === 'yourplans' ? '#FF7EC8' : C.muted,
+              cursor: 'pointer',
+            }}
+          >
+            Your Plans
+          </button>
+        </div>
+
+        {activeTab === 'yourplans' ? (
+          // Your Plans Tab Content
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            {savedPlans.length === 0 ? (
+              <div style={{ fontSize: 13, color: C.muted, textAlign: 'center', padding: '20px' }}>
+                No plans yet. Create your first plan!
+              </div>
+            ) : (
+              savedPlans.map((plan) => (
+                <div
+                  key={plan.id}
+                  style={{
+                    background: C.card,
+                    borderRadius: 16,
+                    padding: 14,
+                    border: `1px solid ${C.border}`,
+                    boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'flex-start',
+                  }}
+                >
+                  <div style={{ flex: 1 }}>
+                    <div style={{ fontSize: 13, fontWeight: 700, color: C.text, marginBottom: 6 }}>
+                      {plan.startLocation || 'Choose start'} → {plan.endLocation}
+                    </div>
+                    <div style={{ fontSize: 12, color: C.muted }}>
+                      {formatDate(plan.selectedDate)} at {plan.selectedTime}
+                    </div>
+                    <div style={{ fontSize: 11, color: C.muted, marginTop: 4 }}>
+                      {plan.isPublic ? '👥 Public' : '🔒 Private'}
+                      {plan.source === 'joined_walk' && plan.walkHost && (
+                        <span> • Joined {plan.walkHost}'s walk</span>
+                      )}
+                    </div>
+                  </div>
+                  <div style={{ display: 'flex', gap: 8, marginLeft: 12, flexShrink: 0 }}>
+                    <button
+                      onClick={() => {
+                        setStartLocation(plan.startLocation)
+                        setEndLocation(plan.endLocation)
+                        setSelectedTime(plan.selectedTime)
+                        setSelectedDate(plan.selectedDate)
+                        setIsPublic(plan.isPublic)
+                        setActiveTab('create')
+                      }}
+                      style={{
+                        background: 'none',
+                        border: 'none',
+                        fontSize: 16,
+                        cursor: 'pointer',
+                        padding: 0,
+                      }}
+                      title="Edit"
+                    >
+                      ✏️
+                    </button>
+                    <button
+                      onClick={() => {
+                        if (favoritedPlans.includes(plan.id)) {
+                          setFavoritedPlans(favoritedPlans.filter(id => id !== plan.id))
+                        } else {
+                          setFavoritedPlans([...favoritedPlans, plan.id])
+                        }
+                      }}
+                      style={{
+                        background: favoritedPlans.includes(plan.id) ? '#FFD4E8' : 'none',
+                        border: `1px solid ${favoritedPlans.includes(plan.id) ? '#FF7EC8' : C.border}`,
+                        borderRadius: 10,
+                        width: 36,
+                        height: 36,
+                        fontSize: 16,
+                        cursor: 'pointer',
+                        color: favoritedPlans.includes(plan.id) ? '#FF7EC8' : C.muted,
+                      }}
+                      title="Favorite"
+                    >
+                      {favoritedPlans.includes(plan.id) ? '♥' : '♡'}
+                    </button>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        ) : (
+          // Create Plan Tab Content
+          <div style={{ display: 'flex', flexDirection: 'column', height: '100%', gap: 0 }}>
+            {/* Top section: Title + Location Selector */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 20, paddingBottom: 20, flexShrink: 0 }}>
+              <div style={{ fontSize: 16, fontWeight: 800, color: C.text }}>
+                Plan your safe walk
+              </div>
+
+              {/* Route Selector (Start + End Location) */}
+              <RouteSelector
+                startLocation={startLocation}
+                onStartChange={setStartLocation}
+                startOptions={landmarks.map(l => l.name)}
+                endLocation={endLocation}
+                onEndChange={setEndLocation}
+                endOptions={['Little Italy', 'Tech Museum', 'Civic Center', 'Adobe Headquarters', 'Young-Hoff', 'SOFA District', 'Market Street']}
+              />
+            </div>
+
+            {/* Middle section: Scrollable Time Picker */}
+            <div style={{ flex: 1, overflowY: 'auto', paddingBottom: 20 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+                <div>
+                  <div style={{ fontSize: 12, fontWeight: 700, color: C.text, marginBottom: 8 }}>
+                    Departure time
+                  </div>
+                  <ScrollableTimePicker
+                    selectedDate={selectedDate}
+                    selectedTime={selectedTime}
+                    onDateChange={setSelectedDate}
+                    onTimeChange={setSelectedTime}
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Bottom section: Fixed Toggle + Button */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12, paddingTop: 12, borderTop: `1px solid ${C.border}`, flexShrink: 0 }}>
+              <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+                <PrivatePublicToggle isPublic={isPublic} onChange={setIsPublic} size="small" />
+                <button
+                  onClick={handleSetPath}
+                  disabled={!startLocation || !endLocation || !selectedTime || !selectedDate}
+                  style={{
+                    ...primaryButtonStyle,
+                    flex: 1,
+                    padding: '12px',
+                    fontSize: 13,
+                    background: startLocation && endLocation && selectedTime && selectedDate ? primaryButtonStyle.background : '#FFD4E8',
+                    cursor: startLocation && endLocation && selectedTime && selectedDate ? 'pointer' : 'not-allowed',
+                    opacity: startLocation && endLocation && selectedTime && selectedDate ? 1 : 0.6,
+                  }}
+                >
+                  Set Path
+                </button>
+              </div>
+
+              <div style={{ fontSize: 11, color: C.muted }}>
+                {isPublic ? 'Public — neighbors can see this planned walk.' : 'Private — only you will see this walk.'}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Confirmation Popup */}
+        {showConfirmation && (
+          <div style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            background: 'rgba(0, 0, 0, 0.5)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: 1000,
+          }}>
+            <div style={{
+              background: C.card,
+              borderRadius: 16,
+              padding: 24,
+              textAlign: 'center',
+              maxWidth: 300,
+            }}>
+              <div style={{ fontSize: 16, fontWeight: 800, color: C.text }}>
+                ✓ Your safe walk is set
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    )
+  }
+
+  if (step === 'preview') {
+    return (
+      <div style={{ padding: '14px 14px', display: 'flex', flexDirection: 'column', gap: 14, overflow: 'auto', flex: 1 }}>
+        {/* Tab Structure */}
+        <div style={{ display: 'flex', gap: 8, borderBottom: `1px solid ${C.border}`, marginBottom: 8 }}>
+          <button
+            onClick={() => setActiveTab('create')}
+            style={{
+              flex: 1,
+              paddingBottom: 12,
+              background: 'none',
+              border: 'none',
+              borderBottom: activeTab === 'create' ? `3px solid #FF7EC8` : 'none',
+              fontSize: 14,
+              fontWeight: 700,
+              color: activeTab === 'create' ? '#FF7EC8' : C.muted,
+              cursor: 'pointer',
+            }}
+          >
+            Create Plan
+          </button>
+          <button
+            onClick={() => setActiveTab('yourplans')}
+            style={{
+              flex: 1,
+              paddingBottom: 12,
+              background: 'none',
+              border: 'none',
+              borderBottom: activeTab === 'yourplans' ? `3px solid #FF7EC8` : 'none',
+              fontSize: 14,
+              fontWeight: 700,
+              color: activeTab === 'yourplans' ? '#FF7EC8' : C.muted,
+              cursor: 'pointer',
+            }}
+          >
+            Your Plans
+          </button>
+        </div>
+
+        {/* Preview Card with Edit and Save Icons */}
+        <div style={{
+          background: C.card,
+          borderRadius: 16,
+          padding: '16px',
+          border: `1px solid ${C.border}`,
+          boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
+          position: 'relative',
+        }}>
+          {/* Edit Icon */}
+          <button
+            onClick={() => {
+              setIsEditing(true)
+              setStep('form')
+            }}
+            style={{
+              position: 'absolute',
+              top: 12,
+              right: 50,
+              background: 'none',
+              border: 'none',
+              fontSize: 18,
+              cursor: 'pointer',
+              color: C.muted,
+            }}
+          >
+            ✎
+          </button>
+
+          {/* Save Icon */}
+          <button
+            onClick={() => {
+              setIsSaved(!isSaved)
+              setShowSaveConfirm(true)
+              setTimeout(() => setShowSaveConfirm(false), 1500)
+            }}
+            style={{
+              position: 'absolute',
+              top: 12,
+              right: 16,
+              background: 'none',
+              border: 'none',
+              fontSize: 18,
+              cursor: 'pointer',
+              color: isSaved ? '#FF7EC8' : C.muted,
+            }}
+          >
+            {isSaved ? '❤' : '🤍'}
+          </button>
+
+          <div style={{ fontSize: 14, fontWeight: 800, color: C.text, marginBottom: 12, paddingRight: 60 }}>
+            Your safe walk
+          </div>
+          <div style={{ fontSize: 13, color: C.text, marginBottom: 8 }}>
+            <span style={{ fontWeight: 700 }}>From:</span> {startLocation}
+          </div>
+          <div style={{ fontSize: 13, color: C.text, marginBottom: 8 }}>
+            <span style={{ fontWeight: 700 }}>To:</span> {endLocation}
+          </div>
+          <div style={{ fontSize: 13, color: C.text, marginBottom: 8 }}>
+            <span style={{ fontWeight: 700 }}>Time:</span> {selectedTime} · {selectedDate}
+          </div>
+          <div style={{ fontSize: 13, color: C.text, marginBottom: 12 }}>
+            <span style={{ fontWeight: 700 }}>Safety:</span> {isPublic ? '👥 Public walk' : '🔒 Private walk'}
+          </div>
+          {isPublic && (
+            <div style={{ fontSize: 11, color: C.text, background: C.bg, borderRadius: 10, padding: '8px 10px', marginBottom: 8 }}>
+              👥 <span style={{ fontWeight: 700 }}>12 neighbors</span> also walking this path - you're helping this become a safer route
+            </div>
+          )}
+          {!isPublic && (
+            <div style={{ fontSize: 11, color: C.muted, background: C.bg, borderRadius: 10, padding: '8px 10px' }}>
+              ℹ️ Other neighbors will be on this path at these times for safety
+            </div>
+          )}
+        </div>
+
+        {/* Save Confirmation */}
+        {showSaveConfirm && (
+          <div style={{
+            background: '#FFE0F0',
+            border: `1px solid #FFB5D8`,
+            borderRadius: 12,
+            padding: 12,
+            textAlign: 'center',
+            fontSize: 12,
+            fontWeight: 700,
+            color: '#FF7EC8',
+          }}>
+            ✓ Plan saved to your collection
+          </div>
+        )}
+
+        {/* SafeWalk Map Button */}
+        <button onClick={() => onNavigateToMap?.()} style={{
+          width: '100%',
+          ...primaryButtonStyle,
+          padding: '12px',
+          fontSize: 14,
+        }}>
+          View on SafeWalk map
+        </button>
+
+        {/* Back to Create Button */}
+        <button
+          onClick={() => setStep('form')}
+          style={{
+            width: '100%',
+            padding: '10px',
+            borderRadius: 12,
+            background: 'transparent',
+            border: `1px solid ${C.border}`,
+            fontSize: 13,
+            fontWeight: 700,
+            color: C.muted,
+            cursor: 'pointer',
+          }}
+        >
+          Create another plan
+        </button>
+
+        <div style={{ height: 8 }} />
+      </div>
+    )
+  }
+
+  return <div>Loading...</div>
+}
+
+function PlanCard({ p }) {
+  const [saved, setSaved] = useState(false)
+
+  return (
+    <div style={{
+      background: C.card,
+      borderRadius: 16,
+      padding: '14px 16px',
+      border: `1px solid ${C.border}`,
+      boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
+      display: 'flex',
+      gap: 12,
+      alignItems: 'flex-start',
+    }}>
+      <div style={{
+        width: 44,
+        height: 44,
+        borderRadius: 13,
+        background: `${p.color}18`,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        fontSize: 20,
+        flexShrink: 0,
+      }}>
+        {p.emoji}
+      </div>
+      <div style={{ flex: 1 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 2 }}>
+          <div style={{ fontSize: 14, fontWeight: 800, color: C.text }}>
+            {p.title}
+          </div>
+          <span style={{
+            fontSize: 9,
+            fontWeight: 700,
+            color: p.color,
+            background: `${p.color}18`,
+            borderRadius: 6,
+            padding: '2px 6px',
+          }}>
+            {p.badge}
+          </span>
+        </div>
+        <div style={{ fontSize: 11, color: C.muted, marginBottom: 6 }}>
+          {p.sub}
+        </div>
+        <div style={{
+          fontSize: 11,
+          color: C.text,
+          lineHeight: 1.4,
+          marginBottom: 8,
+        }}>
+          {p.desc}
+        </div>
+        <div style={{ display: 'flex', gap: 7 }}>
+          <button style={{
+            background: 'linear-gradient(135deg, #FF7EC8 0%, #D8A3FF 100%)',
+            color: 'white',
+            border: 'none',
+            borderRadius: 16,
+            padding: '6px 14px',
+            fontSize: 11,
+            fontWeight: 700,
+            cursor: 'pointer',
+          }}>
+            Plan it
+          </button>
+          <button
+            onClick={() => setSaved(!saved)}
+            style={{
+              background: saved ? '#FFD4E8' : 'none',
+              border: `1px solid ${saved ? '#FF7EC8' : C.border}`,
+              borderRadius: 16,
+              padding: '6px 12px',
+              fontSize: 11,
+              fontWeight: 700,
+              color: saved ? '#FF7EC8' : C.muted,
+              cursor: 'pointer',
+            }}
+          >
+            {saved ? '♥ Saved' : '♡ Save'}
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// ── Enhanced Event Row ──────────────────────────────────────────
+function EnhancedEventRow({ e, onPlanEvent, savedEvents, setSavedEvents }) {
+  const isSaved = savedEvents.some(ev => ev.title === e.title)
+
+  return (
+    <div style={{
+      background: C.card,
+      borderRadius: 16,
+      padding: '14px 16px',
+      border: `1px solid ${C.border}`,
+      boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
+    }}>
+      <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
+        <div style={{
+          width: 50,
+          height: 50,
+          borderRadius: 13,
+          flexShrink: 0,
+          background: `${e.color}18`,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          fontSize: 24,
+        }}>
+          {e.emoji}
+        </div>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{
+            fontSize: 14,
+            fontWeight: 800,
+            color: C.text,
+            marginBottom: 2,
+          }}>
+            {e.title}
+          </div>
+          <div style={{
+            fontSize: 10,
+            color: C.muted,
+            marginBottom: 4,
+            display: 'flex',
+            alignItems: 'center',
+            gap: 4,
+          }}>
+            📍 {e.address}
+          </div>
+          <div style={{
+            fontSize: 10,
+            color: C.muted,
+            marginBottom: 8,
+            display: 'flex',
+            alignItems: 'center',
+            gap: 4,
+          }}>
+            🕐 {e.date} · {e.time}
+            {e.recurring && <span style={{ background: C.bg, borderRadius: 6, padding: '2px 6px' }}>Recurring</span>}
+          </div>
+          <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginBottom: 10 }}>
+            <span style={{
+              background: `${e.color}18`,
+              borderRadius: 6,
+              padding: '2px 7px',
+              fontSize: 9,
+              fontWeight: 700,
+              color: e.color,
+            }}>
+              {e.price}
+            </span>
+            {e.tags.slice(0, 2).map((t) => (
+              <span
+                key={t}
+                style={{
+                  background: C.bg,
+                  borderRadius: 6,
+                  padding: '2px 7px',
+                  fontSize: 9,
+                  fontWeight: 600,
+                  color: C.muted,
+                }}
+              >
+                {t}
+              </span>
+            ))}
+            <span
+              style={{
+                background: C.bg,
+                borderRadius: 6,
+                padding: '2px 7px',
+                fontSize: 8,
+                fontWeight: 600,
+                color: C.accent,
+                marginLeft: 'auto',
+              }}
+            >
+              {e.source}
+            </span>
+          </div>
+          <div style={{
+            fontSize: 11,
+            color: C.text,
+            lineHeight: 1.4,
+            marginBottom: 10,
+            maxHeight: 40,
+            overflow: 'hidden',
+          }}>
+            {e.desc}
+          </div>
+          <div style={{ display: 'flex', gap: 8 }}>
+            <button onClick={() => onPlanEvent?.(e.location)} style={{
+              flex: 1,
+              ...primaryButtonStyle,
+              padding: '8px 12px',
+              fontSize: 11,
+            }}>
+              Plan happy path
+            </button>
+            <button
+              onClick={() => {
+                if (isSaved) {
+                  setSavedEvents(savedEvents.filter(ev => ev.title !== e.title))
+                } else {
+                  setSavedEvents([...savedEvents, e])
+                }
+              }}
+              style={{
+                background: isSaved ? '#FFD4E8' : 'none',
+                border: `1px solid ${isSaved ? '#FF7EC8' : C.border}`,
+                borderRadius: 10,
+                width: 36,
+                height: 36,
+                fontSize: 16,
+                cursor: 'pointer',
+                color: isSaved ? '#FF7EC8' : C.muted,
+              }}
+            >
+              {isSaved ? '♥' : '♡'}
+            </button>
+            {e.sourceUrl && (
+              <a
+                href={e.sourceUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{
+                  background: 'none',
+                  border: `1px solid ${C.border}`,
+                  borderRadius: 10,
+                  width: 36,
+                  height: 36,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontSize: 14,
+                  cursor: 'pointer',
+                  textDecoration: 'none',
+                }}
+              >
+                🔗
+              </a>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// ── Event Map View ───────────────────────────────────────────────
+function EventMapView({ events, onEventSelect }) {
+  const [selectedEvent, setSelectedEvent] = useState(null)
+
+  return (
+    <div style={{ position: 'relative', borderRadius: 16, overflow: 'hidden', background: C.bg, border: `1px solid ${C.border}` }}>
+      <svg viewBox="0 0 390 290" width="100%" style={{ display: 'block', height: 400 }}>
+        <rect width="390" height="290" fill="#FAF8FF" />
+
+        {/* Grid background */}
+        {[60, 120, 180, 240, 300].map((x) => (
+          <line key={`v${x}`} x1={x} y1="0" x2={x} y2="290"
+            stroke="#EDD7F0" strokeWidth="8" />
+        ))}
+        {[50, 100, 150, 200, 250].map((y) => (
+          <line key={`h${y}`} x1="0" y1={y} x2="390" y2={y}
+            stroke="#EDD7F0" strokeWidth="8" />
+        ))}
+
+        {/* Area emphasis */}
+        <ellipse cx="160" cy="160" rx="45" ry="30" fill="#5B95FE" opacity="0.2" />
+        <ellipse cx="290" cy="230" rx="35" ry="22" fill="#5B95FE" opacity="0.15" />
+
+        {/* User location marker */}
+        <circle cx="55" cy="260" r="9" fill={C.accent} stroke="white" strokeWidth="2.5" />
+        <circle cx="55" cy="260" r="14" fill={C.accent} opacity="0.2" />
+
+        {/* Event pins */}
+        {events.map((event, i) => {
+          const [x, y] = latLngToSVG(event.coords[0], event.coords[1])
+          return (
+            <g key={`event-pin-${i}`} style={{ cursor: 'pointer' }} onClick={() => setSelectedEvent(i)}>
+              {/* Pulse effect */}
+              <circle cx={x} cy={y} r="18" fill={event.color} opacity="0.15" />
+              {/* Pin circle */}
+              <circle
+                cx={x}
+                cy={y}
+                r="12"
+                fill={C.card}
+                stroke={event.color}
+                strokeWidth={selectedEvent === i ? 3 : 2}
+                filter="url(#shadow)"
+              />
+              {/* Color indicator */}
+              <circle
+                cx={x}
+                cy={y}
+                r="6"
+                fill={event.color}
+              />
+            </g>
+          )
+        })}
+
+        <text x="360" y="22" fontSize="18" textAnchor="middle" />
+
+        <rect x="8" y="8" width="70" height="18" rx="9" fill={C.card} opacity="0.85" />
+        <text x="43" y="20" textAnchor="middle" fontSize="9" fontWeight="700"
+          fill={C.muted} fontFamily="Plus Jakarta Sans, sans-serif">
+          Apr & May 2026
+        </text>
+
+        <defs>
+          <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+            <feDropShadow dx="0" dy="1" stdDeviation="2" floodOpacity="0.12" />
+          </filter>
+        </defs>
+      </svg>
+
+      {/* Event preview on pin select */}
+      {selectedEvent !== null && events[selectedEvent] && (
+        <div style={{
+          position: 'absolute',
+          bottom: 16,
+          left: 16,
+          right: 16,
+          background: C.card,
+          border: `1px solid ${C.border}`,
+          borderRadius: 14,
+          padding: 14,
+          boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
+          zIndex: 10,
+        }}>
+          <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
+            <div style={{
+              width: 40,
+              height: 40,
+              borderRadius: 10,
+              flexShrink: 0,
+              background: `${events[selectedEvent].color}18`,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontSize: 20,
+            }}>
+              {events[selectedEvent].emoji}
+            </div>
+            <div style={{ flex: 1 }}>
+              <div style={{
+                fontSize: 13,
+                fontWeight: 800,
+                color: C.text,
+                marginBottom: 4,
+              }}>
+                {events[selectedEvent].title}
+              </div>
+              <div style={{ fontSize: 11, color: C.muted, marginBottom: 2 }}>
+                📅 {events[selectedEvent].date} · ⏰ {events[selectedEvent].time}
+              </div>
+              <div style={{ fontSize: 11, color: C.muted, marginBottom: 10 }}>
+                📍 {events[selectedEvent].location}
+              </div>
+              <button
+                onClick={() => {
+                  onEventSelect?.(events[selectedEvent].location)
+                  setSelectedEvent(null)
+                }}
+                style={{
+                  width: '100%',
+                  background: 'linear-gradient(135deg, #FF7EC8 0%, #D8A3FF 100%)',
+                  color: 'white',
+                  border: 'none',
+                  borderRadius: 10,
+                  padding: '8px 0',
+                  fontSize: 12,
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                }}
+              >
+                Plan happy path
+              </button>
+            </div>
+            <button
+              onClick={() => setSelectedEvent(null)}
+              style={{
+                background: 'none',
+                border: 'none',
+                fontSize: 18,
+                cursor: 'pointer',
+                color: C.muted,
+                flexShrink: 0,
+              }}
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+// ── Events View ──────────────────────────────────────────────────
+function EventsView({ onPlanEvent, savedEvents, setSavedEvents }) {
+  const [timeFilter, setTimeFilter] = useState('All')
+  const [mapViewOpen, setMapViewOpen] = useState(false)
+
+  const timeFilters = ['All', 'Today', 'Tonight', 'Tomorrow', 'This Week', 'This Weekend']
+
+  const featured = events.find((e) => e.featured)
+  const rest = events.filter((e) => !e.featured)
+  const filteredEvents = filterEventsByTime(events, timeFilter)
+
+  return (
+    <div style={{ padding: '14px 14px', display: 'flex', flexDirection: 'column', gap: 12, overflow: 'auto', position: 'relative' }}>
+      {/* Section header */}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <div>
+          <div style={{ fontSize: 16, fontWeight: 800, color: C.text }}>
+            Downtown SJ events
+          </div>
+          <div style={{ fontSize: 11, color: C.muted, marginTop: 2 }}>
+            April & May 2026 · sourced live
+          </div>
+        </div>
+        <button
+          onClick={() => setMapViewOpen(!mapViewOpen)}
+          style={{
+            background: C.card,
+            border: `1px solid ${C.border}`,
+            borderRadius: 20,
+            padding: '6px 12px',
+            fontSize: 11,
+            fontWeight: 700,
+            color: C.text,
+            cursor: 'pointer',
+          }}
+        >
+          Map view
+        </button>
+      </div>
+
+      {/* Floating Time Filters */}
+      <div style={{
+        position: 'sticky',
+        top: 0,
+        zIndex: 50,
+        background: C.bg,
+        paddingTop: 12,
+        paddingBottom: 12,
+        marginBottom: 12,
+        display: 'flex',
+        gap: 8,
+        flexWrap: 'wrap',
+        justifyContent: 'flex-start',
+      }}>
+        {timeFilters.map((f) => (
+          <button
+            key={f}
+            onClick={() => setTimeFilter(f)}
+            style={{
+              borderRadius: 20,
+              padding: '8px 16px',
+              fontSize: 12,
+              fontWeight: 700,
+              cursor: 'pointer',
+              background: timeFilter === f ? 'linear-gradient(135deg, #FF7EC8 0%, #D8A3FF 100%)' : C.card,
+              color: timeFilter === f ? 'white' : C.muted,
+              border: `1px solid ${timeFilter === f ? '#FF7EC8' : C.border}`,
+              whiteSpace: 'nowrap',
+              transition: 'all 0.2s',
+            }}
+          >
+            {f}
+          </button>
+        ))}
+      </div>
+
+      {/* Event Rows */}
+      {filterEventsByTime(events, timeFilter).map((e, i) => (
+        <EnhancedEventRow key={i} e={e} onPlanEvent={onPlanEvent} savedEvents={savedEvents} setSavedEvents={setSavedEvents} />
+      ))}
+
+      <div style={{ height: 8 }} />
+
+      {/* Map view modal */}
+      {mapViewOpen && (
+        <div style={{
+          position: 'fixed',
+          inset: 0,
+          background: 'rgba(0,0,0,0.5)',
+          zIndex: 200,
+          display: 'flex',
+          alignItems: 'flex-end',
+        }}>
+          <div style={{
+            width: '100%',
+            maxHeight: '80vh',
+            background: C.bg,
+            borderTopLeftRadius: 20,
+            borderTopRightRadius: 20,
+            padding: 16,
+            overflow: 'auto',
+          }}>
+            <button
+              onClick={() => setMapViewOpen(false)}
+              style={{
+                float: 'right',
+                background: 'none',
+                border: 'none',
+                fontSize: 24,
+                cursor: 'pointer',
+                color: C.text,
+              }}
+            >
+              ✕
+            </button>
+            <h2 style={{ fontSize: 18, fontWeight: 800, color: C.text, marginBottom: 12 }}>
+              Events {timeFilter !== 'All' && `· ${timeFilter}`}
+            </h2>
+            <EventMapView events={filteredEvents} onEventSelect={onPlanEvent} />
+            <div style={{ fontSize: 12, color: C.muted, marginTop: 12, textAlign: 'center' }}>
+              {filteredEvents.length} events · Tap pins for details
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+function FeaturedEvent({ e }) {
+  const [rsvp, setRsvp] = useState(false)
+
+  return (
+    <div style={{
+      background: `linear-gradient(145deg, ${e.color}22 0%, #FFD4E8 100%)`,
+      borderRadius: 20,
+      padding: '18px 18px',
+      border: `1.5px solid ${e.color}44`,
+      boxShadow: '0 4px 20px rgba(0,0,0,0.10)',
+      position: 'relative',
+      overflow: 'hidden',
+    }}>
+      {/* Featured badge */}
+      <div style={{
+        position: 'absolute',
+        top: 14,
+        right: 14,
+        background: e.color,
+        color: 'white',
+        borderRadius: 10,
+        padding: '3px 9px',
+        fontSize: 9,
+        fontWeight: 800,
+        letterSpacing: 0.5,
+      }}>
+        ⭐ FEATURED
+      </div>
+
+      <div style={{ fontSize: 32, marginBottom: 8 }}>
+        {e.emoji}
+      </div>
+      <div style={{
+        fontSize: 18,
+        fontWeight: 800,
+        color: C.text,
+        lineHeight: 1.2,
+        marginBottom: 4,
+      }}>
+        {e.title}
+      </div>
+      <div style={{ fontSize: 12, color: C.muted, lineHeight: 1.4, marginBottom: 12 }}>
+        {e.desc}
+      </div>
+
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 14 }}>
+        {[`📅 ${e.date}`, `⏰ ${e.time}`, `📍 ${e.location}`, `🎟️ ${e.price}`].map((m, i) => (
+          <span
+            key={i}
+            style={{
+              background: 'rgba(255,255,255,0.8)',
+              borderRadius: 20,
+              padding: '4px 10px',
+              fontSize: 10,
+              fontWeight: 600,
+              color: C.text,
+            }}
+          >
+            {m}
+          </span>
+        ))}
+      </div>
+
+      <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+        <button
+          onClick={() => setRsvp(!rsvp)}
+          style={{
+            flex: 1,
+            ...primaryButtonStyle,
+            padding: '11px 0',
+            fontSize: 13,
+            background: primaryButtonStyle.background,
+            opacity: rsvp ? 0.8 : 1,
+          }}
+        >
+          {rsvp ? "✓ Going!" : 'I\'m going'}
+        </button>
+        <div style={{ fontSize: 11, color: C.muted }}>
+          {e.attendees + (rsvp ? 1 : 0)} going
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function EventRow({ e }) {
+  const [saved, setSaved] = useState(false)
+
+  return (
+    <div style={{
+      background: C.card,
+      borderRadius: 14,
+      padding: '13px 14px',
+      border: `1px solid ${C.border}`,
+      display: 'flex',
+      gap: 12,
+      alignItems: 'flex-start',
+    }}>
+      <div style={{
+        width: 46,
+        height: 46,
+        borderRadius: 13,
+        flexShrink: 0,
+        background: `${e.color}18`,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        fontSize: 20,
+      }}>
+        {e.emoji}
+      </div>
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <div style={{
+          fontSize: 13,
+          fontWeight: 800,
+          color: C.text,
+          marginBottom: 2,
+        }}>
+          {e.title}
+        </div>
+        <div style={{ fontSize: 10, color: C.muted, marginBottom: 6 }}>
+          {e.date} · {e.time} · {e.location}
+        </div>
+        <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
+          <span style={{
+            background: `${e.color}18`,
+            borderRadius: 6,
+            padding: '2px 7px',
+            fontSize: 9,
+            fontWeight: 700,
+            color: e.color,
+          }}>
+            {e.price}
+          </span>
+          {e.tags.slice(0, 2).map((t) => (
+            <span
+              key={t}
+              style={{
+                background: C.bg,
+                borderRadius: 6,
+                padding: '2px 7px',
+                fontSize: 9,
+                fontWeight: 600,
+                color: C.muted,
+              }}
+            >
+              {t}
+            </span>
+          ))}
+        </div>
+      </div>
+      <div style={{
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 6,
+        alignItems: 'center',
+        flexShrink: 0,
+      }}>
+        <button
+          onClick={() => setSaved(!saved)}
+          style={{
+            background: saved ? C.accentPale : 'none',
+            border: `1px solid ${saved ? C.accent : C.border}`,
+            borderRadius: 10,
+            width: 32,
+            height: 32,
+            fontSize: 14,
+            cursor: 'pointer',
+            color: saved ? C.accent : C.muted,
+          }}
+        >
+          {saved ? '♥' : '♡'}
+        </button>
+        <div style={{ fontSize: 9, color: C.muted, textAlign: 'center' }}>
+          {e.attendees}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// ── Profile View ───────────────────────────────────────────────────
+function ProfileView({ savedRoutes, savedEvents, savedPlans = [], favoritedPlans = [], onPlanEvent }) {
+  return (
+    <div style={{ padding: '14px 14px', display: 'flex', flexDirection: 'column', gap: 12, overflow: 'auto' }}>
+      <div style={{ fontSize: 20, fontWeight: 800, color: C.text }}>
+        Your Profile
+      </div>
+
+      {/* Stats Section */}
+      <div style={{
+        background: 'linear-gradient(135deg, #FFD4E8 0%, #E8F4FF 100%)',
+        borderRadius: 16,
+        padding: 16,
+        border: `1px solid ${C.border}`,
+        boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
+      }}>
+        <div style={{ fontSize: 14, fontWeight: 700, color: C.text, marginBottom: 12 }}>
+          Your Stats
+        </div>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 12 }}>
+          <div>
+            <div style={{ fontSize: 24, fontWeight: 800, color: '#FF7EC8' }}>12</div>
+            <div style={{ fontSize: 11, color: C.muted, marginTop: 2 }}>Walks completed</div>
+          </div>
+          <div>
+            <div style={{ fontSize: 24, fontWeight: 800, color: '#5B95FE' }}>45</div>
+            <div style={{ fontSize: 11, color: C.muted, marginTop: 2 }}>km walked</div>
+          </div>
+        </div>
+        <div>
+          <div style={{ fontSize: 16, fontWeight: 700, color: '#FF7EC8' }}>7 day streak! 🔥</div>
+          <div style={{ fontSize: 11, color: C.muted, marginTop: 4 }}>Keep walking to maintain your streak</div>
+        </div>
+      </div>
+
+      {/* Rewards & Coupons Section */}
+      <div style={{
+        background: C.card,
+        borderRadius: 16,
+        padding: 16,
+        border: `1px solid ${C.border}`,
+        boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
+      }}>
+        <div style={{ fontSize: 14, fontWeight: 700, color: C.text, marginBottom: 12 }}>
+          Rewards
+        </div>
+
+        {/* Free Coffee Reward */}
+        <div>
+          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
+            <span style={{ fontSize: 12, fontWeight: 600, color: C.text }}>Free Coffee at Joe's Coffee</span>
+          </div>
+          <div style={{
+            width: '100%',
+            height: 8,
+            background: C.bg,
+            borderRadius: 10,
+            overflow: 'hidden',
+            marginBottom: 6,
+          }}>
+            <div style={{
+              width: '20%',
+              height: '100%',
+              background: 'linear-gradient(135deg, #FF7EC8 0%, #D8A3FF 100%)',
+              transition: 'width 0.3s',
+            }} />
+          </div>
+          <div style={{ fontSize: 11, color: C.muted }}>
+            Collected <span style={{ fontWeight: 700 }}>20 out of 100</span> points toward a free coffee
+          </div>
+        </div>
+      </div>
+
+      {/* Saved Events Section */}
+      <div style={{
+        background: C.card,
+        borderRadius: 16,
+        padding: 16,
+        border: `1px solid ${C.border}`,
+        boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
+      }}>
+        <div style={{ fontSize: 14, fontWeight: 700, color: C.text, marginBottom: 12 }}>
+          Saved Events ({savedEvents?.length || 0})
+        </div>
+        {savedEvents && savedEvents.length > 0 ? (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            {savedEvents.map((event, i) => (
+              <div
+                key={i}
+                style={{
+                  background: C.bg,
+                  borderRadius: 12,
+                  padding: '12px 14px',
+                  border: `1px solid ${C.border}`,
+                  display: 'flex',
+                  gap: 10,
+                  alignItems: 'flex-start',
+                }}
+              >
+                <div style={{ fontSize: 18, flexShrink: 0 }}>
+                  {event.emoji}
+                </div>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ fontSize: 12, fontWeight: 700, color: C.text }}>
+                    {event.title}
+                  </div>
+                  <div style={{ fontSize: 10, color: C.muted, marginTop: 2 }}>
+                    📅 {event.date} · ⏰ {event.time}
+                  </div>
+                  <div style={{ fontSize: 10, color: C.muted, marginTop: 1 }}>
+                    📍 {event.location}
+                  </div>
+                </div>
+                <button
+                  onClick={() => onPlanEvent?.(event.location)}
+                  style={{
+                    background: 'linear-gradient(135deg, #FF7EC8 0%, #D8A3FF 100%)',
+                    color: 'white',
+                    border: 'none',
+                    borderRadius: 8,
+                    padding: '6px 10px',
+                    fontSize: 10,
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                    whiteSpace: 'nowrap',
+                    flexShrink: 0,
+                  }}
+                >
+                  Plan
+                </button>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div style={{ fontSize: 12, color: C.muted, textAlign: 'center', padding: '20px 0' }}>
+            No saved events yet. Heart events to save them!
+          </div>
+        )}
+      </div>
+
+      {/* Saved Plans Section */}
+      <div style={{
+        background: C.card,
+        borderRadius: 16,
+        padding: 16,
+        border: `1px solid ${C.border}`,
+        boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
+      }}>
+        <div style={{ fontSize: 14, fontWeight: 700, color: C.text, marginBottom: 12 }}>
+          Saved Plans ({favoritedPlans?.length || 0})
+        </div>
+        {favoritedPlans && favoritedPlans.length > 0 ? (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            {favoritedPlans.map((planId) => {
+              const plan = savedPlans.find(p => p.id === planId)
+              if (!plan) return null
+              return (
+                <div
+                  key={plan.id}
+                  style={{
+                    background: C.bg,
+                    borderRadius: 12,
+                    padding: '12px 14px',
+                    border: `1px solid ${C.border}`,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 6,
+                  }}
+                >
+                  <div style={{ fontSize: 12, fontWeight: 700, color: C.text }}>
+                    {plan.startLocation} → {plan.endLocation}
+                  </div>
+                  <div style={{ fontSize: 11, color: C.muted }}>
+                    📅 {formatDate(plan.selectedDate)} · ⏰ {plan.selectedTime}
+                  </div>
+                  <div style={{ fontSize: 10, color: C.muted }}>
+                    {plan.isPublic ? '👥 Public' : '🔒 Private'}
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        ) : (
+          <div style={{ fontSize: 12, color: C.muted, textAlign: 'center', padding: '20px 0' }}>
+            No saved plans yet. Heart plans to save them!
+          </div>
+        )}
+      </div>
+
+      {/* Saved Walks Section */}
+      <div style={{
+        background: C.card,
+        borderRadius: 16,
+        padding: 16,
+        border: `1px solid ${C.border}`,
+        boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
+      }}>
+        <div style={{ fontSize: 14, fontWeight: 700, color: C.text, marginBottom: 12 }}>
+          Saved Routes ({savedRoutes?.length || 0})
+        </div>
+        {savedRoutes && savedRoutes.length > 0 ? (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            {savedRoutes.map((route, i) => (
+              <div
+                key={i}
+                style={{
+                  background: C.bg,
+                  borderRadius: 12,
+                  padding: '12px 14px',
+                  border: `1px solid ${C.border}`,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                }}
+              >
+                <div>
+                  <div style={{ fontSize: 12, fontWeight: 700, color: C.text }}>
+                    {route.name}
+                  </div>
+                  <div style={{ fontSize: 10, color: C.muted, marginTop: 2 }}>
+                    {route.distance} · {route.duration}
+                  </div>
+                  <div style={{ fontSize: 9, color: C.muted, marginTop: 1 }}>
+                    🛡️ {route.safetyScore}% · 👥 {route.peopleWalking}
+                  </div>
+                </div>
+                <button style={{
+                  background: route.color,
+                  color: 'white',
+                  border: 'none',
+                  borderRadius: 8,
+                  padding: '6px 12px',
+                  fontSize: 10,
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                }}>
+                  Walk
+                </button>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div style={{ fontSize: 12, color: C.muted, textAlign: 'center', padding: '20px 0' }}>
+            No saved routes yet. Create and save a route to see it here!
+          </div>
+        )}
+      </div>
+
+      <div style={{ height: 8 }} />
+    </div>
+  )
+}
+
+// ── Main App Component ───────────────────────────────────────────
+export default function App() {
+  const [activeTab, setActiveTab] = useState('home')
+  const [mapOpen, setMapOpen] = useState(false)
+  const [customPath, setCustomPath] = useState(null)
+  const [routeOptions, setRouteOptions] = useState(null) // For 3 route options
+  const [selectedRoute, setSelectedRoute] = useState(null) // Selected route type
+  const [savedRoutes, setSavedRoutes] = useState([]) // Saved routes for profile
+  const [savedEvents, setSavedEvents] = useState([]) // Saved events for profile
+  const [pathStartLocation, setPathStartLocation] = useState(null)
+  const [pathEndLocation, setPathEndLocation] = useState(null)
+  const [savedSafeWalk, setSavedSafeWalk] = useState(null) // Safe walk added to home page
+  const [savedPlans, setSavedPlans] = useState([]) // Plans saved from joining walks or creating plans
+  const [favoritedPlans, setFavoritedPlans] = useState([]) // Plans marked as favorite
+  const [planTabToOpen, setPlanTabToOpen] = useState('create') // Which Plan tab to show ('create' or 'yourplans')
+
+  // Helper function to convert walk data to plan data
+  const convertWalkToPlan = (walk) => {
+    // Parse walk time (e.g., "Sat 7:30am", "Sun 11am", "Fri 6:30pm") to extract time and date
+    const timeMatch = walk.time.match(/(\w+)\s+(\d{1,2})(?::(\d{2}))?(am|pm)/i)
+    let selectedTime = ''
+    let selectedDate = ''
+
+    if (timeMatch) {
+      const [, dayName, hour, min, ampm] = timeMatch
+      const hourNum = parseInt(hour)
+      const minutes = min || '00' // Default to 00 if no minutes provided
+      // Format: "7:30 AM" (match times array format)
+      selectedTime = `${hourNum}:${minutes} ${ampm.toUpperCase()}`
+
+      // Calculate date based on day of week
+      const today = new Date(2026, 3, 30) // April 30, 2026 (Wednesday)
+      const dayMap = { 'Sun': 0, 'Mon': 1, 'Tue': 2, 'Wed': 3, 'Thu': 4, 'Fri': 5, 'Sat': 6 }
+      const targetDay = dayMap[dayName] || 0
+      const todayDay = today.getDay()
+      let daysAhead = targetDay - todayDay
+      if (daysAhead <= 0) daysAhead += 7
+      const walkDate = new Date(today)
+      walkDate.setDate(walkDate.getDate() + daysAhead)
+      selectedDate = walkDate.toISOString().split('T')[0]
+    }
+
+    return {
+      id: Date.now() + Math.random(),
+      startLocation: '', // Empty, user will choose
+      endLocation: walk.title, // Use walk title as destination
+      selectedTime,
+      selectedDate,
+      isPublic: false,
+      createdAt: new Date(),
+      source: 'joined_walk',
+      walkHost: walk.host,
+    }
+  }
+
+  // Handle joining a walk from Neighbors section
+  const handleJoinWalk = (walk) => {
+    const plan = convertWalkToPlan(walk)
+    setSavedPlans([...savedPlans, plan])
+    // Navigate to plan tab and open Your Plans tab
+    setPlanTabToOpen('yourplans')
+    setActiveTab('plan')
+  }
+
+  // Generate 3 different route types
+  const generateRouteOptions = (startLocation, endLocation) => {
+    if (!startLocation || !endLocation) return null
+
+    const findLocation = (name) => {
+      return sanJoseLandmarks.find(l => l.name.toLowerCase().includes(name.toLowerCase())) ||
+             sanJoseLandmarks[Math.floor(Math.random() * sanJoseLandmarks.length)]
+    }
+
+    const start = findLocation(startLocation)
+    const end = findLocation(endLocation)
+
+    if (!start || !end) return null
+
+    const distance = calculateDistance(start.coords[0], start.coords[1], end.coords[0], end.coords[1])
+    const safety = calculateSafetyScore(distance)
+
+    // Generate base waypoints
+    const baseWaypoints = generateWaypointsBetween(start.coords, end.coords, 6)
+    const poi = generatePOIAlongPath(baseWaypoints, 5)
+
+    // Safest route - shorter, safer area
+    const safestRoute = {
+      name: `${startLocation} to ${endLocation} (Safest)`,
+      type: 'safest',
+      color: '#987AE3',
+      distance: `${(distance * 0.85).toFixed(1)} km`,
+      duration: `${Math.round((distance * 0.85 / 1.4) * 60)} min`,
+      points: baseWaypoints,
+      safetyScore: Math.min(95, safety.score + 10),
+      safeLevel: 'Very Safe',
+      poi: poi,
+      peopleWalking: 12,
+      description: 'Well-lit, populated routes with good visibility',
+    }
+
+    // Lively route - medium, social
+    const livelyRoute = {
+      name: `${startLocation} to ${endLocation} (Lively)`,
+      type: 'lively',
+      color: '#FF7EC8',
+      distance: `${distance.toFixed(1)} km`,
+      duration: `${Math.round((distance / 1.4) * 60)} min`,
+      points: baseWaypoints,
+      safetyScore: safety.score,
+      safeLevel: safety.level,
+      poi: poi,
+      peopleWalking: 24,
+      description: 'Popular routes with shops, cafes, and social spaces',
+    }
+
+    // Scenic route - longer, scenic
+    const scenicRoute = {
+      name: `${startLocation} to ${endLocation} (Scenic)`,
+      type: 'scenic',
+      color: '#D8A3FF',
+      distance: `${(distance * 1.2).toFixed(1)} km`,
+      duration: `${Math.round((distance * 1.2 / 1.4) * 60)} min`,
+      points: baseWaypoints,
+      safetyScore: Math.max(75, safety.score - 5),
+      safeLevel: safety.level,
+      poi: poi,
+      peopleWalking: 8,
+      description: 'Parks, nature trails, and scenic viewpoints',
+    }
+
+    return [safestRoute, livelyRoute, scenicRoute]
+  }
+
+
+  const tabs = [
+    { id: 'home', label: 'Home', icon: iconHome, view: TodayView },
+    { id: 'map', label: 'Map', icon: iconMap, view: SafeMapView },
+    { id: 'plan', label: 'Plan', icon: iconPlan, view: TomorrowView },
+    { id: 'events', label: 'Events', icon: iconEvents, view: EventsView },
+    { id: 'neighbors', label: 'Neighbors', icon: iconNeighbors, view: NeighborsView },
+  ]
+
+  const currentTab = tabs.find((t) => t.id === activeTab)
+  const CurrentView = currentTab?.view
+
+  return (
+    <div style={{
+      width: '100%',
+      maxWidth: 430,
+      margin: '0 auto',
+      height: '100vh',
+      display: 'flex',
+      flexDirection: 'column',
+      background: C.bg,
+      color: C.text,
+      fontFamily: 'Plus Jakarta Sans, -apple-system, BlinkMacSystemFont, sans-serif',
+    }}>
+      {/* Header */}
+      <div style={{
+        padding: '14px 18px',
+        background: C.bg,
+        borderBottom: `1px solid ${C.border}`,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        flexShrink: 0,
+      }}>
+        <img src={logo} alt="Happy Path" style={{ width: 67, height: 38, objectFit: 'contain' }} />
+        <button
+          onClick={() => setActiveTab('profile')}
+          style={{
+            background: 'none',
+            border: 'none',
+            cursor: 'pointer',
+            padding: '4px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            borderRadius: '50%',
+          }}
+        >
+          <img src={profilepic8} alt="Profile" style={{ width: 32, height: 32, borderRadius: '50%', objectFit: 'cover' }} />
+        </button>
+      </div>
+
+
+      {/* Main Content */}
+      <div style={{
+        flex: 1,
+        display: 'flex',
+        overflow: 'hidden',
+        position: 'relative',
+        paddingBottom: 80,
+        flexDirection: 'column',
+      }}>
+        <div style={{ display: 'flex', flexDirection: 'column', flex: 1, overflow: 'hidden' }}>
+          {/* Tab Content Views */}
+          {activeTab === 'profile' ? (
+            <ProfileView
+              savedRoutes={savedRoutes}
+              savedEvents={savedEvents}
+              savedPlans={savedPlans}
+              favoritedPlans={favoritedPlans}
+              onPlanEvent={(location) => {
+                setActiveTab('plan')
+                setPathEndLocation(location)
+              }}
+            />
+          ) : activeTab === 'events' ? (
+            <EventsView
+              onPlanEvent={(location) => {
+                setActiveTab('plan')
+                setPathEndLocation(location)
+              }}
+              savedEvents={savedEvents}
+              setSavedEvents={setSavedEvents}
+            />
+          ) : activeTab === 'map' ? (
+            <SafeMapView
+              customPath={customPath}
+              onSaveRoute={(route) => {
+                setSavedRoutes([...savedRoutes, route])
+              }}
+            />
+          ) : activeTab === 'plan' ? (
+            <TomorrowView
+              endLocationProp={pathEndLocation}
+              onNavigateToMap={() => setActiveTab('map')}
+              savedSafeWalk={savedSafeWalk}
+              onSaveToHome={(walk) => setSavedSafeWalk(walk)}
+              savedPlans={savedPlans}
+              setSavedPlans={setSavedPlans}
+              favoritedPlans={favoritedPlans}
+              setFavoritedPlans={setFavoritedPlans}
+              initialTab={planTabToOpen}
+              onInitialTabUsed={() => setPlanTabToOpen('create')}
+            />
+          ) : activeTab === 'neighbors' ? (
+            <NeighborsView onJoinWalk={handleJoinWalk} />
+          ) : activeTab === 'home' ? (
+            <ExploreView
+              onCustomPathCreate={(path) => { setCustomPath(path); setActiveTab('map') }}
+              onNavigateToMap={() => setActiveTab('map')}
+              savedSafeWalk={savedSafeWalk}
+            />
+          ) : null}
+        </div>
+
+        {/* Route Selection Modal */}
+        {routeOptions && (
+          <div style={{
+            position: 'absolute',
+            inset: 0,
+            zIndex: 100,
+            background: C.bg,
+            display: 'flex',
+            flexDirection: 'column',
+          }}>
+            <div style={{
+              padding: '12px 16px',
+              background: C.card,
+              borderBottom: `1px solid ${C.border}`,
+              display: 'flex',
+              alignItems: 'center',
+              gap: 10,
+            }}>
+              <button
+                onClick={() => { setRouteOptions(null); setSelectedRoute(null) }}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  cursor: 'pointer',
+                  fontSize: 20,
+                  color: C.text,
+                }}
+              >
+                ←
+              </button>
+              <div style={{
+                fontSize: 15,
+                fontWeight: 800,
+                color: C.text,
+              }}>
+                Choose Your Route
+              </div>
+            </div>
+
+            <div style={{ flex: 1, padding: 16, overflow: 'auto', display: 'flex', flexDirection: 'column', gap: 12 }}>
+              {routeOptions.map((route) => (
+                <div
+                  key={route.type}
+                  onClick={() => setSelectedRoute(route)}
+                  style={{
+                    background: C.card,
+                    borderRadius: 12,
+                    border: `2px solid ${selectedRoute?.type === route.type ? route.color : C.border}`,
+                    padding: '14px',
+                    cursor: 'pointer',
+                    transition: 'all 0.2s',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+                    <div
+                      style={{
+                        width: 16,
+                        height: 16,
+                        borderRadius: '50%',
+                        background: route.color,
+                        flexShrink: 0,
+                      }}
+                    />
+                    <div style={{ fontSize: 14, fontWeight: 700, color: C.text }}>
+                      {route.type.charAt(0).toUpperCase() + route.type.slice(1)}
+                    </div>
+                  </div>
+                  <div style={{ fontSize: 11, color: C.muted, marginBottom: 6 }}>
+                    {route.description}
+                  </div>
+                  <div style={{ display: 'flex', gap: 12, fontSize: 11, color: C.text, marginBottom: 6 }}>
+                    <div>⏱️ {route.duration}</div>
+                    <div>📍 {route.distance}</div>
+                    <div>👥 {route.peopleWalking}</div>
+                  </div>
+                  <div style={{ fontSize: 12, fontWeight: 700 }}>
+                    🛡️ Safety: {route.safetyScore}%
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div style={{ padding: '0 16px 16px', display: 'flex', gap: 8, flexDirection: 'column' }}>
+              <div style={{ display: 'flex', gap: 8 }}>
+                <button
+                  onClick={() => { setRouteOptions(null); setSelectedRoute(null) }}
+                  style={{
+                    flex: 1,
+                    padding: '12px',
+                    background: C.card,
+                    color: C.muted,
+                    border: `1px solid ${C.border}`,
+                    borderRadius: 12,
+                    fontSize: 14,
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                  }}
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={() => {
+                    if (selectedRoute) {
+                      setCustomPath(selectedRoute)
+                      setActiveTab('map')
+                      setActiveSecondary('main')
+                      setRouteOptions(null)
+                      setSelectedRoute(null)
+                    }
+                  }}
+                  disabled={!selectedRoute}
+                  style={{
+                    flex: 1,
+                    padding: '12px',
+                    background: selectedRoute ? 'linear-gradient(135deg, #FF7EC8 0%, #D8A3FF 100%)' : C.muted,
+                    color: 'white',
+                    border: 'none',
+                    borderRadius: 12,
+                    fontSize: 14,
+                    fontWeight: 700,
+                    cursor: selectedRoute ? 'pointer' : 'not-allowed',
+                    opacity: selectedRoute ? 1 : 0.5,
+                  }}
+                >
+                  Confirm Route
+                </button>
+              </div>
+              <button
+                onClick={() => {
+                  if (selectedRoute) {
+                    setSavedRoutes([...savedRoutes, selectedRoute])
+                    setRouteOptions(null)
+                    setSelectedRoute(null)
+                  }
+                }}
+                disabled={!selectedRoute}
+                style={{
+                  width: '100%',
+                  padding: '12px',
+                  background: selectedRoute ? C.card : C.bg,
+                  color: selectedRoute ? C.accent : C.muted,
+                  border: `1.5px solid ${selectedRoute ? C.accent : C.border}`,
+                  borderRadius: 12,
+                  fontSize: 14,
+                  fontWeight: 700,
+                  cursor: selectedRoute ? 'pointer' : 'not-allowed',
+                  opacity: selectedRoute ? 1 : 0.5,
+                }}
+              >
+                ♡ Save Route
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Map Modal */}
+        {mapOpen && (
+          <div style={{
+            position: 'absolute',
+            inset: 0,
+            zIndex: 100,
+            background: C.bg,
+            display: 'flex',
+            flexDirection: 'column',
+          }}>
+            <div style={{
+              padding: '12px 16px',
+              background: C.card,
+              borderBottom: `1px solid ${C.border}`,
+              display: 'flex',
+              alignItems: 'center',
+              gap: 10,
+            }}>
+              <button
+                onClick={() => setMapOpen(false)}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  cursor: 'pointer',
+                  fontSize: 20,
+                  color: C.text,
+                }}
+              >
+                ←
+              </button>
+              <div style={{
+                fontSize: 15,
+                fontWeight: 800,
+                color: C.text,
+              }}>
+                Map Path
+              </div>
+              <div style={{ marginLeft: 'auto', fontSize: 11, color: C.muted }}>
+                3 routes found
+              </div>
+            </div>
+
+            <div style={{ flex: 1, padding: 16, overflow: 'auto' }}>
+              <MapView style={{ borderRadius: 16, height: 400 }} />
+              <div style={{
+                marginTop: 14,
+                fontSize: 12,
+                color: C.muted,
+                textAlign: 'center',
+              }}>
+                Tap any pin for venue info · Routes update daily
+              </div>
+            </div>
+
+            <div style={{ padding: '0 16px 16px', display: 'flex', gap: 8 }}>
+              {['Teal · 12 min', 'Orange · 18 min', 'Purple · 25 min'].map((r, i) => (
+                <button
+                  key={i}
+                  style={{
+                    flex: 1,
+                    background: [C.teal, C.orange, C.purple][i],
+                    color: 'white',
+                    border: 'none',
+                    borderRadius: 12,
+                    padding: '9px 4px',
+                    fontSize: 10,
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                  }}
+                >
+                  {r}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Bottom Tab Navigation */}
+      <div style={{
+        position: 'fixed',
+        bottom: 0,
+        left: 0,
+        right: 0,
+        maxWidth: 430,
+        margin: '0 auto',
+        display: 'flex',
+        gap: 0,
+        background: '#FFFFFF',
+        borderTop: `1px solid ${C.border}`,
+        boxShadow: '0 -2px 8px rgba(0,0,0,0.08)',
+        padding: 0,
+        zIndex: 50,
+      }}>
+        {tabs.map((tab) => (
+          <button
+            key={tab.id}
+            onClick={() => setActiveTab(tab.id)}
+            style={{
+              flex: 1,
+              padding: '10px 0 14px 0',
+              background: 'transparent',
+              color: activeTab === tab.id ? '#FF7EC8' : C.muted,
+              border: 'none',
+              cursor: 'pointer',
+              fontSize: 11,
+              fontWeight: 600,
+              transition: 'all 0.2s',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              gap: 4,
+            }}
+          >
+            <img
+              src={tab.icon}
+              alt={tab.label}
+              style={{
+                width: 22,
+                height: 22,
+                filter: activeTab === tab.id ? 'brightness(0) saturate(1) hue-rotate(320deg)' : `opacity(0.5)`,
+                transition: 'filter 0.2s',
+              }}
+            />
+            <span style={{ fontSize: 10 }}>{tab.label}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}

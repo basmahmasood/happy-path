@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.DS_Store
+**/.DS_Store
+*.swp
+*.swo
+*~
+.env
+.env.local
+.cache/
+.claude/
+happy-path/.DS_Store
+happy-path/src/.DS_Store
+happy-path/*.swp
+happy-path/dist/
+happy-path/node_modules/

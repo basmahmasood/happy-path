@@ -1,0 +1,556 @@
+import { useState, useEffect, useRef } from 'react'
+import L from 'leaflet'
+import 'leaflet/dist/leaflet.css'
+import WalkView from './WalkView'
+import { generatePOIAlongPath, calculateDistance, calculateSafetyScore, generateWaypointsBetween, sanJoseLandmarks } from './locationData'
+
+const C = {
+  bg: '#FAF8FF',
+  card: '#FFFFFF',
+  accent: '#5C95FE',
+  accentPale: '#FFD4E8',
+  text: '#1D1D1D',
+  muted: '#777777',
+  border: '#EDD7F0',
+  teal: '#5B95FE',
+  green: '#987AE3',
+  orange: '#FF9F5A',
+}
+
+// San Jose center
+const SAN_JOSE = { lat: 37.3382, lng: -121.8863 }
+
+// Predefined happy/safe paths through San Jose
+const createHappyPaths = () => {
+  const paths = [
+    {
+      name: 'Downtown to Riverside Park Loop',
+      color: '#5C95FE', // Pink
+      distance: '2.5 km',
+      duration: '35 min',
+      points: [
+        [37.3382, -121.8863],
+        [37.3350, -121.8850],
+        [37.3320, -121.8800],
+        [37.3300, -121.8780],
+        [37.3280, -121.8820],
+        [37.3350, -121.8880],
+      ],
+    },
+    {
+      name: 'Tech Museum to Kelley Park Walk',
+      color: '#7BA8FF', // Purple
+      distance: '3.2 km',
+      duration: '45 min',
+      points: [
+        [37.3348, -121.8863],
+        [37.3380, -121.8900],
+        [37.3420, -121.8950],
+        [37.3460, -121.9000],
+        [37.3480, -121.8950],
+        [37.3440, -121.8870],
+      ],
+    },
+    {
+      name: 'Market Street Cultural Trail',
+      color: '#5B95FE', // Blue
+      distance: '1.8 km',
+      duration: '25 min',
+      points: [
+        [37.3382, -121.8863],
+        [37.3400, -121.8840],
+        [37.3420, -121.8820],
+        [37.3440, -121.8800],
+        [37.3420, -121.8850],
+      ],
+    },
+    {
+      name: 'History Park Exploration',
+      color: '#5C95FE', // Pink
+      distance: '2.1 km',
+      duration: '30 min',
+      points: [
+        [37.3312, -121.8904],
+        [37.3330, -121.8920],
+        [37.3350, -121.8940],
+        [37.3370, -121.8960],
+        [37.3340, -121.8930],
+      ],
+    },
+  ]
+
+  return paths.map((path) => {
+    const dist = parseFloat(path.distance)
+    const safety = calculateSafetyScore(dist)
+    return {
+      ...path,
+      safeLevel: safety.level,
+      safetyScore: safety.score,
+      poi: generatePOIAlongPath(path.points, 4),
+    }
+  })
+}
+
+const happyPaths = createHappyPaths()
+
+// Safety zones in San Jose (neighborhoods with safety ratings)
+const safetyZones = [
+  {
+    name: 'Downtown San Jose',
+    safeLevel: 'high',
+    color: '#987AE3',
+    bounds: [[37.3300, -121.9000], [37.3450, -121.8700]],
+    description: 'Well-lit, busy pedestrian area',
+  },
+  {
+    name: 'Kelley Park Area',
+    safeLevel: 'high',
+    color: '#987AE3',
+    bounds: [[37.3350, -121.9100], [37.3550, -121.8800]],
+    description: 'Parks & recreational trails',
+  },
+  {
+    name: 'Market Street Corridor',
+    safeLevel: 'moderate',
+    color: '#FF9F5A',
+    bounds: [[37.3300, -121.8950], [37.3450, -121.8750]],
+    description: 'Mixed commercial & residential',
+  },
+  {
+    name: 'Almaden Valley',
+    safeLevel: 'moderate',
+    color: '#FF9F5A',
+    bounds: [[37.2900, -121.9300], [37.3200, -121.8900]],
+    description: 'Suburban neighborhoods',
+  },
+]
+
+export default function SafeMapView({ customPath, onSaveRoute }) {
+  const mapRef = useRef(null)
+  const mapInstanceRef = useRef(null)
+  const [routeOptions, setRouteOptions] = useState(null)
+  const [selectedRoute, setSelectedRoute] = useState(null)
+  const [confirmedRoute, setConfirmedRoute] = useState(null)
+  const [activeWalk, setActiveWalk] = useState(null)
+  const [showLegend, setShowLegend] = useState(true)
+  const [showEvents, setShowEvents] = useState(false)
+  const [mapInstance, setMapInstance] = useState(null)
+
+  // Generate 3 route options dynamically
+  const generateRouteOptions = () => {
+    const startPoint = { name: 'San Jose Downtown', coords: [SAN_JOSE.lat, SAN_JOSE.lng] }
+    const landmarks = sanJoseLandmarks.slice(0, 3)
+
+    const routes = landmarks.map((endPoint, idx) => {
+      const distance = calculateDistance(startPoint.coords[0], startPoint.coords[1], endPoint.coords[0], endPoint.coords[1])
+      const safety = calculateSafetyScore(distance)
+      const baseWaypoints = generateWaypointsBetween(startPoint.coords, endPoint.coords, 6)
+      const poi = generatePOIAlongPath(baseWaypoints, 5)
+
+      let route
+      if (idx === 0) {
+        route = {
+          name: `${startPoint.name} to ${endPoint.name} (Safest)`,
+          type: 'safest',
+          color: '#5C95FE',
+          displayColor: '#5C95FE',
+          distance: `${(distance * 0.85).toFixed(1)} km`,
+          duration: `${Math.round((distance * 0.85 / 1.4) * 60)} min`,
+          points: baseWaypoints,
+          peopleWalking: 12,
+          safetyScore: Math.min(95, safety.score + 10),
+          safeLevel: 'Very Safe',
+          poi: poi,
+          description: 'Well-lit, populated routes',
+        }
+      } else if (idx === 1) {
+        route = {
+          name: `${startPoint.name} to ${endPoint.name} (Lively)`,
+          type: 'lively',
+          color: '#FFB933',
+          displayColor: '#FFB933',
+          distance: `${distance.toFixed(1)} km`,
+          duration: `${Math.round((distance / 1.4) * 60)} min`,
+          points: baseWaypoints,
+          peopleWalking: 24,
+          safetyScore: safety.score,
+          safeLevel: safety.level,
+          poi: poi,
+          description: 'Popular routes with shops & cafes',
+        }
+      } else {
+        route = {
+          name: `${startPoint.name} to ${endPoint.name} (Scenic)`,
+          type: 'scenic',
+          color: '#81C784',
+          displayColor: '#81C784',
+          distance: `${(distance * 1.2).toFixed(1)} km`,
+          duration: `${Math.round((distance * 1.2 / 1.4) * 60)} min`,
+          points: baseWaypoints,
+          peopleWalking: 8,
+          safetyScore: Math.max(75, safety.score - 5),
+          safeLevel: safety.level,
+          poi: poi,
+          description: 'Parks, nature trails, scenic views',
+        }
+      }
+      return route
+    })
+
+    setRouteOptions(routes)
+    setSelectedRoute(routes[0])
+  }
+
+  // Update safety score based on number of people walking
+  const getAdjustedSafetyScore = (route) => {
+    if (!route) return 0
+    const baseScore = route.safetyScore
+    const peopleBonus = Math.min(15, route.peopleWalking * 0.5)
+    return Math.min(100, Math.round(baseScore + peopleBonus))
+  }
+
+  // Initialize map and generate routes on mount
+  useEffect(() => {
+    generateRouteOptions()
+  }, [])
+
+  // Initialize map with greyscale tiles
+  useEffect(() => {
+    if (!mapRef.current || mapInstanceRef.current) return
+
+    try {
+      const map = L.map(mapRef.current).setView([SAN_JOSE.lat, SAN_JOSE.lng], 13)
+      mapInstanceRef.current = map
+      setMapInstance(map)
+
+      // Add light, minimal map tiles with custom styling
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png', {
+        maxZoom: 19,
+        attribution: '© OpenStreetMap contributors, © CartoDB',
+      }).addTo(map)
+
+      // Add labels layer separately for better control
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/light_only_labels/{z}/{x}/{y}{r}.png', {
+        maxZoom: 19,
+        attribution: '',
+        pane: 'markerPane',
+      }).addTo(map)
+
+      // Draw predefined happy paths in background (very light, minimal)
+      happyPaths.forEach((path) => {
+        L.polyline(path.points, {
+          color: '#D0D0D0',
+          weight: 6,
+          opacity: 0.2,
+          dashArray: '8, 5',
+          lineCap: 'round',
+          lineJoin: 'round',
+        }).addTo(map)
+      })
+
+      // Add start marker
+      L.marker([SAN_JOSE.lat, SAN_JOSE.lng], {
+        icon: L.icon({
+          iconUrl: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMiIgaGVpZ2h0PSI0MCIgdmlld0JveD0iMCAwIDMyIDQwIj48Y2lyY2xlIGN4PSIxNiIgY3k9IjE2IiByPSIxMiIgZmlsbD0iI0ZGN0VDOCIGICBZDGIFSGFVZSLDMSFBQ3Jva2Utd2lkdGg9IjIiLz48cG9seWdvbiBwb2ludHM9IjE2LDAgMTYsNDAiIGZpbGw9IiNGRjdFQzgiIG9wYWNpdHk9IjAuMyIvPjwvc3ZnPg==',
+          iconSize: [32, 40],
+          iconAnchor: [16, 40],
+        }),
+      })
+        .bindPopup('📍 San Jose Downtown')
+        .addTo(map)
+    } catch (error) {
+      console.error('Map initialization failed:', error)
+    }
+
+    return () => {
+      if (mapInstanceRef.current && mapRef.current?._leaflet_id) {
+        mapInstanceRef.current.remove()
+        mapInstanceRef.current = null
+      }
+    }
+  }, [])
+
+  // Draw selected/confirmed route on map
+  useEffect(() => {
+    if (!mapInstance || !selectedRoute) return
+
+    // Remove previous route layers if exist
+    if (mapInstance._routeLayers) {
+      mapInstance._routeLayers.forEach(layer => mapInstance.removeLayer(layer))
+    }
+    mapInstance._routeLayers = []
+
+    // Create route styling based on type
+    let routeStyle = {
+      color: selectedRoute.color,
+      weight: 10,
+      opacity: 0.85,
+      dashArray: '8, 4',
+      lineCap: 'round',
+      lineJoin: 'round',
+    }
+
+    // Add glow effect for Lively routes
+    if (selectedRoute.type === 'lively') {
+      // Add glow/shadow layer
+      const glowLine = L.polyline(selectedRoute.points, {
+        color: selectedRoute.color,
+        weight: 16,
+        opacity: 0.2,
+        dashArray: '8, 4',
+        lineCap: 'round',
+        lineJoin: 'round',
+      }).addTo(mapInstance)
+      mapInstance._routeLayers.push(glowLine)
+    }
+
+    // Softer appearance for Scenic routes
+    if (selectedRoute.type === 'scenic') {
+      routeStyle.opacity = 0.75
+    }
+
+    // Draw main route
+    const polyline = L.polyline(selectedRoute.points, routeStyle).addTo(mapInstance)
+    mapInstance._routeLayers.push(polyline)
+
+    // Add start marker
+    const startMarker = L.marker([selectedRoute.points[0][0], selectedRoute.points[0][1]], {
+      icon: L.divIcon({
+        html: `<div style="background: ${selectedRoute.color}; width: 24px; height: 24px; border-radius: 50%; border: 3px solid white; box-shadow: 0 2px 8px rgba(76, 175, 80, 0.4);"></div>`,
+        iconSize: [24, 24],
+      }),
+    }).addTo(mapInstance)
+    mapInstance._routeLayers.push(startMarker)
+
+    // Add end marker
+    const endPoint = selectedRoute.points[selectedRoute.points.length - 1]
+    const endMarker = L.marker([endPoint[0], endPoint[1]], {
+      icon: L.divIcon({
+        html: `<div style="background: ${selectedRoute.color}; width: 24px; height: 24px; border-radius: 50%; border: 3px solid white; box-shadow: 0 2px 8px rgba(76, 175, 80, 0.4);"></div>`,
+        iconSize: [24, 24],
+      }),
+    }).addTo(mapInstance)
+    mapInstance._routeLayers.push(endMarker)
+
+    // Clean up old markers
+    if (mapInstance._markers) {
+      mapInstance._markers.forEach(m => mapInstance.removeLayer(m))
+    }
+    mapInstance._markers = [startMarker, endMarker]
+  }, [selectedRoute, mapInstance])
+
+  // Show WalkView if a walk is active
+  if (activeWalk) {
+    return (
+      <WalkView
+        path={activeWalk}
+        onClose={() => {
+          setActiveWalk(null)
+          setConfirmedRoute(null)
+        }}
+      />
+    )
+  }
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', width: '100%', position: 'relative', overflow: 'hidden' }}>
+      {/* Map Container */}
+      <div
+        ref={mapRef}
+        style={{
+          flex: 1,
+          width: '100%',
+          minHeight: 400,
+          borderRadius: 0,
+          position: 'relative',
+        }}
+      />
+
+      {/* Bottom Panel */}
+      <div
+        style={{
+          background: C.card,
+          borderTop: `1px solid ${C.border}`,
+          padding: '12px 14px',
+          maxHeight: 280,
+          overflow: 'auto',
+        }}
+      >
+        {/* Route Options - Switch between routes */}
+        {!confirmedRoute && routeOptions && (
+          <div>
+            {/* Event Toggle */}
+            <button
+              onClick={() => setShowEvents(!showEvents)}
+              style={{
+                width: '100%',
+                padding: '8px 12px',
+                background: showEvents ? C.accent : C.bg,
+                color: showEvents ? 'white' : C.text,
+                border: `1px solid ${showEvents ? C.accent : C.border}`,
+                borderRadius: 8,
+                fontSize: 11,
+                fontWeight: 700,
+                cursor: 'pointer',
+                marginBottom: 10,
+              }}
+            >
+              {showEvents ? '👁️ Hide Events' : '📍 Show Events'}
+            </button>
+
+            {/* Route Type Buttons */}
+            <div style={{ display: 'flex', gap: 6, marginBottom: 12 }}>
+              {routeOptions.map((route) => (
+                <button
+                  key={route.type}
+                  onClick={() => setSelectedRoute(route)}
+                  style={{
+                    flex: 1,
+                    padding: '8px 0',
+                    background: selectedRoute?.type === route.type ? route.color : C.bg,
+                    color: selectedRoute?.type === route.type ? 'white' : C.text,
+                    border: `1.5px solid ${route.color}`,
+                    borderRadius: 8,
+                    fontSize: 10,
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                  }}
+                >
+                  {route.type.charAt(0).toUpperCase() + route.type.slice(1)}
+                </button>
+              ))}
+            </div>
+
+            {/* Selected Route Details */}
+            {selectedRoute && (
+              <div
+                style={{
+                  background: C.bg,
+                  borderRadius: 10,
+                  padding: '10px 12px',
+                  marginBottom: 10,
+                  border: `1.5px solid ${selectedRoute.color}`,
+                }}
+              >
+                <div style={{ fontSize: 12, fontWeight: 700, color: C.text, marginBottom: 6 }}>
+                  {selectedRoute.name}
+                </div>
+                <div style={{ fontSize: 11, color: C.muted, marginBottom: 6 }}>
+                  {selectedRoute.description}
+                </div>
+                <div style={{ display: 'flex', gap: 8, fontSize: 11, color: C.text, marginBottom: 6 }}>
+                  <div>⏱️ {selectedRoute.duration}</div>
+                  <div>📍 {selectedRoute.distance}</div>
+                  <div>👥 {selectedRoute.peopleWalking}</div>
+                </div>
+                <div style={{ fontSize: 11, fontWeight: 700, color: selectedRoute.color }}>
+                  🛡️ Safety: {getAdjustedSafetyScore(selectedRoute)}%
+                </div>
+              </div>
+            )}
+
+            {/* Confirm Route Button */}
+            <button
+              onClick={() => setConfirmedRoute(selectedRoute)}
+              style={{
+                width: '100%',
+                padding: '10px',
+                background: selectedRoute ? selectedRoute.color : C.muted,
+                color: 'white',
+                border: 'none',
+                borderRadius: 10,
+                fontSize: 12,
+                fontWeight: 700,
+                cursor: selectedRoute ? 'pointer' : 'not-allowed',
+                opacity: selectedRoute ? 1 : 0.5,
+              }}
+            >
+              Confirm Route
+            </button>
+          </div>
+        )}
+
+        {/* Post-Confirmation: Save Route Option */}
+        {confirmedRoute && (
+          <div>
+            <div style={{ fontSize: 12, fontWeight: 700, color: C.text, marginBottom: 10 }}>
+              Route Confirmed ✓
+            </div>
+            <div
+              style={{
+                background: C.bg,
+                borderRadius: 10,
+                padding: '10px 12px',
+                marginBottom: 10,
+                border: `1.5px solid ${confirmedRoute.color}`,
+              }}
+            >
+              <div style={{ fontSize: 11, fontWeight: 700, color: C.text, marginBottom: 4 }}>
+                {confirmedRoute.name}
+              </div>
+              <div style={{ fontSize: 10, color: C.muted }}>
+                ⏱️ {confirmedRoute.duration} · 📍 {confirmedRoute.distance} · 🛡️ {getAdjustedSafetyScore(confirmedRoute)}%
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', gap: 8 }}>
+              <button
+                onClick={() => setActiveWalk(confirmedRoute)}
+                style={{
+                  flex: 1,
+                  padding: '10px',
+                  background: confirmedRoute.color,
+                  color: 'white',
+                  border: 'none',
+                  borderRadius: 10,
+                  fontSize: 12,
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                }}
+              >
+                Start Walk
+              </button>
+              <button
+                onClick={() => {
+                  onSaveRoute?.(confirmedRoute)
+                  setConfirmedRoute(null)
+                }}
+                style={{
+                  flex: 1,
+                  padding: '10px',
+                  background: C.bg,
+                  color: confirmedRoute.color,
+                  border: `1.5px solid ${confirmedRoute.color}`,
+                  borderRadius: 10,
+                  fontSize: 12,
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                }}
+              >
+                Save Route
+              </button>
+            </div>
+
+            <button
+              onClick={() => setConfirmedRoute(null)}
+              style={{
+                width: '100%',
+                padding: '8px',
+                background: 'transparent',
+                color: C.muted,
+                border: `1px solid ${C.border}`,
+                borderRadius: 8,
+                fontSize: 11,
+                fontWeight: 700,
+                cursor: 'pointer',
+                marginTop: 8,
+              }}
+            >
+              Change Route
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}

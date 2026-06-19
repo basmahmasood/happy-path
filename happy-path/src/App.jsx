@@ -1648,13 +1648,8 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
               </div>
             </div>
 
-            {/* Bottom section: Fixed Toggle + Button */}
+            {/* Bottom section: Button + Toggle */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12, paddingTop: 12, borderTop: `1px solid ${C.border}`, flexShrink: 0 }}>
-              {/* Private/Public Toggle - Left Aligned */}
-              <div style={{ display: 'flex', justifyContent: 'flex-start', width: '100%' }}>
-                <PrivatePublicToggle isPublic={isPublic} onChange={setIsPublic} size="small" />
-              </div>
-
               {/* Set Path Button - Full Width */}
               <button
                 onClick={handleSetPath}
@@ -1673,6 +1668,11 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
               >
                 Set Path
               </button>
+
+              {/* Private/Public Toggle - Left Aligned */}
+              <div style={{ display: 'flex', justifyContent: 'flex-start', width: '100%' }}>
+                <PrivatePublicToggle isPublic={isPublic} onChange={setIsPublic} size="small" />
+              </div>
 
               {/* Privacy Description */}
               <div style={{ fontSize: 11, color: C.muted }}>

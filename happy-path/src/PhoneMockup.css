@@ -1,0 +1,178 @@
+/* iPhone 12 Pro Max Mockup Frame */
+
+.mockup-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  padding: 20px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.mockup-container {
+  perspective: 1000px;
+}
+
+.phone-frame {
+  position: relative;
+  width: 430px;
+  height: 932px;
+  background: #000;
+  border-radius: 52px;
+  border: 12px solid #1a1a1a;
+  box-shadow:
+    0 0 0 1px #333,
+    0 20px 60px rgba(0, 0, 0, 0.6),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+.phone-notch {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 200px;
+  height: 30px;
+  background: #000;
+  border-radius: 0 0 40px 40px;
+  z-index: 1000;
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.8);
+}
+
+.phone-screen {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #FAF8FF;
+}
+
+.phone-screen #root {
+  width: 100%;
+  height: 100%;
+}
+
+.home-indicator {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 130px;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.3);
+  border-radius: 2px;
+  z-index: 999;
+}
+
+/* Responsive adjustments for different screen sizes */
+@media (max-width: 1000px) {
+  .mockup-wrapper {
+    min-height: auto;
+    padding: 10px;
+  }
+
+  .phone-frame {
+    width: 320px;
+    height: 693px;
+    border-radius: 40px;
+    border: 8px solid #1a1a1a;
+    transform: scale(0.8);
+  }
+
+  .phone-notch {
+    width: 150px;
+    height: 25px;
+    border-radius: 0 0 30px 30px;
+  }
+
+  .home-indicator {
+    width: 100px;
+    height: 3px;
+  }
+}
+
+/* Portrait orientation on mobile */
+@media (max-width: 768px) {
+  .mockup-wrapper {
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  .phone-frame {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 430 / 932;
+    border-radius: 40px;
+    border: 8px solid #1a1a1a;
+    transform: none;
+  }
+}
+
+/* Light theme variant */
+.mockup-wrapper.light {
+  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+}
+
+.mockup-wrapper.dark {
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+}
+
+/* Animation: subtle phone rotate effect on load */
+@keyframes phoneEnter {
+  from {
+    opacity: 0;
+    transform: rotateY(5deg) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: rotateY(0deg) scale(1);
+  }
+}
+
+.phone-frame {
+  animation: phoneEnter 0.6s ease-out;
+}
+
+/* Different iPhone models (for responsive testing) */
+.mockup-container.iphone-13 .phone-frame {
+  width: 390px;
+  height: 844px;
+}
+
+.mockup-container.iphone-13-mini .phone-frame {
+  width: 375px;
+  height: 812px;
+}
+
+.mockup-container.iphone-12-pro .phone-frame {
+  width: 390px;
+  height: 844px;
+}
+
+.mockup-container.iphone-14-pro-max .phone-frame {
+  width: 430px;
+  height: 932px;
+}
+
+/* Print styles for exporting as PDF/image */
+@media print {
+  body {
+    background: white !important;
+  }
+
+  .mockup-wrapper {
+    background: white !important;
+    min-height: auto;
+    padding: 0;
+  }
+
+  .phone-frame {
+    box-shadow:
+      0 0 0 1px #333,
+      0 2px 8px rgba(0, 0, 0, 0.1);
+  }
+}

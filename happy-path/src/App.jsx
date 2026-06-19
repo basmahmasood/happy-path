@@ -1871,23 +1871,56 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
           View on SafeWalk map
         </button>
 
-        {/* Back to Create Button */}
-        <button
-          onClick={() => setStep('form')}
-          style={{
-            width: '100%',
-            padding: '10px',
-            borderRadius: 12,
-            background: 'transparent',
-            border: `1px solid ${C.border}`,
-            fontSize: 13,
-            fontWeight: 700,
-            color: C.muted,
-            cursor: 'pointer',
-          }}
-        >
-          Create another plan
-        </button>
+        {/* Action Buttons Row */}
+        <div style={{ display: 'flex', gap: 10, width: '100%' }}>
+          {/* View All Plans Button */}
+          <button
+            onClick={() => setActiveTab('yourplans')}
+            style={{
+              flex: 1,
+              padding: '12px',
+              borderRadius: 16,
+              background: 'linear-gradient(135deg, #FF7EC8 0%, #D8A3FF 100%)',
+              border: 'none',
+              fontSize: 13,
+              fontWeight: 700,
+              color: '#fff',
+              cursor: 'pointer',
+              transition: 'opacity 0.2s',
+            }}
+            onMouseEnter={(e) => e.target.style.opacity = '0.9'}
+            onMouseLeave={(e) => e.target.style.opacity = '1'}
+          >
+            View All Plans
+          </button>
+
+          {/* Create Another Plan Button */}
+          <button
+            onClick={() => setStep('form')}
+            style={{
+              flex: 1,
+              padding: '12px',
+              borderRadius: 16,
+              background: 'transparent',
+              border: `1.5px solid ${C.border}`,
+              fontSize: 13,
+              fontWeight: 700,
+              color: C.muted,
+              cursor: 'pointer',
+              transition: 'all 0.2s',
+            }}
+            onMouseEnter={(e) => {
+              e.target.style.background = C.primaryPale
+              e.target.style.color = '#FF7EC8'
+            }}
+            onMouseLeave={(e) => {
+              e.target.style.background = 'transparent'
+              e.target.style.color = C.muted
+            }}
+          >
+            Create Another
+          </button>
+        </div>
 
         <div style={{ height: 8 }} />
       </div>

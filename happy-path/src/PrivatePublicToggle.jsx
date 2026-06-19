@@ -35,7 +35,7 @@ export default function PrivatePublicToggle({ isPublic, onChange, size = 'normal
     display: 'flex',
     alignItems: 'center',
     gap: `${s.containerGap}px`,
-    justifyContent: 'center',
+    justifyContent: 'flex-start',
     width: '100%',
   };
 

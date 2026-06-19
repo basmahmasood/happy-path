@@ -4,10 +4,10 @@ import './PhoneMockup.css'
 export default function PhoneMockup() {
   return (
     <div className="mockup-wrapper">
-      <div className="mockup-container">
+      <div className="mockup-container iphone-15-pro-max">
         <div className="phone-frame">
-          {/* Notch */}
-          <div className="phone-notch"></div>
+          {/* Dynamic Island */}
+          <div className="phone-dynamic-island"></div>
 
           {/* Screen content */}
           <div className="phone-screen">

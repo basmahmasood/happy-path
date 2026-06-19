@@ -1,4 +1,4 @@
-/* iPhone 12 Pro Max Mockup Frame */
+/* iPhone 15 Pro Max Mockup Frame */
 
 .mockup-wrapper {
   display: flex;
@@ -26,17 +26,20 @@
     0 20px 60px rgba(0, 0, 0, 0.6),
     inset 0 0 0 1px rgba(255, 255, 255, 0.1);
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
 
-.phone-notch {
+/* iPhone 15 Pro Max Dynamic Island */
+.phone-dynamic-island {
   position: absolute;
-  top: 0;
+  top: 8px;
   left: 50%;
   transform: translateX(-50%);
-  width: 200px;
-  height: 30px;
+  width: 120px;
+  height: 28px;
   background: #000;
-  border-radius: 0 0 40px 40px;
+  border-radius: 28px;
   z-index: 1000;
   box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.8);
 }
@@ -48,12 +51,24 @@
   width: 100%;
   height: 100%;
   overflow: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   background: #FAF8FF;
+  display: flex;
+  flex-direction: column;
 }
 
 .phone-screen #root {
   width: 100%;
-  height: 100%;
+  flex: 1;
+  display: flex;
+}
+
+.phone-screen #root .app-shell {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  flex: 1;
 }
 
 .home-indicator {
@@ -68,30 +83,36 @@
   z-index: 999;
 }
 
+/* iPhone 15 Pro Max specific styling */
+.mockup-container.iphone-15-pro-max .phone-frame {
+  width: 430px;
+  height: 932px;
+}
+
 /* Responsive adjustments for different screen sizes */
-@media (max-width: 1000px) {
+@media (max-width: 1200px) {
   .mockup-wrapper {
     min-height: auto;
     padding: 10px;
   }
 
   .phone-frame {
-    width: 320px;
-    height: 693px;
-    border-radius: 40px;
-    border: 8px solid #1a1a1a;
-    transform: scale(0.8);
+    transform: scale(0.85);
+    transform-origin: top center;
   }
+}
 
-  .phone-notch {
-    width: 150px;
-    height: 25px;
-    border-radius: 0 0 30px 30px;
+@media (max-width: 900px) {
+  .phone-frame {
+    transform: scale(0.7);
+    transform-origin: top center;
   }
+}
 
-  .home-indicator {
-    width: 100px;
-    height: 3px;
+@media (max-width: 600px) {
+  .phone-frame {
+    transform: scale(0.5);
+    transform-origin: top center;
   }
 }
 
@@ -158,6 +179,25 @@
   height: 932px;
 }
 
+.mockup-container.iphone-15-pro-max .phone-frame {
+  width: 430px;
+  height: 932px;
+}
+
+/* Ensure smooth scrolling and content visibility */
+.phone-screen::-webkit-scrollbar {
+  width: 4px;
+}
+
+.phone-screen::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.phone-screen::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 2px;
+}
+
 /* Print styles for exporting as PDF/image */
 @media print {
   body {
@@ -174,5 +214,13 @@
     box-shadow:
       0 0 0 1px #333,
       0 2px 8px rgba(0, 0, 0, 0.1);
+    transform: none !important;
+  }
+}
+
+/* Accessibility improvements */
+@media (prefers-reduced-motion: reduce) {
+  .phone-frame {
+    animation: none;
   }
 }

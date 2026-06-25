@@ -1208,8 +1208,8 @@ function ExploreView({ onCustomPathCreate, onNavigateToMap }) {
         Stroll
       </button>
 
-      {/* Nearby Highlights - with more spacing */}
-      <div>
+      {/* Nearby Highlights */}
+      <div style={{ marginTop: -14 }}>
         <div style={{ fontSize: 13, fontWeight: 700, color: C.text, marginBottom: 10 }}>
           Nearby right now
         </div>
@@ -1255,7 +1255,9 @@ function ExploreView({ onCustomPathCreate, onNavigateToMap }) {
               </div>
               <div style={{
                 fontSize: 18,
-                background: 'linear-gradient(135deg, #FF7EC8 0%, #D8A3FF 100%)',
+                background: 'transparent',
+                border: '2px solid',
+                borderColor: item.color,
                 borderRadius: 8,
                 padding: '3px 7px',
                 width: 32,
@@ -1263,7 +1265,7 @@ function ExploreView({ onCustomPathCreate, onNavigateToMap }) {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: 'white',
+                color: item.color,
                 fontWeight: 700,
               }}>
                 →

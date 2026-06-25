@@ -1636,16 +1636,22 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
                     alignItems: 'flex-start',
                   }}
                 >
-                  <div style={{ flex: 1 }}>
-                    <div style={{ fontSize: 13, fontWeight: 700, color: C.text, marginBottom: 6 }}>
-                      {plan.startLocation || 'Choose start'} → {plan.endLocation}
+                  <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    <div style={{ fontSize: 13, fontWeight: 700, color: C.text, display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <AppIcon src={iconFrom} alt="From" size={14} light />
+                      {plan.startLocation || 'Choose start'}
                     </div>
-                    <div style={{ fontSize: 12, color: C.muted }}>
-                      {formatDate(plan.selectedDate)} at {plan.selectedTime}
+                    <div style={{ fontSize: 13, fontWeight: 700, color: C.text, display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <AppIcon src={iconTo} alt="To" size={14} light />
+                      {plan.endLocation}
                     </div>
-                    <div style={{ fontSize: 11, color: C.muted, marginTop: 4, display: 'flex', alignItems: 'center', gap: 4 }}>
-                      <AppIcon src={iconGoing} alt="Public walk" size={14} />
-                      Public
+                    <div style={{ fontSize: 12, color: C.muted, display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <AppIcon src={iconTimeAndDate} alt="Time" size={14} light />
+                      {formatDate(plan.selectedDate)} · {plan.selectedTime}
+                    </div>
+                    <div style={{ fontSize: 12, color: C.muted, display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <AppIcon src={plan.isPublic ? iconSafetyPublic : iconSafetyPrivate} alt={plan.isPublic ? 'Public' : 'Private'} size={14} light />
+                      {plan.isPublic ? 'Public' : 'Private'}
                     </div>
                   </div>
                   <div style={{ display: 'flex', gap: 8, marginLeft: 12, flexShrink: 0 }}>
@@ -1736,16 +1742,22 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
                     alignItems: 'flex-start',
                   }}
                 >
-                  <div style={{ flex: 1 }}>
-                    <div style={{ fontSize: 13, fontWeight: 700, color: C.text, marginBottom: 6 }}>
-                      {plan.startLocation || 'Choose start'} → {plan.endLocation}
+                  <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    <div style={{ fontSize: 13, fontWeight: 700, color: C.text, display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <AppIcon src={iconFrom} alt="From" size={14} light />
+                      {plan.startLocation || 'Choose start'}
                     </div>
-                    <div style={{ fontSize: 12, color: C.muted }}>
-                      {formatDate(plan.selectedDate)} at {plan.selectedTime}
+                    <div style={{ fontSize: 13, fontWeight: 700, color: C.text, display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <AppIcon src={iconTo} alt="To" size={14} light />
+                      {plan.endLocation}
                     </div>
-                    <div style={{ fontSize: 11, color: C.muted, marginTop: 4, display: 'flex', alignItems: 'center', gap: 4 }}>
-                      <AppIcon src={iconPrivate} alt="Private walk" size={14} />
-                      Private
+                    <div style={{ fontSize: 12, color: C.muted, display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <AppIcon src={iconTimeAndDate} alt="Time" size={14} light />
+                      {formatDate(plan.selectedDate)} · {plan.selectedTime}
+                    </div>
+                    <div style={{ fontSize: 12, color: C.muted, display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <AppIcon src={plan.isPublic ? iconSafetyPublic : iconSafetyPrivate} alt={plan.isPublic ? 'Public' : 'Private'} size={14} light />
+                      {plan.isPublic ? 'Public' : 'Private'}
                     </div>
                   </div>
                   <div style={{ display: 'flex', gap: 8, marginLeft: 12, flexShrink: 0 }}>
@@ -1836,15 +1848,18 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
                     alignItems: 'flex-start',
                   }}
                 >
-                  <div style={{ flex: 1 }}>
-                    <div style={{ fontSize: 13, fontWeight: 700, color: C.text, marginBottom: 6 }}>
-                      {plan.startLocation || 'Choose start'} → {plan.endLocation}
+                  <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    <div style={{ fontSize: 13, fontWeight: 700, color: C.text, display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <AppIcon src={iconFrom} alt="From" size={14} light />
+                      {plan.startLocation || 'Choose start'}
                     </div>
-                    <div style={{ fontSize: 12, color: C.muted }}>
-                      {formatDate(plan.selectedDate)} at {plan.selectedTime}
+                    <div style={{ fontSize: 13, fontWeight: 700, color: C.text, display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <AppIcon src={iconTo} alt="To" size={14} light />
+                      {plan.endLocation}
                     </div>
-                    <div style={{ fontSize: 11, color: C.muted, marginTop: 4 }}>
-                      📅 From Event
+                    <div style={{ fontSize: 12, color: C.muted, display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <AppIcon src={iconTimeAndDate} alt="Time" size={14} light />
+                      {formatDate(plan.selectedDate)} · {plan.selectedTime}
                     </div>
                   </div>
                   <div style={{ display: 'flex', gap: 8, marginLeft: 12, flexShrink: 0 }}>
@@ -1935,16 +1950,18 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
                     alignItems: 'flex-start',
                   }}
                 >
-                  <div style={{ flex: 1 }}>
-                    <div style={{ fontSize: 13, fontWeight: 700, color: C.text, marginBottom: 6 }}>
-                      {plan.startLocation || 'Choose start'} → {plan.endLocation}
+                  <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    <div style={{ fontSize: 13, fontWeight: 700, color: C.text, display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <AppIcon src={iconFrom} alt="From" size={14} light />
+                      {plan.startLocation || 'Choose start'}
                     </div>
-                    <div style={{ fontSize: 12, color: C.muted }}>
-                      {formatDate(plan.selectedDate)} at {plan.selectedTime}
+                    <div style={{ fontSize: 13, fontWeight: 700, color: C.text, display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <AppIcon src={iconTo} alt="To" size={14} light />
+                      {plan.endLocation}
                     </div>
-                    <div style={{ fontSize: 11, color: C.muted, marginTop: 4, display: 'flex', alignItems: 'center', gap: 4 }}>
-                      <AppIcon src={iconGoing} alt="Group walk" size={14} />
-                      Joined {plan.walkHost}'s walk
+                    <div style={{ fontSize: 12, color: C.muted, display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <AppIcon src={iconTimeAndDate} alt="Time" size={14} light />
+                      {formatDate(plan.selectedDate)} · {plan.selectedTime}
                     </div>
                   </div>
                   <div style={{ display: 'flex', gap: 8, marginLeft: 12, flexShrink: 0 }}>

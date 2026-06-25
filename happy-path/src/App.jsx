@@ -3483,6 +3483,7 @@ export default function App() {
             <EventsView
               onPlanEvent={(location) => {
                 setActiveTab('plan')
+                setPathStartLocation('My current location')
                 setPathEndLocation(location)
                 setPlanningFromEvent(true)
               }}

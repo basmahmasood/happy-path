@@ -1156,31 +1156,29 @@ function ExploreView({ onCustomPathCreate, onNavigateToMap }) {
             You've walked this 5× this month
           </div>
         </div>
-        <button
+        <div
           onClick={() => {
             setStarted(!started)
             // Navigate to Map page showing the usual walk route image
             onCustomPathCreate?.({ startLocation: 'Your Location', endLocation: 'Plaza de Cesar Chavez' })
           }}
           style={{
-            background: 'transparent',
-            color: '#E396EB',
-            border: 'none',
-            width: 85,
-            height: 42,
             fontSize: 18,
-            fontWeight: 700,
-            cursor: 'pointer',
-            transition: 'all 0.2s',
+            background: 'transparent',
+            border: 'none',
+            width: 32,
+            height: 32,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            padding: 0,
+            color: '#E396EB',
+            fontWeight: 700,
             lineHeight: 1,
+            cursor: 'pointer',
           }}
         >
           →
-        </button>
+        </div>
       </div>
 
       {/* Route Selector */}

@@ -2224,31 +2224,25 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
             <AppIcon src={iconHeart} alt="Favorite" size={16} />
           </button>
 
-          <div style={{ fontSize: 20, fontWeight: 800, color: C.text, marginBottom: 24, paddingRight: 60 }}>
+          <div style={{ fontSize: 14, fontWeight: 800, color: C.text, marginBottom: 16, paddingRight: 60 }}>
             Your safe walk
           </div>
-          <div style={{ fontSize: 15, color: C.text, marginBottom: 12, display: 'flex', alignItems: 'center', gap: 12 }}>
-            <AppIcon src={iconFrom} alt="From" size={20} light />
+          <div style={{ fontSize: 13, color: C.text, marginBottom: 10, display: 'flex', alignItems: 'center', gap: 10 }}>
+            <AppIcon src={iconFrom} alt="From" size={16} light />
             {startLocation}
           </div>
-          <div style={{ fontSize: 15, color: C.text, marginBottom: 12, display: 'flex', alignItems: 'center', gap: 12 }}>
-            <AppIcon src={iconTo} alt="To" size={20} light />
+          <div style={{ fontSize: 13, color: C.text, marginBottom: 10, display: 'flex', alignItems: 'center', gap: 10 }}>
+            <AppIcon src={iconTo} alt="To" size={16} light />
             {endLocation}
           </div>
-          <div style={{ fontSize: 15, color: C.text, marginBottom: 12, display: 'flex', alignItems: 'center', gap: 12 }}>
-            <AppIcon src={iconTimeAndDate} alt="Time" size={20} light />
+          <div style={{ fontSize: 13, color: C.text, marginBottom: 10, display: 'flex', alignItems: 'center', gap: 10 }}>
+            <AppIcon src={iconTimeAndDate} alt="Time" size={16} light />
             {selectedTime} · {selectedDate}
           </div>
-          <div style={{ fontSize: 15, color: C.text, marginBottom: 20, display: 'flex', alignItems: 'center', gap: 12 }}>
-            <AppIcon src={isPublic ? iconSafetyPublic : iconSafetyPrivate} alt={isPublic ? 'Public walk' : 'Private walk'} size={20} light />
+          <div style={{ fontSize: 13, color: C.text, marginBottom: 16, display: 'flex', alignItems: 'center', gap: 10 }}>
+            <AppIcon src={isPublic ? iconSafetyPublic : iconSafetyPrivate} alt={isPublic ? 'Public walk' : 'Private walk'} size={16} light />
             {isPublic ? 'Public walk' : 'Private walk'}
           </div>
-          {isPublic && (
-            <div style={{ fontSize: 11, color: C.text, background: C.bg, borderRadius: 10, padding: '8px 10px', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 6 }}>
-              <AppIcon src={iconNeighborsGoing} alt="" size={16} />
-              <span><span style={{ fontWeight: 700 }}>12 neighbors</span> also walking this path - you're helping this become a safer route</span>
-            </div>
-          )}
         </div>
 
         {/* Save Confirmation */}

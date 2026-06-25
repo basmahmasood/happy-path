@@ -2167,13 +2167,14 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
 
         {/* Preview Card with Edit and Save Icons */}
         <div style={{
-          width: '1080px',
-          height: '642px',
+          width: '100%',
+          maxWidth: '390px',
+          aspectRatio: '1080/642',
           boxSizing: 'border-box',
           background: '#FAF8FF',
           borderRadius: '37px',
           border: '4px solid #EDD9F1',
-          padding: '32px',
+          padding: '24px',
           position: 'relative',
           display: 'flex',
           flexDirection: 'column',

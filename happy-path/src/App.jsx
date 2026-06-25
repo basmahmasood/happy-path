@@ -2173,7 +2173,7 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
           boxSizing: 'border-box',
           background: '#FAF8FF',
           borderRadius: '37px',
-          border: '4px solid #EDD9F1',
+          border: '2px solid #EDD9F1',
           padding: '24px',
           position: 'relative',
           display: 'flex',
@@ -2187,7 +2187,7 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
             }}
             style={{
               position: 'absolute',
-              top: 12,
+              top: 26,
               right: 50,
               background: 'none',
               border: 'none',
@@ -2210,7 +2210,7 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
             }}
             style={{
               position: 'absolute',
-              top: 12,
+              top: 26,
               right: 16,
               background: 'none',
               border: 'none',

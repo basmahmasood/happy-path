@@ -1673,7 +1673,7 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
                       }}
                       title="Edit"
                     >
-                      <AppIcon src={iconEdit} alt="Edit" size={16} />
+                      <AppIcon src={iconEdit} alt="Edit" size={16} light />
                     </button>
                     <button
                       onClick={() => {
@@ -1685,7 +1685,7 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
                       }}
                       style={{
                         background: favoritedPlans.includes(plan.id) ? '#FFD4E8' : 'none',
-                        border: `1px solid ${favoritedPlans.includes(plan.id) ? '#FF7EC8' : C.border}`,
+                        border: 'none',
                         borderRadius: 10,
                         width: 36,
                         height: 36,
@@ -1695,7 +1695,7 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
                       }}
                       title="Favorite"
                     >
-                      <AppIcon src={iconHeart} alt="Favorite" size={16} />
+                      <AppIcon src={iconHeart} alt="Favorite" size={16} light />
                     </button>
                     <button
                       onClick={() => {
@@ -1712,7 +1712,7 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
                       }}
                       title="Delete"
                     >
-                      <AppIcon src={iconDelete} alt="Delete" size={16} />
+                      <AppIcon src={iconDelete} alt="Delete" size={16} light />
                     </button>
                   </div>
                 </div>
@@ -1779,7 +1779,7 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
                       }}
                       title="Edit"
                     >
-                      <AppIcon src={iconEdit} alt="Edit" size={16} />
+                      <AppIcon src={iconEdit} alt="Edit" size={16} light />
                     </button>
                     <button
                       onClick={() => {
@@ -1791,7 +1791,7 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
                       }}
                       style={{
                         background: favoritedPlans.includes(plan.id) ? '#FFD4E8' : 'none',
-                        border: `1px solid ${favoritedPlans.includes(plan.id) ? '#FF7EC8' : C.border}`,
+                        border: 'none',
                         borderRadius: 10,
                         width: 36,
                         height: 36,
@@ -1801,7 +1801,7 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
                       }}
                       title="Favorite"
                     >
-                      <AppIcon src={iconHeart} alt="Favorite" size={16} />
+                      <AppIcon src={iconHeart} alt="Favorite" size={16} light />
                     </button>
                     <button
                       onClick={() => {
@@ -1818,7 +1818,7 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
                       }}
                       title="Delete"
                     >
-                      <AppIcon src={iconDelete} alt="Delete" size={16} />
+                      <AppIcon src={iconDelete} alt="Delete" size={16} light />
                     </button>
                   </div>
                 </div>
@@ -1881,7 +1881,7 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
                       }}
                       title="Edit"
                     >
-                      <AppIcon src={iconEdit} alt="Edit" size={16} />
+                      <AppIcon src={iconEdit} alt="Edit" size={16} light />
                     </button>
                     <button
                       onClick={() => {
@@ -1893,7 +1893,7 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
                       }}
                       style={{
                         background: favoritedPlans.includes(plan.id) ? '#FFD4E8' : 'none',
-                        border: `1px solid ${favoritedPlans.includes(plan.id) ? '#FF7EC8' : C.border}`,
+                        border: 'none',
                         borderRadius: 10,
                         width: 36,
                         height: 36,
@@ -1903,7 +1903,7 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
                       }}
                       title="Favorite"
                     >
-                      <AppIcon src={iconHeart} alt="Favorite" size={16} />
+                      <AppIcon src={iconHeart} alt="Favorite" size={16} light />
                     </button>
                     <button
                       onClick={() => {
@@ -1920,7 +1920,7 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
                       }}
                       title="Delete"
                     >
-                      <AppIcon src={iconDelete} alt="Delete" size={16} />
+                      <AppIcon src={iconDelete} alt="Delete" size={16} light />
                     </button>
                   </div>
                 </div>
@@ -1983,7 +1983,7 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
                       }}
                       title="Edit"
                     >
-                      <AppIcon src={iconEdit} alt="Edit" size={16} />
+                      <AppIcon src={iconEdit} alt="Edit" size={16} light />
                     </button>
                     <button
                       onClick={() => {
@@ -1995,7 +1995,7 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
                       }}
                       style={{
                         background: favoritedPlans.includes(plan.id) ? '#FFD4E8' : 'none',
-                        border: `1px solid ${favoritedPlans.includes(plan.id) ? '#FF7EC8' : C.border}`,
+                        border: 'none',
                         borderRadius: 10,
                         width: 36,
                         height: 36,
@@ -2005,7 +2005,7 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
                       }}
                       title="Favorite"
                     >
-                      <AppIcon src={iconHeart} alt="Favorite" size={16} />
+                      <AppIcon src={iconHeart} alt="Favorite" size={16} light />
                     </button>
                     <button
                       onClick={() => {
@@ -2022,7 +2022,7 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
                       }}
                       title="Delete"
                     >
-                      <AppIcon src={iconDelete} alt="Delete" size={16} />
+                      <AppIcon src={iconDelete} alt="Delete" size={16} light />
                     </button>
                   </div>
                 </div>

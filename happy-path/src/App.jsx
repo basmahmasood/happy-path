@@ -1214,7 +1214,7 @@ function ExploreView({ onCustomPathCreate, onNavigateToMap }) {
       </button>
 
       {/* Nearby Highlights */}
-      <div style={{ marginTop: 4 }}>
+      <div style={{ marginTop: -4 }}>
         <div style={{ fontSize: 13, fontWeight: 700, color: C.text, marginBottom: 10 }}>
           Nearby right now
         </div>

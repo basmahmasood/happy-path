@@ -44,6 +44,12 @@ import iconLink from '../hp_assets/icons/Link.svg'
 import iconMorningWalk from '../hp_assets/icons/Morning Walk.svg'
 import iconEveningWalk from '../hp_assets/icons/Evening Walk.svg'
 import iconWeekendWalks from '../hp_assets/icons/Weekend Walks.svg'
+// Plan card detail icons
+import iconFrom from '../hp_assets/icons/From.svg'
+import iconTo from '../hp_assets/icons/To.svg'
+import iconTimeAndDate from '../hp_assets/icons/Timeanddate.svg'
+import iconSafetyPrivate from '../hp_assets/icons/Safety - Private.svg'
+import iconSafetyPublic from '../hp_assets/icons/Safety - Public.svg'
 // Events map view background
 import defaultEventMapImg from '../hp_assets/map/default map view.png'
 
@@ -67,7 +73,8 @@ const C = {
 // ── Reusable Icon Component ───────────────────────────────────────
 // Renders an image/SVG asset at a consistent size and vertical alignment.
 // Pass `alt` for meaningful icons; leave empty for decorative ones.
-function AppIcon({ src, alt = '', size = 16, style = {} }) {
+// Light mode icons automatically use reduced opacity for lighter appearance.
+function AppIcon({ src, alt = '', size = 16, style = {}, light = false }) {
   return (
     <img
       src={src}
@@ -80,6 +87,7 @@ function AppIcon({ src, alt = '', size = 16, style = {} }) {
         display: 'inline-block',
         verticalAlign: 'middle',
         flexShrink: 0,
+        opacity: light ? 0.6 : 1,
         ...style,
       }}
     />
@@ -1172,7 +1180,7 @@ function ExploreView({ onCustomPathCreate, onNavigateToMap }) {
       </div>
 
       {/* Route Selector */}
-      <div style={{ marginBottom: 14 }}>
+      <div style={{ marginBottom: 6 }}>
         <RouteSelector
           startLocation={startLocation}
           onStartChange={setStartLocation}
@@ -1246,14 +1254,18 @@ function ExploreView({ onCustomPathCreate, onNavigateToMap }) {
                 </div>
               </div>
               <div style={{
-                fontSize: 9,
-                fontWeight: 700,
+                fontSize: 14,
                 color: item.color,
                 background: `${item.color}18`,
                 borderRadius: 8,
                 padding: '3px 7px',
+                width: 32,
+                height: 32,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
               }}>
-                GO →
+                →
               </div>
             </div>
           ))}
@@ -2150,12 +2162,16 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
 
         {/* Preview Card with Edit and Save Icons */}
         <div style={{
-          background: C.card,
-          borderRadius: 16,
-          padding: '16px',
-          border: `1px solid ${C.border}`,
-          boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
+          width: '1080px',
+          height: '642px',
+          boxSizing: 'border-box',
+          background: '#FAF8FF',
+          borderRadius: '37px',
+          border: '4px solid #EDD9F1',
+          padding: '32px',
           position: 'relative',
+          display: 'flex',
+          flexDirection: 'column',
         }}>
           {/* Edit Icon */}
           <button
@@ -2202,21 +2218,23 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
             <AppIcon src={iconHeart} alt="Favorite" size={16} />
           </button>
 
-          <div style={{ fontSize: 14, fontWeight: 800, color: C.text, marginBottom: 12, paddingRight: 60 }}>
+          <div style={{ fontSize: 20, fontWeight: 800, color: C.text, marginBottom: 24, paddingRight: 60 }}>
             Your safe walk
           </div>
-          <div style={{ fontSize: 13, color: C.text, marginBottom: 8 }}>
-            <span style={{ fontWeight: 700 }}>From:</span> {startLocation}
+          <div style={{ fontSize: 15, color: C.text, marginBottom: 12, display: 'flex', alignItems: 'center', gap: 12 }}>
+            <AppIcon src={iconFrom} alt="From" size={20} light />
+            {startLocation}
           </div>
-          <div style={{ fontSize: 13, color: C.text, marginBottom: 8 }}>
-            <span style={{ fontWeight: 700 }}>To:</span> {endLocation}
+          <div style={{ fontSize: 15, color: C.text, marginBottom: 12, display: 'flex', alignItems: 'center', gap: 12 }}>
+            <AppIcon src={iconTo} alt="To" size={20} light />
+            {endLocation}
           </div>
-          <div style={{ fontSize: 13, color: C.text, marginBottom: 8 }}>
-            <span style={{ fontWeight: 700 }}>Time:</span> {selectedTime} · {selectedDate}
+          <div style={{ fontSize: 15, color: C.text, marginBottom: 12, display: 'flex', alignItems: 'center', gap: 12 }}>
+            <AppIcon src={iconTimeAndDate} alt="Time" size={20} light />
+            {selectedTime} · {selectedDate}
           </div>
-          <div style={{ fontSize: 13, color: C.text, marginBottom: 12, display: 'flex', alignItems: 'center', gap: 6 }}>
-            <span style={{ fontWeight: 700 }}>Safety:</span>
-            <AppIcon src={isPublic ? iconGoing : iconPrivate} alt={isPublic ? 'Public walk' : 'Private walk'} size={16} />
+          <div style={{ fontSize: 15, color: C.text, marginBottom: 20, display: 'flex', alignItems: 'center', gap: 12 }}>
+            <AppIcon src={isPublic ? iconSafetyPublic : iconSafetyPrivate} alt={isPublic ? 'Public walk' : 'Private walk'} size={20} light />
             {isPublic ? 'Public walk' : 'Private walk'}
           </div>
           {isPublic && (

@@ -2249,11 +2249,6 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
               <span><span style={{ fontWeight: 700 }}>12 neighbors</span> also walking this path - you're helping this become a safer route</span>
             </div>
           )}
-          {!isPublic && (
-            <div style={{ fontSize: 11, color: C.muted, background: C.bg, borderRadius: 10, padding: '8px 10px' }}>
-              ℹ️ Other neighbors will be on this path at these times for safety
-            </div>
-          )}
         </div>
 
         {/* Save Confirmation */}

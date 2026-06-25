@@ -1163,19 +1163,23 @@ function ExploreView({ onCustomPathCreate, onNavigateToMap }) {
             onCustomPathCreate?.({ startLocation: 'Your Location', endLocation: 'Plaza de Cesar Chavez' })
           }}
           style={{
-            background: 'linear-gradient(135deg, #FF7EC8 0%, #D8A3FF 100%)',
-            color: 'white',
-            border: 'none',
-            borderRadius: 16,
-            padding: '7px 12px',
-            fontSize: 11,
+            background: 'transparent',
+            color: '#E396EB',
+            border: '4px solid #E396EB',
+            borderRadius: 12,
+            width: 128,
+            height: 64,
+            fontSize: 32,
             fontWeight: 700,
             cursor: 'pointer',
             transition: 'all 0.2s',
-            opacity: started ? 0.8 : 1,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: 0,
           }}
         >
-          {started ? '✓ Go!' : 'Start'}
+          →
         </button>
       </div>
 
@@ -1254,18 +1258,16 @@ function ExploreView({ onCustomPathCreate, onNavigateToMap }) {
                 </div>
               </div>
               <div style={{
-                fontSize: 18,
+                fontSize: 24,
                 background: 'transparent',
-                border: '2px solid',
-                borderColor: item.color,
+                border: '4px solid #E396EB',
                 borderRadius: 8,
-                padding: '3px 7px',
-                width: 32,
-                height: 32,
+                width: 48,
+                height: 48,
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: item.color,
+                color: '#E396EB',
                 fontWeight: 700,
               }}>
                 →

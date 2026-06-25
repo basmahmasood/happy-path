@@ -1878,6 +1878,10 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
                       <AppIcon src={iconTimeAndDate} alt="Time" size={14} light />
                       {formatDate(plan.selectedDate)} · {plan.selectedTime}
                     </div>
+                    <div style={{ fontSize: 12, color: C.muted, display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <AppIcon src={plan.isPublic ? iconSafetyPublic : iconSafetyPrivate} alt={plan.isPublic ? 'Public' : 'Private'} size={14} light />
+                      {plan.isPublic ? 'Public' : 'Private'}
+                    </div>
                   </div>
                   <div style={{ display: 'flex', gap: 8, marginLeft: 12, flexShrink: 0 }}>
                     <button

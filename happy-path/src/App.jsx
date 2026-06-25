@@ -1184,14 +1184,14 @@ function ExploreView({ onCustomPathCreate, onNavigateToMap }) {
         <RouteSelector
           startLocation={startLocation}
           onStartChange={setStartLocation}
-          startOptions={landmarks.map(l => l.name)}
+          startOptions={['Your current location', ...landmarks.map(l => l.name)]}
           endLocation={endLocation}
           onEndChange={setEndLocation}
           endOptions={['Little Italy', 'Tech Museum', 'Civic Center', 'Adobe Headquarters', 'Young-Hoff', 'SOFA District', 'Market Street']}
         />
       </div>
 
-      {/* Map Happy Path Button */}
+      {/* Stroll Button */}
       <button
         onClick={handleMapHappyPath}
         disabled={!startLocation || !endLocation}
@@ -1205,7 +1205,7 @@ function ExploreView({ onCustomPathCreate, onNavigateToMap }) {
           opacity: startLocation && endLocation ? 1 : 0.6,
         }}
       >
-        Map Happy Path
+        Stroll
       </button>
 
       {/* Nearby Highlights - with more spacing */}
@@ -1254,9 +1254,8 @@ function ExploreView({ onCustomPathCreate, onNavigateToMap }) {
                 </div>
               </div>
               <div style={{
-                fontSize: 14,
-                color: item.color,
-                background: `${item.color}18`,
+                fontSize: 18,
+                background: 'linear-gradient(135deg, #FF7EC8 0%, #D8A3FF 100%)',
                 borderRadius: 8,
                 padding: '3px 7px',
                 width: 32,
@@ -1264,6 +1263,8 @@ function ExploreView({ onCustomPathCreate, onNavigateToMap }) {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
+                color: 'white',
+                fontWeight: 700,
               }}>
                 →
               </div>

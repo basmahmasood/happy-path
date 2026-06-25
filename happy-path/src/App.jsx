@@ -1168,7 +1168,7 @@ function ExploreView({ onCustomPathCreate, onNavigateToMap }) {
             border: 'none',
             width: 85,
             height: 42,
-            fontSize: 20,
+            fontSize: 18,
             fontWeight: 700,
             cursor: 'pointer',
             transition: 'all 0.2s',
@@ -1176,6 +1176,7 @@ function ExploreView({ onCustomPathCreate, onNavigateToMap }) {
             alignItems: 'center',
             justifyContent: 'center',
             padding: 0,
+            lineHeight: 1,
           }}
         >
           →
@@ -1257,7 +1258,7 @@ function ExploreView({ onCustomPathCreate, onNavigateToMap }) {
                 </div>
               </div>
               <div style={{
-                fontSize: 16,
+                fontSize: 18,
                 background: 'transparent',
                 border: 'none',
                 width: 32,
@@ -1267,6 +1268,7 @@ function ExploreView({ onCustomPathCreate, onNavigateToMap }) {
                 justifyContent: 'center',
                 color: '#E396EB',
                 fontWeight: 700,
+                lineHeight: 1,
               }}>
                 →
               </div>

@@ -1207,13 +1207,14 @@ function ExploreView({ onCustomPathCreate, onNavigateToMap }) {
           background: startLocation && endLocation ? primaryButtonStyle.background : '#FFD4E8',
           cursor: startLocation && endLocation ? 'pointer' : 'not-allowed',
           opacity: startLocation && endLocation ? 1 : 0.6,
+          marginTop: -4,
         }}
       >
         Stroll
       </button>
 
       {/* Nearby Highlights */}
-      <div style={{ marginTop: -14 }}>
+      <div style={{ marginTop: 4 }}>
         <div style={{ fontSize: 13, fontWeight: 700, color: C.text, marginBottom: 10 }}>
           Nearby right now
         </div>

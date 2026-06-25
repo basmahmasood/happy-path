@@ -3771,14 +3771,16 @@ export default function App() {
             style={{
               flex: 1,
               padding: '12px 0',
-              background: 'transparent',
-              color: activeTab === tab.id ? '#FF7EC8' : C.muted,
+              background: activeTab === tab.id ? 'linear-gradient(135deg, #FF7EC8 0%, #D8A3FF 100%)' : 'transparent',
+              color: activeTab === tab.id ? 'white' : C.muted,
               border: 'none',
               cursor: 'pointer',
               transition: 'all 0.2s',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
+              borderRadius: '8px',
+              margin: '0 4px',
             }}
           >
             <img
@@ -3787,7 +3789,7 @@ export default function App() {
               style={{
                 width: 22,
                 height: 22,
-                filter: activeTab === tab.id ? 'brightness(0) saturate(1) hue-rotate(320deg)' : `opacity(0.5)`,
+                filter: activeTab === tab.id ? 'brightness(0) saturate(1) invert(1)' : `opacity(0.5)`,
                 transition: 'filter 0.2s',
               }}
             />

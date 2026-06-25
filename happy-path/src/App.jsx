@@ -74,7 +74,7 @@ const C = {
 // Renders an image/SVG asset at a consistent size and vertical alignment.
 // Pass `alt` for meaningful icons; leave empty for decorative ones.
 // Light mode icons automatically use reduced opacity for lighter appearance.
-function AppIcon({ src, alt = '', size = 16, style = {}, light = false }) {
+function AppIcon({ src, alt = '', size = 16, style = {}, light = false, color = null }) {
   return (
     <img
       src={src}
@@ -88,6 +88,7 @@ function AppIcon({ src, alt = '', size = 16, style = {}, light = false }) {
         verticalAlign: 'middle',
         flexShrink: 0,
         opacity: light ? 0.6 : 1,
+        filter: color === 'gray' ? 'brightness(0) saturate(1) opacity(0.47)' : undefined,
         ...style,
       }}
     />
@@ -1304,7 +1305,7 @@ function NeighborsView({ onJoinWalk }) {
       {displayWalks.filter(w => w.tags.includes('Morning')).length > 0 && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           <div style={{ fontSize: 13, fontWeight: 700, color: C.text, paddingLeft: 4, marginTop: 4, marginBottom: 4, display: 'flex', alignItems: 'center', gap: 6 }}>
-            <AppIcon src={iconMorningWalk} alt="" size={18} />
+            <AppIcon src={iconMorningWalk} alt="" size={18} color="gray" />
             Morning Walks
           </div>
           {displayWalks.filter(w => w.tags.includes('Morning')).map((w, i) => (
@@ -1317,7 +1318,7 @@ function NeighborsView({ onJoinWalk }) {
       {displayWalks.filter(w => w.tags.includes('Evening')).length > 0 && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           <div style={{ fontSize: 13, fontWeight: 700, color: C.text, paddingLeft: 4, marginTop: 4, marginBottom: 4, display: 'flex', alignItems: 'center', gap: 6 }}>
-            <AppIcon src={iconEveningWalk} alt="" size={18} />
+            <AppIcon src={iconEveningWalk} alt="" size={18} color="gray" />
             Evening Walks
           </div>
           {displayWalks.filter(w => w.tags.includes('Evening')).map((w, i) => (
@@ -1330,7 +1331,7 @@ function NeighborsView({ onJoinWalk }) {
       {displayWalks.filter(w => w.tags.includes('Weekend')).length > 0 && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           <div style={{ fontSize: 13, fontWeight: 700, color: C.text, paddingLeft: 4, marginTop: 4, marginBottom: 4, display: 'flex', alignItems: 'center', gap: 6 }}>
-            <AppIcon src={iconWeekendWalks} alt="" size={18} />
+            <AppIcon src={iconWeekendWalks} alt="" size={18} color="gray" />
             Weekend Walks
           </div>
           {displayWalks.filter(w => w.tags.includes('Weekend')).map((w, i) => (
@@ -2526,7 +2527,7 @@ function EnhancedEventRow({ e, onPlanEvent, savedEvents, setSavedEvents }) {
               }}
               title="Save event"
             >
-              <AppIcon src={iconHeart} alt="Save event" size={16} />
+              <AppIcon src={iconHeart} alt="Save event" size={16} color="gray" />
             </button>
             {e.sourceUrl && (
               <a
@@ -2548,7 +2549,7 @@ function EnhancedEventRow({ e, onPlanEvent, savedEvents, setSavedEvents }) {
                   textDecoration: 'none',
                 }}
               >
-                <AppIcon src={iconLink} alt="Open event link" size={16} />
+                <AppIcon src={iconLink} alt="Open event link" size={16} color="gray" />
               </a>
             )}
           </div>

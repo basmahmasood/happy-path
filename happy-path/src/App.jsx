@@ -3778,28 +3778,16 @@ export default function App() {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              position: 'relative',
             }}
           >
-            {activeTab === tab.id && (
-              <div style={{
-                position: 'absolute',
-                width: 22,
-                height: 22,
-                background: 'linear-gradient(135deg, #FF7EC8 0%, #D8A3FF 100%)',
-                borderRadius: '4px',
-              }} />
-            )}
             <img
               src={tab.icon}
               alt={tab.label}
               style={{
                 width: 22,
                 height: 22,
-                filter: activeTab === tab.id ? 'brightness(0) saturate(1) invert(1)' : `opacity(0.5)`,
+                filter: activeTab === tab.id ? 'brightness(0) saturate(1) hue-rotate(320deg)' : `opacity(0.5)`,
                 transition: 'filter 0.2s',
-                position: 'relative',
-                zIndex: 1,
               }}
             />
           </button>

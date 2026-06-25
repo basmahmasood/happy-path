@@ -1165,8 +1165,7 @@ function ExploreView({ onCustomPathCreate, onNavigateToMap }) {
           style={{
             background: 'transparent',
             color: '#E396EB',
-            border: '1.4px solid #E396EB',
-            borderRadius: 8,
+            border: 'none',
             width: 85,
             height: 42,
             fontSize: 20,
@@ -1260,8 +1259,7 @@ function ExploreView({ onCustomPathCreate, onNavigateToMap }) {
               <div style={{
                 fontSize: 16,
                 background: 'transparent',
-                border: '1.4px solid #E396EB',
-                borderRadius: 6,
+                border: 'none',
                 width: 32,
                 height: 32,
                 display: 'flex',

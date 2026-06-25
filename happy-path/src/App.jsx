@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import LeafletMapView from './LeafletMapView'
 import SafeMapView from './SafeMapView'
 import PrivatePublicToggle from './PrivatePublicToggle'
@@ -31,6 +31,21 @@ import mapScreenshot3 from '../hp_assets/maps/screenshot3.png'
 import farmerMarketSvg from '../hp_assets/welcome/farmer market.svg'
 import comedyNightSvg from '../hp_assets/welcome/Comedy Night.svg'
 import artWorkshopSvg from '../hp_assets/welcome/Art Workshop.svg'
+// UI icons (replacing emoji across Plans, Events, Neighbors)
+import iconEdit from '../hp_assets/icons/Edit.svg'
+import iconHeart from '../hp_assets/icons/Heart.svg'
+import iconDelete from '../hp_assets/icons/Delete.svg'
+import iconPrivate from '../hp_assets/icons/Private.svg'
+import iconGoing from '../hp_assets/icons/Going.svg'
+import iconNeighborsGoing from '../hp_assets/icons/neighbors.png'
+import iconTime from '../hp_assets/icons/Time.svg'
+import iconTimer from '../hp_assets/icons/Timer.svg'
+import iconLink from '../hp_assets/icons/Link.svg'
+import iconMorningWalk from '../hp_assets/icons/Morning Walk.svg'
+import iconEveningWalk from '../hp_assets/icons/Evening Walk.svg'
+import iconWeekendWalks from '../hp_assets/icons/Weekend Walks.svg'
+// Events map view background
+import defaultEventMapImg from '../hp_assets/map/default map view.png'
 
 // ── Design Tokens ────────────────────────────────────────────────
 const C = {
@@ -47,6 +62,28 @@ const C = {
   blue: '#5B95FE',
   green: '#987AE3',
   orange: '#FF9F5A',
+}
+
+// ── Reusable Icon Component ───────────────────────────────────────
+// Renders an image/SVG asset at a consistent size and vertical alignment.
+// Pass `alt` for meaningful icons; leave empty for decorative ones.
+function AppIcon({ src, alt = '', size = 16, style = {} }) {
+  return (
+    <img
+      src={src}
+      alt={alt}
+      aria-hidden={alt === '' ? true : undefined}
+      style={{
+        width: size,
+        height: size,
+        objectFit: 'contain',
+        display: 'inline-block',
+        verticalAlign: 'middle',
+        flexShrink: 0,
+        ...style,
+      }}
+    />
+  )
 }
 
 // ── Predefined Routes (Curated Figma Maps) ───────────────────────
@@ -1105,8 +1142,8 @@ function ExploreView({ onCustomPathCreate, onNavigateToMap }) {
           }}
         />
         <div style={{ flex: 1 }}>
-          <div style={{ fontSize: 13, fontWeight: 700, color: C.text }}>Your usual walk</div>
-          <div style={{ fontSize: 11, color: C.muted, marginTop: 2 }}>Riverside loop · 12 min</div>
+          <div style={{ fontSize: 13, fontWeight: 700, color: C.text }}>Your usual Walk</div>
+          <div style={{ fontSize: 11, color: C.muted, marginTop: 2 }}>Plaza de Cesar Chavez · 12 mins</div>
           <div style={{ fontSize: 10, color: C.teal, fontWeight: 600, marginTop: 3 }}>
             You've walked this 5× this month
           </div>
@@ -1114,7 +1151,8 @@ function ExploreView({ onCustomPathCreate, onNavigateToMap }) {
         <button
           onClick={() => {
             setStarted(!started)
-            onNavigateToMap?.()
+            // Navigate to Map page showing the usual walk route image
+            onCustomPathCreate?.({ startLocation: 'Your Location', endLocation: 'Plaza de Cesar Chavez' })
           }}
           style={{
             background: 'linear-gradient(135deg, #FF7EC8 0%, #D8A3FF 100%)',
@@ -1175,7 +1213,8 @@ function ExploreView({ onCustomPathCreate, onNavigateToMap }) {
           ].map((item, i) => (
             <div
               key={i}
-              onClick={() => onNavigateToMap?.()}
+              // Navigate to Map page with this destination; route images switch via the route selector
+              onClick={() => onCustomPathCreate?.({ startLocation: 'Your Location', endLocation: item.title })}
               style={{
                 background: C.card,
                 borderRadius: 12,
@@ -1248,8 +1287,9 @@ function NeighborsView({ onJoinWalk }) {
       {/* Morning Walks */}
       {displayWalks.filter(w => w.tags.includes('Morning')).length > 0 && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <div style={{ fontSize: 13, fontWeight: 700, color: C.text, paddingLeft: 4, marginTop: 4, marginBottom: 4 }}>
-            ☀️ Morning Walks
+          <div style={{ fontSize: 13, fontWeight: 700, color: C.text, paddingLeft: 4, marginTop: 4, marginBottom: 4, display: 'flex', alignItems: 'center', gap: 6 }}>
+            <AppIcon src={iconMorningWalk} alt="" size={18} />
+            Morning Walks
           </div>
           {displayWalks.filter(w => w.tags.includes('Morning')).map((w, i) => (
             <WalkCard key={i} w={w} onJoinWalk={onJoinWalk} />
@@ -1260,8 +1300,9 @@ function NeighborsView({ onJoinWalk }) {
       {/* Evening Walks */}
       {displayWalks.filter(w => w.tags.includes('Evening')).length > 0 && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <div style={{ fontSize: 13, fontWeight: 700, color: C.text, paddingLeft: 4, marginTop: 4, marginBottom: 4 }}>
-            🌙 Evening Walks
+          <div style={{ fontSize: 13, fontWeight: 700, color: C.text, paddingLeft: 4, marginTop: 4, marginBottom: 4, display: 'flex', alignItems: 'center', gap: 6 }}>
+            <AppIcon src={iconEveningWalk} alt="" size={18} />
+            Evening Walks
           </div>
           {displayWalks.filter(w => w.tags.includes('Evening')).map((w, i) => (
             <WalkCard key={i} w={w} onJoinWalk={onJoinWalk} />
@@ -1272,8 +1313,9 @@ function NeighborsView({ onJoinWalk }) {
       {/* Weekend Walks */}
       {displayWalks.filter(w => w.tags.includes('Weekend')).length > 0 && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <div style={{ fontSize: 13, fontWeight: 700, color: C.text, paddingLeft: 4, marginTop: 4, marginBottom: 4 }}>
-            🎉 Weekend Walks
+          <div style={{ fontSize: 13, fontWeight: 700, color: C.text, paddingLeft: 4, marginTop: 4, marginBottom: 4, display: 'flex', alignItems: 'center', gap: 6 }}>
+            <AppIcon src={iconWeekendWalks} alt="" size={18} />
+            Weekend Walks
           </div>
           {displayWalks.filter(w => w.tags.includes('Weekend')).map((w, i) => (
             <WalkCard key={i} w={w} onJoinWalk={onJoinWalk} />
@@ -1336,7 +1378,11 @@ function WalkCard({ w, onJoinWalk }) {
 
         {/* Meta chips */}
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 12 }}>
-          {[`⏰ ${w.time}`, `⏱️ ${w.dur}`, `👥 ${w.joined} going`].map((chip, i) => (
+          {[
+            { icon: iconTime, label: w.time },
+            { icon: iconTimer, label: w.dur },
+            { icon: iconGoing, label: `${w.joined} going` },
+          ].map((chip, i) => (
             <span
               key={i}
               style={{
@@ -1346,9 +1392,13 @@ function WalkCard({ w, onJoinWalk }) {
                 fontSize: 10,
                 fontWeight: 600,
                 color: C.text,
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 4,
               }}
             >
-              {chip}
+              <AppIcon src={chip.icon} alt="" size={12} />
+              {chip.label}
             </span>
           ))}
         </div>
@@ -1576,11 +1626,9 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
                     <div style={{ fontSize: 12, color: C.muted }}>
                       {formatDate(plan.selectedDate)} at {plan.selectedTime}
                     </div>
-                    <div style={{ fontSize: 11, color: C.muted, marginTop: 4 }}>
-                      {plan.isPublic ? '👥 Public' : '🔒 Private'}
-                      {plan.source === 'joined_walk' && plan.walkHost && (
-                        <span> • Joined {plan.walkHost}'s walk</span>
-                      )}
+                    <div style={{ fontSize: 11, color: C.muted, marginTop: 4, display: 'flex', alignItems: 'center', gap: 4 }}>
+                      <AppIcon src={iconGoing} alt="Public walk" size={14} />
+                      Public
                     </div>
                   </div>
                   <div style={{ display: 'flex', gap: 8, marginLeft: 12, flexShrink: 0 }}>
@@ -1602,7 +1650,7 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
                       }}
                       title="Edit"
                     >
-                      ✏️
+                      <AppIcon src={iconEdit} alt="Edit" size={16} />
                     </button>
                     <button
                       onClick={() => {
@@ -1624,7 +1672,7 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
                       }}
                       title="Favorite"
                     >
-                      {favoritedPlans.includes(plan.id) ? '♥' : '♡'}
+                      <AppIcon src={iconHeart} alt="Favorite" size={16} />
                     </button>
                     <button
                       onClick={() => {
@@ -1641,7 +1689,7 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
                       }}
                       title="Delete"
                     >
-                      🗑️
+                      <AppIcon src={iconDelete} alt="Delete" size={16} />
                     </button>
                   </div>
                 </div>
@@ -1678,8 +1726,9 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
                     <div style={{ fontSize: 12, color: C.muted }}>
                       {formatDate(plan.selectedDate)} at {plan.selectedTime}
                     </div>
-                    <div style={{ fontSize: 11, color: C.muted, marginTop: 4 }}>
-                      {plan.isPublic ? '👥 Public' : '🔒 Private'}
+                    <div style={{ fontSize: 11, color: C.muted, marginTop: 4, display: 'flex', alignItems: 'center', gap: 4 }}>
+                      <AppIcon src={iconPrivate} alt="Private walk" size={14} />
+                      Private
                     </div>
                   </div>
                   <div style={{ display: 'flex', gap: 8, marginLeft: 12, flexShrink: 0 }}>
@@ -1701,7 +1750,7 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
                       }}
                       title="Edit"
                     >
-                      ✏️
+                      <AppIcon src={iconEdit} alt="Edit" size={16} />
                     </button>
                     <button
                       onClick={() => {
@@ -1723,7 +1772,7 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
                       }}
                       title="Favorite"
                     >
-                      {favoritedPlans.includes(plan.id) ? '♥' : '♡'}
+                      <AppIcon src={iconHeart} alt="Favorite" size={16} />
                     </button>
                     <button
                       onClick={() => {
@@ -1740,7 +1789,7 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
                       }}
                       title="Delete"
                     >
-                      🗑️
+                      <AppIcon src={iconDelete} alt="Delete" size={16} />
                     </button>
                   </div>
                 </div>
@@ -1800,7 +1849,7 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
                       }}
                       title="Edit"
                     >
-                      ✏️
+                      <AppIcon src={iconEdit} alt="Edit" size={16} />
                     </button>
                     <button
                       onClick={() => {
@@ -1822,7 +1871,7 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
                       }}
                       title="Favorite"
                     >
-                      {favoritedPlans.includes(plan.id) ? '♥' : '♡'}
+                      <AppIcon src={iconHeart} alt="Favorite" size={16} />
                     </button>
                     <button
                       onClick={() => {
@@ -1839,7 +1888,7 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
                       }}
                       title="Delete"
                     >
-                      🗑️
+                      <AppIcon src={iconDelete} alt="Delete" size={16} />
                     </button>
                   </div>
                 </div>
@@ -1876,8 +1925,9 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
                     <div style={{ fontSize: 12, color: C.muted }}>
                       {formatDate(plan.selectedDate)} at {plan.selectedTime}
                     </div>
-                    <div style={{ fontSize: 11, color: C.muted, marginTop: 4 }}>
-                      👥 Joined {plan.walkHost}'s walk
+                    <div style={{ fontSize: 11, color: C.muted, marginTop: 4, display: 'flex', alignItems: 'center', gap: 4 }}>
+                      <AppIcon src={iconGoing} alt="Group walk" size={14} />
+                      Joined {plan.walkHost}'s walk
                     </div>
                   </div>
                   <div style={{ display: 'flex', gap: 8, marginLeft: 12, flexShrink: 0 }}>
@@ -1899,7 +1949,7 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
                       }}
                       title="Edit"
                     >
-                      ✏️
+                      <AppIcon src={iconEdit} alt="Edit" size={16} />
                     </button>
                     <button
                       onClick={() => {
@@ -1921,7 +1971,7 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
                       }}
                       title="Favorite"
                     >
-                      {favoritedPlans.includes(plan.id) ? '♥' : '♡'}
+                      <AppIcon src={iconHeart} alt="Favorite" size={16} />
                     </button>
                     <button
                       onClick={() => {
@@ -1938,7 +1988,7 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
                       }}
                       title="Delete"
                     >
-                      🗑️
+                      <AppIcon src={iconDelete} alt="Delete" size={16} />
                     </button>
                   </div>
                 </div>
@@ -2126,7 +2176,7 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
             }}
             title="Edit"
           >
-            ✏️
+            <AppIcon src={iconEdit} alt="Edit" size={16} />
           </button>
 
           {/* Save Icon */}
@@ -2149,7 +2199,7 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
             }}
             title="Favorite"
           >
-            {isSaved ? '♥' : '♡'}
+            <AppIcon src={iconHeart} alt="Favorite" size={16} />
           </button>
 
           <div style={{ fontSize: 14, fontWeight: 800, color: C.text, marginBottom: 12, paddingRight: 60 }}>
@@ -2164,12 +2214,15 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
           <div style={{ fontSize: 13, color: C.text, marginBottom: 8 }}>
             <span style={{ fontWeight: 700 }}>Time:</span> {selectedTime} · {selectedDate}
           </div>
-          <div style={{ fontSize: 13, color: C.text, marginBottom: 12 }}>
-            <span style={{ fontWeight: 700 }}>Safety:</span> {isPublic ? '👥 Public walk' : '🔒 Private walk'}
+          <div style={{ fontSize: 13, color: C.text, marginBottom: 12, display: 'flex', alignItems: 'center', gap: 6 }}>
+            <span style={{ fontWeight: 700 }}>Safety:</span>
+            <AppIcon src={isPublic ? iconGoing : iconPrivate} alt={isPublic ? 'Public walk' : 'Private walk'} size={16} />
+            {isPublic ? 'Public walk' : 'Private walk'}
           </div>
           {isPublic && (
-            <div style={{ fontSize: 11, color: C.text, background: C.bg, borderRadius: 10, padding: '8px 10px', marginBottom: 8 }}>
-              👥 <span style={{ fontWeight: 700 }}>12 neighbors</span> also walking this path - you're helping this become a safer route
+            <div style={{ fontSize: 11, color: C.text, background: C.bg, borderRadius: 10, padding: '8px 10px', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 6 }}>
+              <AppIcon src={iconNeighborsGoing} alt="" size={16} />
+              <span><span style={{ fontWeight: 700 }}>12 neighbors</span> also walking this path - you're helping this become a safer route</span>
             </div>
           )}
           {!isPublic && (
@@ -2368,7 +2421,8 @@ function EnhancedEventRow({ e, onPlanEvent, savedEvents, setSavedEvents }) {
             alignItems: 'center',
             gap: 4,
           }}>
-            🕐 {e.date} · {e.time}
+            <AppIcon src={iconTime} alt="" size={12} />
+            {e.date} · {e.time}
             {e.recurring && <span style={{ background: C.bg, borderRadius: 6, padding: '2px 6px' }}>Recurring</span>}
           </div>
           <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginBottom: 10 }}>
@@ -2448,14 +2502,16 @@ function EnhancedEventRow({ e, onPlanEvent, savedEvents, setSavedEvents }) {
                 cursor: 'pointer',
                 color: isSaved ? '#FF7EC8' : C.muted,
               }}
+              title="Save event"
             >
-              {isSaved ? '♥' : '♡'}
+              <AppIcon src={iconHeart} alt="Save event" size={16} />
             </button>
             {e.sourceUrl && (
               <a
                 href={e.sourceUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                title="Open event link"
                 style={{
                   background: 'none',
                   border: `1px solid ${C.border}`,
@@ -2470,7 +2526,7 @@ function EnhancedEventRow({ e, onPlanEvent, savedEvents, setSavedEvents }) {
                   textDecoration: 'none',
                 }}
               >
-                🔗
+                <AppIcon src={iconLink} alt="Open event link" size={16} />
               </a>
             )}
           </div>
@@ -2484,71 +2540,57 @@ function EnhancedEventRow({ e, onPlanEvent, savedEvents, setSavedEvents }) {
 function EventMapView({ events, onEventSelect }) {
   const [selectedEvent, setSelectedEvent] = useState(null)
 
+  // Slightly randomized pin positions (computed once per open) kept within map bounds
+  const pinPositions = useMemo(
+    () => events.map(() => ({
+      left: `${10 + Math.random() * 78}%`,
+      top: `${12 + Math.random() * 66}%`,
+    })),
+    [events.length]
+  )
+
   return (
     <div style={{ position: 'relative', borderRadius: 16, overflow: 'hidden', background: C.bg, border: `1px solid ${C.border}` }}>
-      <svg viewBox="0 0 390 290" width="100%" style={{ display: 'block', height: 400 }}>
-        <rect width="390" height="290" fill="#FAF8FF" />
+      <div style={{ position: 'relative', width: '100%', height: 400 }}>
+        <img
+          src={defaultEventMapImg}
+          alt="Map of nearby events"
+          style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+        />
 
-        {/* Grid background */}
-        {[60, 120, 180, 240, 300].map((x) => (
-          <line key={`v${x}`} x1={x} y1="0" x2={x} y2="290"
-            stroke="#EDD7F0" strokeWidth="8" />
-        ))}
-        {[50, 100, 150, 200, 250].map((y) => (
-          <line key={`h${y}`} x1="0" y1={y} x2="390" y2={y}
-            stroke="#EDD7F0" strokeWidth="8" />
-        ))}
-
-        {/* Area emphasis */}
-        <ellipse cx="160" cy="160" rx="45" ry="30" fill="#5B95FE" opacity="0.2" />
-        <ellipse cx="290" cy="230" rx="35" ry="22" fill="#5B95FE" opacity="0.15" />
-
-        {/* User location marker */}
-        <circle cx="55" cy="260" r="9" fill={C.accent} stroke="white" strokeWidth="2.5" />
-        <circle cx="55" cy="260" r="14" fill={C.accent} opacity="0.2" />
-
-        {/* Event pins */}
+        {/* Event pins overlaid on the map */}
         {events.map((event, i) => {
-          const [x, y] = latLngToSVG(event.coords[0], event.coords[1])
+          const pos = pinPositions[i] || { left: '50%', top: '50%' }
           return (
-            <g key={`event-pin-${i}`} style={{ cursor: 'pointer' }} onClick={() => setSelectedEvent(i)}>
-              {/* Pulse effect */}
-              <circle cx={x} cy={y} r="18" fill={event.color} opacity="0.15" />
-              {/* Pin circle */}
-              <circle
-                cx={x}
-                cy={y}
-                r="12"
-                fill={C.card}
-                stroke={event.color}
-                strokeWidth={selectedEvent === i ? 3 : 2}
-                filter="url(#shadow)"
-              />
-              {/* Color indicator */}
-              <circle
-                cx={x}
-                cy={y}
-                r="6"
-                fill={event.color}
-              />
-            </g>
+            <button
+              key={`event-pin-${i}`}
+              onClick={() => setSelectedEvent(i)}
+              title={event.title}
+              style={{
+                position: 'absolute',
+                left: pos.left,
+                top: pos.top,
+                transform: 'translate(-50%, -50%)',
+                width: 34,
+                height: 34,
+                borderRadius: '50%',
+                background: C.card,
+                border: `${selectedEvent === i ? 3 : 2}px solid ${event.color}`,
+                boxShadow: '0 2px 6px rgba(0,0,0,0.18)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontSize: 16,
+                lineHeight: 1,
+                cursor: 'pointer',
+                padding: 0,
+              }}
+            >
+              {event.emoji}
+            </button>
           )
         })}
-
-        <text x="360" y="22" fontSize="18" textAnchor="middle" />
-
-        <rect x="8" y="8" width="70" height="18" rx="9" fill={C.card} opacity="0.85" />
-        <text x="43" y="20" textAnchor="middle" fontSize="9" fontWeight="700"
-          fill={C.muted} fontFamily="Plus Jakarta Sans, sans-serif">
-          Apr & May 2026
-        </text>
-
-        <defs>
-          <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
-            <feDropShadow dx="0" dy="1" stdDeviation="2" floodOpacity="0.12" />
-          </filter>
-        </defs>
-      </svg>
+      </div>
 
       {/* Event preview on pin select */}
       {selectedEvent !== null && events[selectedEvent] && (
@@ -2587,8 +2629,10 @@ function EventMapView({ events, onEventSelect }) {
               }}>
                 {events[selectedEvent].title}
               </div>
-              <div style={{ fontSize: 11, color: C.muted, marginBottom: 2 }}>
-                📅 {events[selectedEvent].date} · ⏰ {events[selectedEvent].time}
+              <div style={{ fontSize: 11, color: C.muted, marginBottom: 2, display: 'flex', alignItems: 'center', gap: 4 }}>
+                📅 {events[selectedEvent].date} ·
+                <AppIcon src={iconTime} alt="" size={12} />
+                {events[selectedEvent].time}
               </div>
               <div style={{ fontSize: 11, color: C.muted, marginBottom: 10 }}>
                 📍 {events[selectedEvent].location}

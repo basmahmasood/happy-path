@@ -11,6 +11,18 @@ import southMarketYoungHoffShortestImg from '../hp_assets/map/south market stree
 import southMarketYoungHoffLivelyImg from '../hp_assets/map/south market street -  Young Hoff - lively-yellow.png'
 import southMarketYoungHoffScenicImg from '../hp_assets/map/south market street -  Young Hoff - scenic-purple.png'
 import defaultMapImg from '../hp_assets/map/default map view.png'
+// Home page destination routes (Farmers Market, Comedy Night, Art Workshop)
+import farmersMarketShortestImg from '../hp_assets/map/To Farmers Market - Shortest - Blue.png'
+import farmersMarketLivelyImg from '../hp_assets/map/To Farmers Market - Lively - Yellow.png'
+import farmersMarketScenicImg from '../hp_assets/map/To Farmers Market - Scenic - Purple.png'
+import comedyNightShortestImg from '../hp_assets/map/To Comedy Night - Shortest - Blue.png'
+import comedyNightLivelyImg from '../hp_assets/map/To Comedy Night - Lively - Yellow.png'
+import comedyNightScenicImg from '../hp_assets/map/To Comedy Night - Scenic - Purple.png'
+import artWorkshopShortestImg from '../hp_assets/map/To Art Workshop - Shortest - Blue.png'
+import artWorkshopLivelyImg from '../hp_assets/map/To Art Workshop - Lively - Yellow.png'
+import artWorkshopScenicImg from '../hp_assets/map/To Art Workshop - Scenic - Purple.png'
+// Usual walk (single image, not route-specific)
+import usualWalkImg from '../hp_assets/map/Your usual Walk - Plaza de Cesar Chavez - 12 mins.png'
 
 const C = {
   bg: '#FAF8FF',
@@ -175,6 +187,44 @@ const getRouteData = (startLocation, destination, routeType) => {
     } else if (routeType === 'scenic') {
       return { img: southMarketYoungHoffScenicImg, duration: 20, description: 'Beautiful scenic route' }
     }
+  }
+
+  // Farmers Market routes (from Home page "Nearby right now")
+  if (end.includes('farmers market')) {
+    if (routeType === 'shortest') {
+      return { img: farmersMarketShortestImg, duration: 9, description: 'Quick route through quiet streets' }
+    } else if (routeType === 'lively') {
+      return { img: farmersMarketLivelyImg, duration: 15, description: 'Popular route with shops & cafes' }
+    } else if (routeType === 'scenic') {
+      return { img: farmersMarketScenicImg, duration: 20, description: 'Beautiful scenic route through parks' }
+    }
+  }
+
+  // Comedy Night routes (from Home page "Nearby right now")
+  if (end.includes('comedy night')) {
+    if (routeType === 'shortest') {
+      return { img: comedyNightShortestImg, duration: 9, description: 'Quick route through quiet streets' }
+    } else if (routeType === 'lively') {
+      return { img: comedyNightLivelyImg, duration: 15, description: 'Popular route with shops & cafes' }
+    } else if (routeType === 'scenic') {
+      return { img: comedyNightScenicImg, duration: 20, description: 'Beautiful scenic route through parks' }
+    }
+  }
+
+  // Art Workshop routes (from Home page "Nearby right now")
+  if (end.includes('art workshop')) {
+    if (routeType === 'shortest') {
+      return { img: artWorkshopShortestImg, duration: 9, description: 'Quick route through quiet streets' }
+    } else if (routeType === 'lively') {
+      return { img: artWorkshopLivelyImg, duration: 15, description: 'Popular route with shops & cafes' }
+    } else if (routeType === 'scenic') {
+      return { img: artWorkshopScenicImg, duration: 20, description: 'Beautiful scenic route through parks' }
+    }
+  }
+
+  // Usual walk to Plaza de Cesar Chavez (single curated image for all route types)
+  if (end.includes('plaza') || end.includes('cesar chavez')) {
+    return { img: usualWalkImg, duration: 12, description: 'Your usual walk to Plaza de Cesar Chavez' }
   }
 
   // Default fallback: use Tech Museum shortest route for any other destination

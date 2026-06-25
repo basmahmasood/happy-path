@@ -1510,6 +1510,9 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
   const [isEditing, setIsEditing] = useState(false)
   const [isSaved, setIsSaved] = useState(false)
   const [showSaveConfirm, setShowSaveConfirm] = useState(false)
+  const [expandPublic, setExpandPublic] = useState(true)
+  const [expandPrivate, setExpandPrivate] = useState(true)
+  const [expandEvents, setExpandEvents] = useState(true)
 
   // Reset planTabToOpen after using initialTab
   useEffect(() => {
@@ -1618,23 +1621,27 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
                 {/* Your Public Paths Section */}
                 {savedPlans.filter(p => p.source === 'created' && p.isPublic).length > 0 && (
                   <div>
-                    <div style={{ fontSize: 12, fontWeight: 700, color: C.muted, marginBottom: 8, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                      Your Public Paths
+                    <div
+                      onClick={() => setExpandPublic(!expandPublic)}
+                      style={{ fontSize: 12, fontWeight: 700, color: C.muted, marginBottom: 8, textTransform: 'uppercase', letterSpacing: '0.05em', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8 }}>
+                      Your Public Paths {!expandPublic && `(${savedPlans.filter(p => p.source === 'created' && p.isPublic).length})`}
+                      <span style={{ fontSize: 16 }}>{expandPublic ? '▼' : '▶'}</span>
                     </div>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                      {savedPlans.filter(p => p.source === 'created' && p.isPublic).map((plan) => (
-                <div
-                  key={plan.id}
-                  style={{
-                    background: C.card,
-                    borderRadius: 16,
-                    padding: 14,
-                    border: `1px solid ${C.border}`,
-                    boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'flex-start',
-                  }}
+                    {expandPublic && (
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                        {savedPlans.filter(p => p.source === 'created' && p.isPublic).map((plan) => (
+                  <div
+                    key={plan.id}
+                    style={{
+                      background: C.card,
+                      borderRadius: 16,
+                      padding: 14,
+                      border: `2px solid rgba(255, 185, 51, 0.5)`,
+                      boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'flex-start',
+                    }}
                 >
                   <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 8 }}>
                     <div style={{ fontSize: 13, fontWeight: 700, color: C.text, display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -1724,23 +1731,27 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
                 {/* Your Private Paths Section */}
                 {savedPlans.filter(p => p.source === 'created' && !p.isPublic).length > 0 && (
                   <div>
-                    <div style={{ fontSize: 12, fontWeight: 700, color: C.muted, marginBottom: 8, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                      Your Private Paths
+                    <div
+                      onClick={() => setExpandPrivate(!expandPrivate)}
+                      style={{ fontSize: 12, fontWeight: 700, color: C.muted, marginBottom: 8, textTransform: 'uppercase', letterSpacing: '0.05em', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8 }}>
+                      Your Private Paths {!expandPrivate && `(${savedPlans.filter(p => p.source === 'created' && !p.isPublic).length})`}
+                      <span style={{ fontSize: 16 }}>{expandPrivate ? '▼' : '▶'}</span>
                     </div>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                      {savedPlans.filter(p => p.source === 'created' && !p.isPublic).map((plan) => (
-                <div
-                  key={plan.id}
-                  style={{
-                    background: C.card,
-                    borderRadius: 16,
-                    padding: 14,
-                    border: `1px solid ${C.border}`,
-                    boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'flex-start',
-                  }}
+                    {expandPrivate && (
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                        {savedPlans.filter(p => p.source === 'created' && !p.isPublic).map((plan) => (
+                  <div
+                    key={plan.id}
+                    style={{
+                      background: C.card,
+                      borderRadius: 16,
+                      padding: 14,
+                      border: `2px solid rgba(92, 149, 254, 0.5)`,
+                      boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'flex-start',
+                    }}
                 >
                   <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 8 }}>
                     <div style={{ fontSize: 13, fontWeight: 700, color: C.text, display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -1830,23 +1841,27 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
                 {/* Event Paths Section */}
                 {savedPlans.filter(p => p.source === 'event').length > 0 && (
                   <div>
-                    <div style={{ fontSize: 12, fontWeight: 700, color: C.muted, marginBottom: 8, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                      Event Paths
+                    <div
+                      onClick={() => setExpandEvents(!expandEvents)}
+                      style={{ fontSize: 12, fontWeight: 700, color: C.muted, marginBottom: 8, textTransform: 'uppercase', letterSpacing: '0.05em', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8 }}>
+                      Event Paths {!expandEvents && `(${savedPlans.filter(p => p.source === 'event').length})`}
+                      <span style={{ fontSize: 16 }}>{expandEvents ? '▼' : '▶'}</span>
                     </div>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                      {savedPlans.filter(p => p.source === 'event').map((plan) => (
-                <div
-                  key={plan.id}
-                  style={{
-                    background: C.card,
-                    borderRadius: 16,
-                    padding: 14,
-                    border: `1px solid ${C.border}`,
-                    boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'flex-start',
-                  }}
+                    {expandEvents && (
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                        {savedPlans.filter(p => p.source === 'event').map((plan) => (
+                  <div
+                    key={plan.id}
+                    style={{
+                      background: C.card,
+                      borderRadius: 16,
+                      padding: 14,
+                      border: `2px solid rgba(152, 122, 227, 0.5)`,
+                      boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'flex-start',
+                    }}
                 >
                   <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 8 }}>
                     <div style={{ fontSize: 13, fontWeight: 700, color: C.text, display: 'flex', alignItems: 'center', gap: 8 }}>

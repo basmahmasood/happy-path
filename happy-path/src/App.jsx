@@ -2256,7 +2256,7 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
             <AppIcon src={iconTimeAndDate} alt="Time" size={16} light />
             {selectedTime} · {selectedDate}
           </div>
-          <div style={{ fontSize: 13, color: C.text, marginBottom: 16, display: 'flex', alignItems: 'center', gap: 10 }}>
+          <div style={{ fontSize: 13, color: C.text, marginBottom: 0, display: 'flex', alignItems: 'center', gap: 10 }}>
             <AppIcon src={isPublic ? iconSafetyPublic : iconSafetyPrivate} alt={isPublic ? 'Public walk' : 'Private walk'} size={16} light />
             {isPublic ? 'Public walk' : 'Private walk'}
           </div>

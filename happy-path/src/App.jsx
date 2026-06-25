@@ -2046,7 +2046,7 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
               <RouteSelector
                 startLocation={startLocation}
                 onStartChange={setStartLocation}
-                startOptions={landmarks.map(l => l.name)}
+                startOptions={['My current location', ...landmarks.map(l => l.name)]}
                 endLocation={endLocation}
                 onEndChange={setEndLocation}
                 endOptions={['Little Italy', 'Tech Museum', 'Civic Center', 'Adobe Headquarters', 'Young-Hoff', 'SOFA District', 'Market Street']}

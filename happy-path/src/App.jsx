@@ -3769,18 +3769,15 @@ export default function App() {
             onClick={() => setActiveTab(tab.id)}
             style={{
               flex: 1,
-              padding: '10px 0 14px 0',
+              padding: '12px 0',
               background: 'transparent',
               color: activeTab === tab.id ? '#FF7EC8' : C.muted,
               border: 'none',
               cursor: 'pointer',
-              fontSize: 11,
-              fontWeight: 600,
               transition: 'all 0.2s',
               display: 'flex',
-              flexDirection: 'column',
               alignItems: 'center',
-              gap: 4,
+              justifyContent: 'center',
             }}
           >
             <img
@@ -3793,7 +3790,6 @@ export default function App() {
                 transition: 'filter 0.2s',
               }}
             />
-            <span style={{ fontSize: 10 }}>{tab.label}</span>
           </button>
         ))}
       </div>

@@ -1517,9 +1517,10 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
   const [pendingWalk, setPendingWalk] = useState(null)
   const [joinWalkIsPublic, setJoinWalkIsPublic] = useState(false)
 
-  // Reset planTabToOpen after using initialTab
+  // Update activeTab when initialTab changes and reset planTabToOpen after using initialTab
   useEffect(() => {
-    if (initialTab === 'yourplans') {
+    if (initialTab !== 'create') {
+      setActiveTab(initialTab)
       onInitialTabUsed()
     }
   }, [initialTab, onInitialTabUsed])

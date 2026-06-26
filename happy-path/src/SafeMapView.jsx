@@ -429,20 +429,45 @@ export default function SafeMapView({ customPath, onSaveRoute }) {
           transform: 'translate(-50%, -50%)',
           background: 'white',
           borderRadius: 24,
-          padding: '40px 30px',
+          padding: '40px 28px',
           textAlign: 'center',
           boxShadow: '0 20px 60px rgba(0, 0, 0, 0.3)',
           zIndex: 20,
-          maxWidth: '320px',
+          maxWidth: '340px',
           width: '90%',
         }}>
-          <div style={{ fontSize: 48, marginBottom: 16 }}>🎉</div>
-          <div style={{ fontSize: 28, fontWeight: 800, color: '#1D1D1D', marginBottom: 10 }}>
+          <div style={{ fontSize: 56, marginBottom: 20, lineHeight: 1 }}>🎉</div>
+          <div style={{ fontSize: 32, fontWeight: 800, color: '#1D1D1D', marginBottom: 8 }}>
             Congratulations!
           </div>
-          <div style={{ fontSize: 14, color: '#777777', marginBottom: 24, lineHeight: 1.6 }}>
-            You've completed your route. Great job staying active and walking safely!
+          <div style={{ fontSize: 18, fontWeight: 700, color: '#FF7EC8', marginBottom: 24 }}>
+            You earned 5 points
           </div>
+
+          <div style={{ fontSize: 14, fontWeight: 700, color: '#777777', marginBottom: 12, textAlign: 'left' }}>
+            Free Coffee at Joe's Coffee
+          </div>
+
+          <div style={{
+            width: '100%',
+            height: 8,
+            background: '#EDD7F0',
+            borderRadius: 4,
+            overflow: 'hidden',
+            marginBottom: 12,
+          }}>
+            <div style={{
+              width: '20%',
+              height: '100%',
+              background: 'linear-gradient(135deg, #FF7EC8 0%, #D8A3FF 100%)',
+              transition: 'width 0.3s',
+            }} />
+          </div>
+
+          <div style={{ fontSize: 12, color: '#777777', marginBottom: 24, lineHeight: 1.5 }}>
+            You have collected <strong>20 out of 100 points</strong> toward a free coffee
+          </div>
+
           <button
             onClick={() => {
               setIsRouting(false)
@@ -451,12 +476,12 @@ export default function SafeMapView({ customPath, onSaveRoute }) {
             }}
             style={{
               width: '100%',
-              padding: '12px',
+              padding: '14px',
               background: 'linear-gradient(135deg, #FF7EC8 0%, #D8A3FF 100%)',
               border: 'none',
               borderRadius: 12,
               color: 'white',
-              fontSize: 14,
+              fontSize: 16,
               fontWeight: 700,
               cursor: 'pointer',
               transition: 'all 0.2s',
@@ -468,7 +493,7 @@ export default function SafeMapView({ customPath, onSaveRoute }) {
               e.currentTarget.style.transform = 'scale(1)'
             }}
           >
-            Done
+            Collect
           </button>
         </div>
       </div>

@@ -479,7 +479,7 @@ export default function SafeMapView({ customPath, onSaveRoute }) {
               padding: '14px',
               background: 'linear-gradient(135deg, #FF7EC8 0%, #D8A3FF 100%)',
               border: 'none',
-              borderRadius: 12,
+              borderRadius: 24,
               color: 'white',
               fontSize: 16,
               fontWeight: 700,

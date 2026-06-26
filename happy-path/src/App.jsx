@@ -34,8 +34,10 @@ import artWorkshopSvg from '../hp_assets/welcome/Art Workshop.svg'
 // UI icons (replacing emoji across Plans, Events, Neighbors)
 import iconEdit from '../hp_assets/icons/Edit.svg'
 import iconHeart from '../hp_assets/icons/Heart.svg'
+import iconFilledHeart from '../hp_assets/icons/filledHeart.svg'
 import iconDelete from '../hp_assets/icons/Delete.svg'
 import iconPrivate from '../hp_assets/icons/Private.svg'
+import iconPublic from '../hp_assets/icons/Public.svg'
 import iconGoing from '../hp_assets/icons/Going.svg'
 import iconNeighborsGoing from '../hp_assets/icons/neighbors.png'
 import iconTime from '../hp_assets/icons/Time.svg'
@@ -1499,7 +1501,7 @@ const primaryButtonStyle = {
 
 function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPlans = [], setSavedPlans = () => {}, favoritedPlans = [], setFavoritedPlans = () => {}, initialTab = 'create', onInitialTabUsed = () => {}, planningFromEvent = false, setPlanningFromEvent = () => {}, pendingWalkProp = null, onClearPendingWalk = () => {}, convertWalkToPlan = () => {} }) {
   const [step, setStep] = useState('form')
-  const [activeTab, setActiveTab] = useState(initialTab) // 'create' or 'yourplans'
+  const [activeTab, setActiveTab] = useState(initialTab) // 'create' or 'myplans'
   const [startLocation, setStartLocation] = useState('')
   const [endLocation, setEndLocation] = useState(endLocationProp || '')
   const [selectedTime, setSelectedTime] = useState('10:30 AM')
@@ -1524,7 +1526,7 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
       setSavedPlans([...savedPlans, plan])
       setPendingWalk(null)
       onClearPendingWalk()
-      setActiveTab('yourplans')
+      setActiveTab('myplans')
     }
   }
 
@@ -1569,7 +1571,7 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
         setShowConfirmation(false)
         setSavedPlans([...savedPlans, plan])
         setStep('preview')
-        setActiveTab('yourplans') // Switch to Your Plans tab
+        setActiveTab('myplans') // Switch to My Plans tab
         if (planningFromEvent) {
           setPlanningFromEvent(false) // Reset the flag
         }
@@ -1615,25 +1617,25 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
             Create Plan
           </button>
           <button
-            onClick={() => setActiveTab('yourplans')}
+            onClick={() => setActiveTab('myplans')}
             style={{
               flex: 1,
               paddingBottom: 12,
               background: 'none',
               border: 'none',
-              borderBottom: activeTab === 'yourplans' ? `3px solid #FF7EC8` : 'none',
+              borderBottom: activeTab === 'myplans' ? `3px solid #FF7EC8` : 'none',
               fontSize: 14,
               fontWeight: 700,
-              color: activeTab === 'yourplans' ? '#FF7EC8' : C.muted,
+              color: activeTab === 'myplans' ? '#FF7EC8' : C.muted,
               cursor: 'pointer',
             }}
           >
-            Your Plans
+            My Plans
           </button>
         </div>
 
-        {activeTab === 'yourplans' ? (
-          // Your Plans Tab Content with Sections
+        {activeTab === 'myplans' ? (
+          // My Plans Tab Content with Sections
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             {savedPlans.length === 0 ? (
               <div style={{ fontSize: 13, color: C.muted, textAlign: 'center', padding: '20px' }}>
@@ -1714,18 +1716,17 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
                         }
                       }}
                       style={{
-                        background: favoritedPlans.includes(plan.id) ? '#FFD4E8' : 'none',
+                        background: 'none',
                         border: 'none',
-                        borderRadius: 10,
-                        width: 36,
-                        height: 36,
-                        fontSize: 16,
+                        padding: 0,
                         cursor: 'pointer',
-                        color: favoritedPlans.includes(plan.id) ? '#FF7EC8' : C.muted,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
                       }}
                       title="Favorite"
                     >
-                      <AppIcon src={iconHeart} alt="Favorite" size={16} light />
+                      <AppIcon src={favoritedPlans.includes(plan.id) ? iconFilledHeart : iconHeart} alt="Favorite" size={20} light={!favoritedPlans.includes(plan.id)} />
                     </button>
                     <button
                       onClick={() => {
@@ -1825,18 +1826,17 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
                         }
                       }}
                       style={{
-                        background: favoritedPlans.includes(plan.id) ? '#FFD4E8' : 'none',
+                        background: 'none',
                         border: 'none',
-                        borderRadius: 10,
-                        width: 36,
-                        height: 36,
-                        fontSize: 16,
+                        padding: 0,
                         cursor: 'pointer',
-                        color: favoritedPlans.includes(plan.id) ? '#FF7EC8' : C.muted,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
                       }}
                       title="Favorite"
                     >
-                      <AppIcon src={iconHeart} alt="Favorite" size={16} light />
+                      <AppIcon src={favoritedPlans.includes(plan.id) ? iconFilledHeart : iconHeart} alt="Favorite" size={20} light={!favoritedPlans.includes(plan.id)} />
                     </button>
                     <button
                       onClick={() => {
@@ -1936,18 +1936,17 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
                         }
                       }}
                       style={{
-                        background: favoritedPlans.includes(plan.id) ? '#FFD4E8' : 'none',
+                        background: 'none',
                         border: 'none',
-                        borderRadius: 10,
-                        width: 36,
-                        height: 36,
-                        fontSize: 16,
+                        padding: 0,
                         cursor: 'pointer',
-                        color: favoritedPlans.includes(plan.id) ? '#FF7EC8' : C.muted,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
                       }}
                       title="Favorite"
                     >
-                      <AppIcon src={iconHeart} alt="Favorite" size={16} light />
+                      <AppIcon src={favoritedPlans.includes(plan.id) ? iconFilledHeart : iconHeart} alt="Favorite" size={20} light={!favoritedPlans.includes(plan.id)} />
                     </button>
                     <button
                       onClick={() => {
@@ -2047,18 +2046,17 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
                         }
                       }}
                       style={{
-                        background: favoritedPlans.includes(plan.id) ? '#FFD4E8' : 'none',
+                        background: 'none',
                         border: 'none',
-                        borderRadius: 10,
-                        width: 36,
-                        height: 36,
-                        fontSize: 16,
+                        padding: 0,
                         cursor: 'pointer',
-                        color: favoritedPlans.includes(plan.id) ? '#FF7EC8' : C.muted,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
                       }}
                       title="Favorite"
                     >
-                      <AppIcon src={iconHeart} alt="Favorite" size={16} light />
+                      <AppIcon src={favoritedPlans.includes(plan.id) ? iconFilledHeart : iconHeart} alt="Favorite" size={20} light={!favoritedPlans.includes(plan.id)} />
                     </button>
                     <button
                       onClick={() => {
@@ -2187,69 +2185,6 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
           </div>
         )}
 
-        {pendingWalk && (
-          <div style={{
-            position: 'fixed',
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            background: 'rgba(0, 0, 0, 0.5)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            zIndex: 1000,
-          }}>
-            <div style={{
-              background: C.card,
-              borderRadius: 16,
-              padding: 24,
-              maxWidth: 320,
-            }}>
-              <div style={{ fontSize: 16, fontWeight: 800, color: C.text, marginBottom: 16 }}>
-                Make this walk public or private?
-              </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                <button
-                  onClick={() => {
-                    setJoinWalkIsPublic(false)
-                    confirmJoinWalk()
-                  }}
-                  style={{
-                    padding: '12px',
-                    background: !joinWalkIsPublic ? 'linear-gradient(135deg, #FF7EC8 0%, #D8A3FF 100%)' : C.bg,
-                    color: !joinWalkIsPublic ? 'white' : C.text,
-                    border: `1px solid ${!joinWalkIsPublic ? '#FF7EC8' : C.border}`,
-                    borderRadius: 20,
-                    fontSize: 14,
-                    fontWeight: 700,
-                    cursor: 'pointer',
-                  }}
-                >
-                  🔒 Private
-                </button>
-                <button
-                  onClick={() => {
-                    setJoinWalkIsPublic(true)
-                    confirmJoinWalk()
-                  }}
-                  style={{
-                    padding: '12px',
-                    background: joinWalkIsPublic ? 'linear-gradient(135deg, #FF7EC8 0%, #D8A3FF 100%)' : C.bg,
-                    color: joinWalkIsPublic ? 'white' : C.text,
-                    border: `1px solid ${joinWalkIsPublic ? '#FF7EC8' : C.border}`,
-                    borderRadius: 20,
-                    fontSize: 14,
-                    fontWeight: 700,
-                    cursor: 'pointer',
-                  }}
-                >
-                  👥 Public
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
       </div>
     )
   }
@@ -2283,20 +2218,20 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
             Create Plan
           </button>
           <button
-            onClick={() => setActiveTab('yourplans')}
+            onClick={() => setActiveTab('myplans')}
             style={{
               flex: 1,
               paddingBottom: 12,
               background: 'none',
               border: 'none',
-              borderBottom: activeTab === 'yourplans' ? `3px solid #FF7EC8` : 'none',
+              borderBottom: activeTab === 'myplans' ? `3px solid #FF7EC8` : 'none',
               fontSize: 14,
               fontWeight: 700,
-              color: activeTab === 'yourplans' ? '#FF7EC8' : C.muted,
+              color: activeTab === 'myplans' ? '#FF7EC8' : C.muted,
               cursor: 'pointer',
             }}
           >
-            Your Plans
+            My Plans
           </button>
         </div>
 
@@ -2399,7 +2334,7 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
         {/* View All Plans Button */}
         <button
           onClick={() => {
-            setActiveTab('yourplans')
+            setActiveTab('myplans')
             setStep('form')
           }}
           style={{
@@ -2641,18 +2576,18 @@ function EnhancedEventRow({ e, onPlanEvent, savedEvents, setSavedEvents }) {
                 }
               }}
               style={{
-                background: isSaved ? '#FFD4E8' : 'none',
-                border: `1px solid ${isSaved ? '#FF7EC8' : C.border}`,
-                borderRadius: 10,
-                width: 36,
-                height: 36,
+                background: 'none',
+                border: 'none',
                 fontSize: 16,
                 cursor: 'pointer',
-                color: isSaved ? '#FF7EC8' : C.muted,
+                padding: 0,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
               }}
               title="Save event"
             >
-              <AppIcon src={iconHeart} alt="Save event" size={16} color="gray" />
+              <AppIcon src={isSaved ? iconFilledHeart : iconHeart} alt="Save event" size={20} color={isSaved ? undefined : "gray"} />
             </button>
             {e.sourceUrl && (
               <a
@@ -2662,19 +2597,16 @@ function EnhancedEventRow({ e, onPlanEvent, savedEvents, setSavedEvents }) {
                 title="Open event link"
                 style={{
                   background: 'none',
-                  border: `1px solid ${C.border}`,
-                  borderRadius: 10,
-                  width: 36,
-                  height: 36,
+                  border: 'none',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  fontSize: 14,
                   cursor: 'pointer',
                   textDecoration: 'none',
+                  padding: 0,
                 }}
               >
-                <AppIcon src={iconLink} alt="Open event link" size={16} color="gray" />
+                <AppIcon src={iconLink} alt="Open event link" size={20} color="gray" />
               </a>
             )}
           </div>
@@ -3404,7 +3336,10 @@ export default function App() {
   const [pendingWalkFromJoin, setPendingWalkFromJoin] = useState(null) // Walk being joined from Neighbors
   const [savedPlans, setSavedPlans] = useState([]) // Plans saved from joining walks or creating plans
   const [favoritedPlans, setFavoritedPlans] = useState([]) // Plans marked as favorite
-  const [planTabToOpen, setPlanTabToOpen] = useState('create') // Which Plan tab to show ('create' or 'yourplans')
+  const [favoritedEvents, setFavoritedEvents] = useState([]) // Events marked as favorite
+  const [planTabToOpen, setPlanTabToOpen] = useState('create') // Which Plan tab to show ('create' or 'myplans')
+  const [joinWalkModalOpen, setJoinWalkModalOpen] = useState(false) // For modal on Neighbors page
+  const [joinWalkIsPublicModal, setJoinWalkIsPublicModal] = useState(false) // Track private/public selection
 
   // Helper function to convert walk data to plan data
   const convertWalkToPlan = (walk, isPublic = false) => {
@@ -3448,7 +3383,18 @@ export default function App() {
   // Handle joining a walk from Neighbors section
   const handleJoinWalk = (walk) => {
     setPendingWalkFromJoin(walk)
-    setActiveTab('plan')
+    setJoinWalkModalOpen(true) // Show modal on Neighbors page
+  }
+
+  const confirmJoinWalkFromModal = () => {
+    if (pendingWalkFromJoin) {
+      const plan = convertWalkToPlan(pendingWalkFromJoin, joinWalkIsPublicModal)
+      setSavedPlans([...savedPlans, plan])
+      setPendingWalkFromJoin(null)
+      setJoinWalkModalOpen(false)
+      setActiveTab('plan')
+      setPlanTabToOpen('myplans')
+    }
   }
 
   // Generate 3 different route types
@@ -3631,7 +3577,82 @@ export default function App() {
               convertWalkToPlan={convertWalkToPlan}
             />
           ) : activeTab === 'neighbors' ? (
-            <NeighborsView onJoinWalk={handleJoinWalk} />
+            <>
+              <NeighborsView onJoinWalk={handleJoinWalk} />
+              {joinWalkModalOpen && pendingWalkFromJoin && (
+                <div style={{
+                  position: 'fixed',
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  background: 'rgba(0, 0, 0, 0.5)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  zIndex: 1000,
+                }}>
+                  <div style={{
+                    background: C.card,
+                    borderRadius: 16,
+                    padding: 24,
+                    maxWidth: 320,
+                  }}>
+                    <div style={{ fontSize: 16, fontWeight: 800, color: C.text, marginBottom: 16 }}>
+                      Make this walk public or private?
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                      <button
+                        onClick={() => {
+                          setJoinWalkIsPublicModal(false)
+                          confirmJoinWalkFromModal()
+                        }}
+                        style={{
+                          padding: '12px',
+                          background: !joinWalkIsPublicModal ? 'linear-gradient(135deg, #FF7EC8 0%, #D8A3FF 100%)' : C.bg,
+                          color: !joinWalkIsPublicModal ? 'white' : C.text,
+                          border: `1px solid ${!joinWalkIsPublicModal ? '#FF7EC8' : C.border}`,
+                          borderRadius: 20,
+                          fontSize: 14,
+                          fontWeight: 700,
+                          cursor: 'pointer',
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: 8,
+                          justifyContent: 'center',
+                        }}
+                      >
+                        <AppIcon src={iconPrivate} alt="Private" size={18} />
+                        Private
+                      </button>
+                      <button
+                        onClick={() => {
+                          setJoinWalkIsPublicModal(true)
+                          confirmJoinWalkFromModal()
+                        }}
+                        style={{
+                          padding: '12px',
+                          background: joinWalkIsPublicModal ? 'linear-gradient(135deg, #FF7EC8 0%, #D8A3FF 100%)' : C.bg,
+                          color: joinWalkIsPublicModal ? 'white' : C.text,
+                          border: `1px solid ${joinWalkIsPublicModal ? '#FF7EC8' : C.border}`,
+                          borderRadius: 20,
+                          fontSize: 14,
+                          fontWeight: 700,
+                          cursor: 'pointer',
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: 8,
+                          justifyContent: 'center',
+                        }}
+                      >
+                        <AppIcon src={iconPublic} alt="Public" size={18} />
+                        Public
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </>
           ) : activeTab === 'home' ? (
             <ExploreView
               onCustomPathCreate={(path) => { setCustomPath(path); setActiveTab('map') }}
@@ -3888,7 +3909,7 @@ export default function App() {
         borderTop: `1px solid ${C.border}`,
         boxShadow: '0 -2px 8px rgba(0,0,0,0.08)',
         padding: 0,
-        zIndex: 50,
+        zIndex: 999,
       }}>
         {tabs.map((tab) => (
           <button

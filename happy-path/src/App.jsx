@@ -1230,6 +1230,18 @@ function ExploreView({ onCustomPathCreate, onNavigateToMap, onNavigateToPlan }) 
           ].map((route, i) => (
             <div
               key={i}
+              onClick={() => {
+                const mapImage = getRouteMap(route.start, route.end)
+                onCustomPathCreate?.({
+                  name: `${route.start} to ${route.end}`,
+                  startLocation: route.start,
+                  endLocation: route.end,
+                  mapImage,
+                  color: '#FF7EC8',
+                  isPredefined: true,
+                })
+                onNavigateToMap?.()
+              }}
               style={{
                 background: C.card,
                 borderRadius: 12,

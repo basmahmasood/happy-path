@@ -1107,6 +1107,18 @@ function ExploreView({ onCustomPathCreate, onNavigateToMap, onNavigateToPlan }) 
     </svg>
   );
 
+  const MutedStartingPinIcon = () => (
+    <svg width="20" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ display: 'block' }}>
+      <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" fill="none" stroke="#999999" strokeWidth="1.5" />
+    </svg>
+  );
+
+  const MutedDestinationPinIcon = () => (
+    <svg width="20" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ display: 'block' }}>
+      <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" fill="#999999" />
+    </svg>
+  );
+
   return (
     <div style={{ padding: '14px 14px', display: 'flex', flexDirection: 'column', gap: 16, overflow: 'auto', flex: 1 }}>
       {/* Welcome Header */}
@@ -1231,11 +1243,11 @@ function ExploreView({ onCustomPathCreate, onNavigateToMap, onNavigateToPlan }) 
             >
               <div style={{ flex: 1 }}>
                 <div style={{ fontSize: 12, fontWeight: 500, color: C.text, marginBottom: 4, display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <StartingPointPinIcon />
+                  <MutedStartingPinIcon />
                   {route.start}
                 </div>
                 <div style={{ fontSize: 12, fontWeight: 500, color: C.text, display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <DestinationPinIcon />
+                  <MutedDestinationPinIcon />
                   {route.end}
                 </div>
               </div>

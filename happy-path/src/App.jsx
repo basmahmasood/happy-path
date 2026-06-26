@@ -1092,37 +1092,8 @@ function TodayView({ onShowRoutes }) {
 }
 
 // Separate Explore View Component
-function ExploreView({ onCustomPathCreate, onNavigateToMap }) {
-  const [startLocation, setStartLocation] = useState('')
-  const [endLocation, setEndLocation] = useState('')
-  const [randomLocations, setRandomLocations] = useState({})
+function ExploreView({ onCustomPathCreate, onNavigateToMap, onNavigateToPlan }) {
   const [started, setStarted] = useState(false)
-  const popularSpots = ['Riverside Park', 'Downtown Market', 'Botanical Garden', 'Harbor Walk']
-
-  // Initialize with empty selections (no random locations)
-  useEffect(() => {
-    // No initialization needed - users will select from dropdowns
-  }, [])
-
-  const handleMapHappyPath = () => {
-    if (startLocation && endLocation) {
-      // Get the predefined route map for this location pair
-      const mapImage = getRouteMap(startLocation, endLocation)
-
-      // Create a route object with the predefined map
-      const predefinedRoute = {
-        name: `${startLocation} to ${endLocation}`,
-        startLocation,
-        endLocation,
-        mapImage,
-        color: '#FF7EC8',
-        isPredefined: true,
-      }
-
-      onCustomPathCreate?.(predefinedRoute)
-      onNavigateToMap?.()
-    }
-  }
 
   return (
     <div style={{ padding: '14px 14px', display: 'flex', flexDirection: 'column', gap: 16, overflow: 'auto', flex: 1 }}>
@@ -1131,35 +1102,39 @@ function ExploreView({ onCustomPathCreate, onNavigateToMap }) {
         Welcome Sarah
       </div>
 
-      {/* Route Selector - Moved to top */}
-      <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
-        <div style={{ flex: 1 }}>
-          <RouteSelector
-            startLocation={startLocation}
-            onStartChange={setStartLocation}
-            startOptions={['Your current location', ...landmarks.map(l => l.name)]}
-            endLocation={endLocation}
-            onEndChange={setEndLocation}
-            endOptions={['Little Italy', 'Tech Museum', 'Civic Center', 'Adobe Headquarters', 'Young-Hoff', 'SOFA District', 'Market Street']}
-          />
-        </div>
+      {/* Plan Button (Top Right) */}
+      <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
         <button
-          onClick={handleMapHappyPath}
-          disabled={!startLocation || !endLocation}
+          onClick={() => onNavigateToPlan?.()}
           style={{
             ...primaryButtonStyle,
-            padding: '14px 24px',
+            padding: '10px 20px',
             fontSize: 14,
-            background: startLocation && endLocation ? primaryButtonStyle.background : '#FFD4E8',
-            cursor: startLocation && endLocation ? 'pointer' : 'not-allowed',
-            opacity: startLocation && endLocation ? 1 : 0.6,
-            marginTop: 12,
-            whiteSpace: 'nowrap',
-            flexShrink: 0,
           }}
         >
           Plan
         </button>
+      </div>
+
+      {/* Where? Field */}
+      <div
+        onClick={() => onNavigateToMap?.()}
+        style={{
+          background: C.card,
+          borderRadius: 12,
+          padding: '16px 14px',
+          border: `1.5px solid ${C.border}`,
+          cursor: 'pointer',
+          transition: 'all 0.2s',
+          display: 'flex',
+          alignItems: 'center',
+          gap: 12,
+        }}
+      >
+        <div style={{ fontSize: 20, color: C.accent }}>📍</div>
+        <div style={{ fontSize: 14, color: C.muted, fontWeight: 500 }}>
+          Where?
+        </div>
       </div>
 
       {/* Your Usual Walk */}
@@ -3635,6 +3610,7 @@ export default function App() {
             <ExploreView
               onCustomPathCreate={(path) => { setCustomPath(path); setActiveTab('map') }}
               onNavigateToMap={() => setActiveTab('map')}
+              onNavigateToPlan={() => setActiveTab('plan')}
               savedSafeWalk={savedSafeWalk}
             />
           ) : null}

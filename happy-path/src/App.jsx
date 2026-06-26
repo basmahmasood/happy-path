@@ -2059,8 +2059,9 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
                     </button>
                   </div>
                 </div>
-                      ))}
-                    </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 )}
               </>

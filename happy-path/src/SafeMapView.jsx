@@ -830,7 +830,7 @@ export default function SafeMapView({ customPath, onSaveRoute }) {
               borderTopRightRadius: 24,
               padding: '20px 16px',
               boxShadow: '0 -4px 16px rgba(0,0,0,0.12)',
-              maxHeight: isModalExpanded ? '55vh' : '380px',
+              maxHeight: isModalExpanded ? '55vh' : '420px',
               overflowY: isModalExpanded ? 'auto' : 'hidden',
               overflowX: 'hidden',
               zIndex: 50,

@@ -720,21 +720,21 @@ export default function SafeMapView({ customPath, onSaveRoute }) {
               setShowCompletion(false)
             }}
             style={{
-              padding: '10px 20px',
-              background: '#FF3B30',
-              border: 'none',
+              padding: '10px 16px',
+              background: C.card,
+              border: `1px solid ${C.border}`,
               borderRadius: 20,
               cursor: 'pointer',
               fontSize: 14,
               fontWeight: 600,
-              color: 'white',
+              color: '#FF3B30',
               transition: 'all 0.2s',
             }}
             onMouseEnter={(e) => {
-              e.currentTarget.style.background = '#E63427'
+              e.currentTarget.style.background = C.bg
             }}
             onMouseLeave={(e) => {
-              e.currentTarget.style.background = '#FF3B30'
+              e.currentTarget.style.background = C.card
             }}
           >
             End Route

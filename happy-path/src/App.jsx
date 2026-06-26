@@ -1639,7 +1639,7 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
                       background: C.card,
                       borderRadius: 16,
                       padding: 14,
-                      border: `2px solid rgba(255, 185, 51, 0.5)`,
+                      border: `1px solid rgba(255, 185, 51, 0.5)`,
                       boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
                       display: 'flex',
                       justifyContent: 'space-between',

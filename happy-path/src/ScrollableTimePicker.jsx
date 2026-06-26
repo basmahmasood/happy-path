@@ -136,17 +136,22 @@ export default function ScrollableTimePicker({ selectedDate, selectedTime, onDat
 
   const itemButtonStyle = (isSelected, columnType) => {
     let borderRadius = 0;
+    let padding = '0 12px';
 
     if (isSelected) {
       if (columnType === 'day') {
         borderRadius = '240px 0 0 240px';
+        padding = '0 8px';
       } else if (columnType === 'period') {
         borderRadius = '0 240px 240px 0';
+        padding = '0 8px';
+      } else {
+        padding = '0 16px';
       }
     }
 
     return {
-      padding: isSelected ? '0 16px' : '0 12px',
+      padding: padding,
       fontSize: isSelected ? 18 : 14,
       fontWeight: isSelected ? 700 : 500,
       color: isSelected ? '#FF7EC8' : '#CCCCCC',

@@ -1115,7 +1115,7 @@ function ExploreView({ onCustomPathCreate, onNavigateToMap, onNavigateToPlan }) 
           style={{
             flex: 1,
             background: C.card,
-            borderRadius: 20,
+            borderRadius: 24,
             padding: '16px 14px',
             border: `2px solid ${C.accent}`,
             cursor: 'pointer',

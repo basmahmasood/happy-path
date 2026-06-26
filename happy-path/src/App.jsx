@@ -1190,7 +1190,7 @@ function ExploreView({ onCustomPathCreate, onNavigateToMap, onNavigateToPlan }) 
           <div style={{ fontSize: 13, fontWeight: 700, color: C.text }}>My Usual Stroll</div>
           <div style={{ fontSize: 11, color: C.muted, marginTop: 2 }}>Plaza de Cesar Chavez · 12 mins</div>
           <div style={{ fontSize: 10, color: C.teal, fontWeight: 600, marginTop: 3 }}>
-            You've walked this 5× this month
+            Walked this 5× this month
           </div>
         </div>
         <div

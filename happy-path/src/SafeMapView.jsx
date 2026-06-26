@@ -822,7 +822,7 @@ export default function SafeMapView({ customPath, onSaveRoute }) {
             onClick={() => !isModalExpanded && setIsModalExpanded(true)}
             style={{
               position: 'absolute',
-              bottom: 100,
+              bottom: 0,
               left: 0,
               right: 0,
               background: C.card,
@@ -830,7 +830,7 @@ export default function SafeMapView({ customPath, onSaveRoute }) {
               borderTopRightRadius: 24,
               padding: '20px 16px',
               boxShadow: '0 -4px 16px rgba(0,0,0,0.12)',
-              maxHeight: isModalExpanded ? '50vh' : '120px',
+              maxHeight: isModalExpanded ? 'calc(100vh - 220px)' : '120px',
               overflowY: isModalExpanded ? 'auto' : 'hidden',
               overflowX: 'hidden',
               zIndex: 50,

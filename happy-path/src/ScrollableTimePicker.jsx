@@ -135,14 +135,14 @@ export default function ScrollableTimePicker({ selectedDate, selectedTime, onDat
   };
 
   const itemButtonStyle = (isSelected) => ({
-    padding: '0 12px',
+    padding: isSelected ? '0 16px' : '0 12px',
     fontSize: isSelected ? 18 : 14,
     fontWeight: isSelected ? 700 : 500,
-    color: isSelected ? '#FF7EC8' : '#CCCCCC',
+    color: isSelected ? 'white' : '#CCCCCC',
     textAlign: 'center',
     border: 'none',
-    background: isSelected ? 'rgba(255, 126, 200, 0.2)' : 'transparent',
-    borderRadius: isSelected ? 12 : 0,
+    background: isSelected ? 'linear-gradient(135deg, #FF7EC8 0%, #D8A3FF 100%)' : 'transparent',
+    borderRadius: 20,
     cursor: 'pointer',
     transition: 'all 0.2s ease',
     scrollSnapAlign: 'center',
@@ -152,6 +152,7 @@ export default function ScrollableTimePicker({ selectedDate, selectedTime, onDat
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
+    margin: isSelected ? '0 -4px' : '0',
   });
 
   return (

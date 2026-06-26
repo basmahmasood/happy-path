@@ -100,7 +100,7 @@ function AppIcon({ src, alt = '', size = 16, style = {}, light = false, color = 
 // ── Predefined Routes (Curated Figma Maps) ───────────────────────
 // ── Venues & Routes Data ─────────────────────────────────────────
 const venues = [
-  { x: 100, y: 200, emoji: '', label: 'Farmers Market', color: C.green },
+  { x: 100, y: 240, emoji: '', label: 'Farmers Market', color: C.green },
   { x: 230, y: 100, emoji: '', label: 'Comedy Night', color: C.orange },
   { x: 290, y: 105, emoji: '', label: 'Open Mic', color: C.teal },
   { x: 160, y: 200, emoji: '', label: 'Cozy Café', color: C.accent },

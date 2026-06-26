@@ -1102,39 +1102,39 @@ function ExploreView({ onCustomPathCreate, onNavigateToMap, onNavigateToPlan }) 
         Welcome Sarah
       </div>
 
-      {/* Plan Button (Top Right) */}
-      <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+      {/* Where? Field with Plan Button */}
+      <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+        <div
+          onClick={() => onNavigateToMap?.()}
+          style={{
+            flex: 1,
+            background: C.card,
+            borderRadius: 12,
+            padding: '16px 14px',
+            border: `1.5px solid ${C.border}`,
+            cursor: 'pointer',
+            transition: 'all 0.2s',
+            display: 'flex',
+            alignItems: 'center',
+            gap: 12,
+          }}
+        >
+          <div style={{ fontSize: 20, color: C.accent }}>📍</div>
+          <div style={{ fontSize: 14, color: C.muted, fontWeight: 500 }}>
+            Where?
+          </div>
+        </div>
         <button
           onClick={() => onNavigateToPlan?.()}
           style={{
             ...primaryButtonStyle,
-            padding: '10px 20px',
+            padding: '12px 20px',
             fontSize: 14,
+            flexShrink: 0,
           }}
         >
           Plan
         </button>
-      </div>
-
-      {/* Where? Field */}
-      <div
-        onClick={() => onNavigateToMap?.()}
-        style={{
-          background: C.card,
-          borderRadius: 12,
-          padding: '16px 14px',
-          border: `1.5px solid ${C.border}`,
-          cursor: 'pointer',
-          transition: 'all 0.2s',
-          display: 'flex',
-          alignItems: 'center',
-          gap: 12,
-        }}
-      >
-        <div style={{ fontSize: 20, color: C.accent }}>📍</div>
-        <div style={{ fontSize: 14, color: C.muted, fontWeight: 500 }}>
-          Where?
-        </div>
       </div>
 
       {/* Your Usual Walk */}

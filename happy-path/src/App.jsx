@@ -1125,13 +1125,44 @@ function ExploreView({ onCustomPathCreate, onNavigateToMap }) {
   }
 
   return (
-    <div style={{ padding: '14px 14px', display: 'flex', flexDirection: 'column', gap: 20, overflow: 'auto', flex: 1 }}>
+    <div style={{ padding: '14px 14px', display: 'flex', flexDirection: 'column', gap: 16, overflow: 'auto', flex: 1 }}>
       {/* Welcome Header */}
       <div style={{ fontSize: 20, fontWeight: 800, color: C.text }}>
-        Welcome Sarah!
+        Welcome Sarah
       </div>
 
-      {/* Your Usual Walk - Moved to top */}
+      {/* Route Selector - Moved to top */}
+      <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
+        <div style={{ flex: 1 }}>
+          <RouteSelector
+            startLocation={startLocation}
+            onStartChange={setStartLocation}
+            startOptions={['Your current location', ...landmarks.map(l => l.name)]}
+            endLocation={endLocation}
+            onEndChange={setEndLocation}
+            endOptions={['Little Italy', 'Tech Museum', 'Civic Center', 'Adobe Headquarters', 'Young-Hoff', 'SOFA District', 'Market Street']}
+          />
+        </div>
+        <button
+          onClick={handleMapHappyPath}
+          disabled={!startLocation || !endLocation}
+          style={{
+            ...primaryButtonStyle,
+            padding: '14px 24px',
+            fontSize: 14,
+            background: startLocation && endLocation ? primaryButtonStyle.background : '#FFD4E8',
+            cursor: startLocation && endLocation ? 'pointer' : 'not-allowed',
+            opacity: startLocation && endLocation ? 1 : 0.6,
+            marginTop: 12,
+            whiteSpace: 'nowrap',
+            flexShrink: 0,
+          }}
+        >
+          Plan
+        </button>
+      </div>
+
+      {/* Your Usual Walk */}
       <div style={{
         background: '#E8F4FF',
         borderRadius: 16,
@@ -1183,36 +1214,6 @@ function ExploreView({ onCustomPathCreate, onNavigateToMap }) {
           →
         </div>
       </div>
-
-      {/* Route Selector */}
-      <div style={{ marginBottom: 6 }}>
-        <RouteSelector
-          startLocation={startLocation}
-          onStartChange={setStartLocation}
-          startOptions={['Your current location', ...landmarks.map(l => l.name)]}
-          endLocation={endLocation}
-          onEndChange={setEndLocation}
-          endOptions={['Little Italy', 'Tech Museum', 'Civic Center', 'Adobe Headquarters', 'Young-Hoff', 'SOFA District', 'Market Street']}
-        />
-      </div>
-
-      {/* Stroll Button */}
-      <button
-        onClick={handleMapHappyPath}
-        disabled={!startLocation || !endLocation}
-        style={{
-          width: '100%',
-          ...primaryButtonStyle,
-          padding: '12px',
-          fontSize: 14,
-          background: startLocation && endLocation ? primaryButtonStyle.background : '#FFD4E8',
-          cursor: startLocation && endLocation ? 'pointer' : 'not-allowed',
-          opacity: startLocation && endLocation ? 1 : 0.6,
-          marginTop: -4,
-        }}
-      >
-        Stroll
-      </button>
 
       {/* Nearby Highlights */}
       <div style={{ marginTop: -4 }}>

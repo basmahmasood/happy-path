@@ -157,7 +157,7 @@ export default function ScrollableTimePicker({ selectedDate, selectedTime, onDat
       color: isSelected ? '#FF7EC8' : '#CCCCCC',
       textAlign: 'center',
       border: 'none',
-      background: isSelected ? 'linear-gradient(135deg, rgba(255, 126, 200, 0.45) 0%, rgba(216, 163, 255, 0.45) 100%)' : 'transparent',
+      background: isSelected ? 'rgba(255, 111, 191, 0.24)' : 'transparent',
       borderRadius: borderRadius,
       cursor: 'pointer',
       transition: 'all 0.2s ease',

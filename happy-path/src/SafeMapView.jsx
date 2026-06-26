@@ -250,6 +250,13 @@ export default function SafeMapView({ customPath, onSaveRoute }) {
   const [isDragging, setIsDragging] = useState(false)
   const [dragStart, setDragStart] = useState(0)
 
+  // Auto-expand modal when both locations are selected
+  useEffect(() => {
+    if (startLocation && destination) {
+      setIsModalExpanded(true)
+    }
+  }, [startLocation, destination])
+
   // Route styles for different route types
   const routeStyles = {
     shortest: { color: 'rgb(92, 149, 254)', label: 'Shortest' },
@@ -601,7 +608,7 @@ export default function SafeMapView({ customPath, onSaveRoute }) {
           borderTop: `1px solid ${C.border}`,
           display: 'flex',
           gap: 12,
-          zIndex: 60,
+          zIndex: 20,
           justifyContent: 'space-between',
           alignItems: 'center',
         }}>
@@ -954,7 +961,7 @@ export default function SafeMapView({ customPath, onSaveRoute }) {
             {isModalExpanded && (
               <>
                 {/* Location Picker Section - Show when picker is open and locations not yet selected */}
-                {isLocationPickerOpen && !isLocationsSelected && (
+                {isLocationPickerOpen && (
                   <div style={{ marginBottom: 20 }}>
                     <div style={{ fontSize: 12, fontWeight: 700, color: C.muted, marginBottom: 12 }}>
                       SELECT YOUR ROUTE
@@ -974,46 +981,6 @@ export default function SafeMapView({ customPath, onSaveRoute }) {
                   </div>
                 )}
 
-                {/* Route Summary */}
-                {isModalExpanded && isLocationsSelected && (
-                  <div style={{
-                    marginBottom: 16,
-                  }}>
-                    <div style={{ fontSize: 12, fontWeight: 700, color: C.muted, marginBottom: 8 }}>
-                      YOUR ROUTE
-                    </div>
-                    <div style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 12,
-                      marginBottom: 12,
-                    }}>
-                      <div style={{ flex: 1, display: 'flex', alignItems: 'center', gap: 8 }}>
-                        <StartingPointPinIcon />
-                        <div>
-                          <div style={{ fontSize: 13, fontWeight: 700, color: C.text, marginBottom: 2 }}>
-                            {startLocation}
-                          </div>
-                          <div style={{ fontSize: 11, color: C.muted }}>
-                            Start point
-                          </div>
-                        </div>
-                      </div>
-                      <div style={{ fontSize: 12, color: C.muted }}>→</div>
-                      <div style={{ flex: 1, textAlign: 'right', display: 'flex', alignItems: 'center', gap: 8, justifyContent: 'flex-end' }}>
-                        <div>
-                          <div style={{ fontSize: 13, fontWeight: 700, color: C.text, marginBottom: 2 }}>
-                            {destination}
-                          </div>
-                          <div style={{ fontSize: 11, color: C.muted }}>
-                            Destination
-                          </div>
-                        </div>
-                        <DestinationPinIcon />
-                      </div>
-                    </div>
-                  </div>
-                )}
 
                 {/* Route Type Selection */}
                 {isLocationsSelected && (

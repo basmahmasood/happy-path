@@ -399,6 +399,82 @@ export default function SafeMapView({ customPath, onSaveRoute }) {
     )
   }
 
+  // Show congratulations screen if route is completed
+  if (isRouting && routingProgress === 100) {
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', height: '100%', width: '100%', position: 'relative', overflow: 'hidden', background: '#FAF8FF' }}>
+        <img
+          src={currentMapImage}
+          alt="Route map"
+          style={{
+            position: 'absolute',
+            inset: 0,
+            width: '100%',
+            height: '100%',
+            objectFit: 'cover',
+            filter: 'brightness(0.8) contrast(0.9)',
+            zIndex: 1,
+          }}
+        />
+        <div style={{
+          position: 'absolute',
+          inset: 0,
+          background: 'rgba(0, 0, 0, 0.5)',
+          zIndex: 10,
+        }} />
+        <div style={{
+          position: 'absolute',
+          top: '50%',
+          left: '50%',
+          transform: 'translate(-50%, -50%)',
+          background: 'white',
+          borderRadius: 24,
+          padding: '40px 30px',
+          textAlign: 'center',
+          boxShadow: '0 20px 60px rgba(0, 0, 0, 0.3)',
+          zIndex: 20,
+          maxWidth: '320px',
+          width: '90%',
+        }}>
+          <div style={{ fontSize: 48, marginBottom: 16 }}>🎉</div>
+          <div style={{ fontSize: 28, fontWeight: 800, color: '#1D1D1D', marginBottom: 10 }}>
+            Congratulations!
+          </div>
+          <div style={{ fontSize: 14, color: '#777777', marginBottom: 24, lineHeight: 1.6 }}>
+            You've completed your route. Great job staying active and walking safely!
+          </div>
+          <button
+            onClick={() => {
+              setIsRouting(false)
+              setRoutingProgress(0)
+              setShowCompletion(false)
+            }}
+            style={{
+              width: '100%',
+              padding: '12px',
+              background: 'linear-gradient(135deg, #FF7EC8 0%, #D8A3FF 100%)',
+              border: 'none',
+              borderRadius: 12,
+              color: 'white',
+              fontSize: 14,
+              fontWeight: 700,
+              cursor: 'pointer',
+              transition: 'all 0.2s',
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.transform = 'scale(1.02)'
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.transform = 'scale(1)'
+            }}
+          >
+            Done
+          </button>
+        </div>
+      </div>
+    )
+  }
+
   // Show routing screen if in progress
   if (isRouting) {
     return (

@@ -3601,54 +3601,28 @@ export default function App() {
                     <div style={{ fontSize: 16, fontWeight: 800, color: C.text, marginBottom: 16 }}>
                       Make this walk public or private?
                     </div>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                      <button
-                        onClick={() => {
-                          setJoinWalkIsPublicModal(false)
-                          confirmJoinWalkFromModal()
-                        }}
-                        style={{
-                          padding: '12px',
-                          background: !joinWalkIsPublicModal ? 'linear-gradient(135deg, #FF7EC8 0%, #D8A3FF 100%)' : C.bg,
-                          color: !joinWalkIsPublicModal ? 'white' : C.text,
-                          border: `1px solid ${!joinWalkIsPublicModal ? '#FF7EC8' : C.border}`,
-                          borderRadius: 20,
-                          fontSize: 14,
-                          fontWeight: 700,
-                          cursor: 'pointer',
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: 8,
-                          justifyContent: 'center',
-                        }}
-                      >
-                        <AppIcon src={iconPrivate} alt="Private" size={18} />
-                        Private
-                      </button>
-                      <button
-                        onClick={() => {
-                          setJoinWalkIsPublicModal(true)
-                          confirmJoinWalkFromModal()
-                        }}
-                        style={{
-                          padding: '12px',
-                          background: joinWalkIsPublicModal ? 'linear-gradient(135deg, #FF7EC8 0%, #D8A3FF 100%)' : C.bg,
-                          color: joinWalkIsPublicModal ? 'white' : C.text,
-                          border: `1px solid ${joinWalkIsPublicModal ? '#FF7EC8' : C.border}`,
-                          borderRadius: 20,
-                          fontSize: 14,
-                          fontWeight: 700,
-                          cursor: 'pointer',
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: 8,
-                          justifyContent: 'center',
-                        }}
-                      >
-                        <AppIcon src={iconPublic} alt="Public" size={18} />
-                        Public
-                      </button>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginBottom: 20 }}>
+                      <PrivatePublicToggle isPublic={joinWalkIsPublicModal} onChange={setJoinWalkIsPublicModal} />
+                      <div style={{ fontSize: 13, color: C.muted, textAlign: 'center' }}>
+                        {joinWalkIsPublicModal ? 'Public — neighbors can see this planned walk.' : 'Private — only you will see this walk.'}
+                      </div>
                     </div>
+                    <button
+                      onClick={confirmJoinWalkFromModal}
+                      style={{
+                        width: '100%',
+                        padding: '12px',
+                        background: 'linear-gradient(135deg, #FF7EC8 0%, #D8A3FF 100%)',
+                        color: 'white',
+                        border: 'none',
+                        borderRadius: 20,
+                        fontSize: 14,
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      Confirm
+                    </button>
                   </div>
                 </div>
               )}

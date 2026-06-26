@@ -1167,10 +1167,10 @@ function ExploreView({ onCustomPathCreate, onNavigateToMap, onNavigateToPlan }) 
 
       {/* Your Usual Walk */}
       <div style={{
-        background: '#FFFFFF',
-        borderRadius: 16,
-        padding: 16,
-        border: `1px solid ${C.border}`,
+        background: C.card,
+        borderRadius: 12,
+        padding: 14,
+        border: `1px solid #F0F0F0`,
         display: 'flex',
         alignItems: 'center',
         gap: 14,
@@ -1246,7 +1246,7 @@ function ExploreView({ onCustomPathCreate, onNavigateToMap, onNavigateToPlan }) 
                 background: C.card,
                 borderRadius: 12,
                 padding: '12px 14px',
-                border: `1px solid ${C.border}`,
+                border: `1px solid #F0F0F0`,
                 display: 'flex',
                 alignItems: 'center',
                 gap: 12,
@@ -1296,7 +1296,7 @@ function ExploreView({ onCustomPathCreate, onNavigateToMap, onNavigateToPlan }) 
                 background: C.card,
                 borderRadius: 12,
                 padding: '11px 14px',
-                border: `1px solid ${C.border}`,
+                border: `1px solid #F0F0F0`,
                 display: 'flex',
                 alignItems: 'center',
                 gap: 12,

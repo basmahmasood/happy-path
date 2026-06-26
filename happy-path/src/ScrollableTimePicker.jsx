@@ -124,7 +124,7 @@ export default function ScrollableTimePicker({ selectedDate, selectedTime, onDat
     flex: 1,
     height: `${CONTAINER_HEIGHT}px`,
     overflowY: 'scroll',
-    overflowX: 'hidden',
+    overflowX: 'visible',
     scrollBehavior: 'smooth',
     scrollSnapType: 'y mandatory',
     display: 'flex',
@@ -134,7 +134,7 @@ export default function ScrollableTimePicker({ selectedDate, selectedTime, onDat
     paddingBottom: `${PADDING}px`,
   };
 
-  const itemButtonStyle = (isSelected) => ({
+  const itemButtonStyle = (isSelected, columnType) => ({
     padding: isSelected ? '0 16px' : '0 12px',
     fontSize: isSelected ? 18 : 14,
     fontWeight: isSelected ? 700 : 500,
@@ -142,7 +142,7 @@ export default function ScrollableTimePicker({ selectedDate, selectedTime, onDat
     textAlign: 'center',
     border: 'none',
     background: isSelected ? 'linear-gradient(135deg, rgba(255, 126, 200, 0.45) 0%, rgba(216, 163, 255, 0.45) 100%)' : 'transparent',
-    borderRadius: 20,
+    borderRadius: isSelected && (columnType === 'day' || columnType === 'period') ? 20 : 0,
     cursor: 'pointer',
     transition: 'all 0.2s ease',
     scrollSnapAlign: 'center',
@@ -178,7 +178,7 @@ export default function ScrollableTimePicker({ selectedDate, selectedTime, onDat
               <button
                 key={idx}
                 onClick={() => handleDaySelect(idx)}
-                style={itemButtonStyle(isSelected)}
+                style={itemButtonStyle(isSelected, 'day')}
               >
                 <div>
                   <div style={{ fontSize: isSelected ? 13 : 11, lineHeight: '1.1', marginBottom: '2px' }}>{dayName}</div>
@@ -199,7 +199,7 @@ export default function ScrollableTimePicker({ selectedDate, selectedTime, onDat
               <button
                 key={idx}
                 onClick={() => handleTimeSelect(idx, minuteIdx, periodIdx)}
-                style={itemButtonStyle(isSelected)}
+                style={itemButtonStyle(isSelected, 'hour')}
               >
                 {hour}
               </button>
@@ -215,7 +215,7 @@ export default function ScrollableTimePicker({ selectedDate, selectedTime, onDat
               <button
                 key={idx}
                 onClick={() => handleTimeSelect(hourIdx, idx, periodIdx)}
-                style={itemButtonStyle(isSelected)}
+                style={itemButtonStyle(isSelected, 'minute')}
               >
                 {minute}
               </button>
@@ -231,7 +231,7 @@ export default function ScrollableTimePicker({ selectedDate, selectedTime, onDat
               <button
                 key={idx}
                 onClick={() => handleTimeSelect(hourIdx, minuteIdx, idx)}
-                style={itemButtonStyle(isSelected)}
+                style={itemButtonStyle(isSelected, 'period')}
               >
                 {period}
               </button>

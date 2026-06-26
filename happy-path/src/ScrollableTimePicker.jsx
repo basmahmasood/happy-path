@@ -115,7 +115,7 @@ export default function ScrollableTimePicker({ selectedDate, selectedTime, onDat
   const containerStyle = {
     display: 'flex',
     height: `${CONTAINER_HEIGHT}px`,
-    gap: '12px',
+    gap: '0px',
     fontFamily: "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif",
     padding: '0 8px',
   };

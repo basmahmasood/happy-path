@@ -1109,13 +1109,14 @@ function ExploreView({ onCustomPathCreate, onNavigateToMap, onNavigateToPlan }) 
       </div>
 
       {/* Where? Field with Plan Button */}
-      <div style={{ position: 'relative' }}>
+      <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
         <div
           onClick={() => onNavigateToMap?.()}
           style={{
+            flex: 1,
             background: C.card,
             borderRadius: 12,
-            padding: '16px 14px',
+            padding: '14px 14px',
             border: `1.5px solid ${C.border}`,
             cursor: 'pointer',
             transition: 'all 0.2s',
@@ -1136,8 +1137,9 @@ function ExploreView({ onCustomPathCreate, onNavigateToMap, onNavigateToPlan }) 
             padding: '10px 18px',
             fontSize: 13,
             position: 'absolute',
-            top: 8,
-            right: 8,
+            right: 6,
+            top: '50%',
+            transform: 'translateY(-50%)',
           }}
         >
           Plan

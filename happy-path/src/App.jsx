@@ -2144,13 +2144,13 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
                 style={{
                   ...primaryButtonStyle,
                   width: '100%',
-                  padding: '14px',
-                  fontSize: 14,
+                  padding: '12px',
+                  fontSize: 13,
                   fontWeight: 700,
                   background: startLocation && endLocation && selectedTime && selectedDate ? primaryButtonStyle.background : '#FFD4E8',
                   cursor: startLocation && endLocation && selectedTime && selectedDate ? 'pointer' : 'not-allowed',
                   opacity: startLocation && endLocation && selectedTime && selectedDate ? 1 : 0.6,
-                  borderRadius: 18,
+                  borderRadius: 20,
                 }}
               >
                 Set Path

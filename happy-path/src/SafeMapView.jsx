@@ -596,42 +596,15 @@ export default function SafeMapView({ customPath, onSaveRoute }) {
 
         {/* Controls */}
         <div style={{
-          padding: '12px 16px',
+          padding: '12px 16px 60px 16px',
           background: C.card,
           borderTop: `1px solid ${C.border}`,
           display: 'flex',
           gap: 12,
           zIndex: 60,
           justifyContent: 'space-between',
+          alignItems: 'center',
         }}>
-          <button
-            onClick={() => setShowHelp(true)}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: 8,
-              padding: '10px 16px',
-              background: C.card,
-              border: `1px solid ${C.border}`,
-              borderRadius: 20,
-              cursor: 'pointer',
-              fontSize: 14,
-              fontWeight: 600,
-              color: C.text,
-              transition: 'all 0.2s',
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.background = C.bg
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.background = C.card
-            }}
-          >
-            <HelpIcon />
-            Help
-          </button>
-
           <button
             onClick={() => {
               setIsRouting(false)
@@ -639,47 +612,83 @@ export default function SafeMapView({ customPath, onSaveRoute }) {
               setShowCompletion(false)
             }}
             style={{
-              flex: 1,
-              padding: '10px',
-              background: C.bg,
-              border: `1px solid ${C.border}`,
+              padding: '10px 20px',
+              background: '#FF3B30',
+              border: 'none',
               borderRadius: 20,
               cursor: 'pointer',
               fontSize: 14,
               fontWeight: 600,
-              color: C.text,
+              color: 'white',
+              transition: 'all 0.2s',
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.background = '#E63427'
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.background = '#FF3B30'
             }}
           >
             End Route
           </button>
 
-          <button
-            onClick={() => setShowShare(true)}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: 8,
-              padding: '10px 16px',
-              background: C.card,
-              border: `1px solid ${C.border}`,
-              borderRadius: 20,
-              cursor: 'pointer',
-              fontSize: 14,
-              fontWeight: 600,
-              color: C.text,
-              transition: 'all 0.2s',
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.background = C.bg
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.background = C.card
-            }}
-          >
-            <ShareIcon />
-            Share
-          </button>
+          <div style={{ display: 'flex', gap: 12 }}>
+            <button
+              onClick={() => setShowHelp(true)}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 8,
+                padding: '10px 16px',
+                background: C.card,
+                border: `1px solid ${C.border}`,
+                borderRadius: 20,
+                cursor: 'pointer',
+                fontSize: 14,
+                fontWeight: 600,
+                color: C.text,
+                transition: 'all 0.2s',
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.background = C.bg
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.background = C.card
+              }}
+            >
+              <HelpIcon />
+              Help
+            </button>
+
+            <button
+              onClick={() => setShowShare(true)}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 8,
+                padding: '10px 16px',
+                background: C.card,
+                border: `1px solid ${C.border}`,
+                borderRadius: 20,
+                cursor: 'pointer',
+                fontSize: 14,
+                fontWeight: 600,
+                color: C.text,
+                transition: 'all 0.2s',
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.background = C.bg
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.background = C.card
+              }}
+            >
+              <ShareIcon />
+              Share
+            </button>
+          </div>
         </div>
       </div>
     )
@@ -861,7 +870,7 @@ export default function SafeMapView({ customPath, onSaveRoute }) {
             onClick={() => !isModalExpanded && setIsModalExpanded(true)}
             style={{
               position: 'absolute',
-              bottom: 0,
+              bottom: 8,
               left: 0,
               right: 0,
               background: C.card,
@@ -1086,29 +1095,6 @@ export default function SafeMapView({ customPath, onSaveRoute }) {
                       }}
                     >
                       Start Route
-                    </button>
-
-                    {/* Change Route Button */}
-                    <button
-                      onClick={() => {
-                        setStartLocation('')
-                        setDestination('')
-                        setSelectedMapPin(null)
-                      }}
-                      style={{
-                        width: '100%',
-                        padding: '12px',
-                        background: 'transparent',
-                        color: C.text,
-                        border: `1px solid ${C.border}`,
-                        borderRadius: 20,
-                        fontSize: 14,
-                        fontWeight: 600,
-                        cursor: 'pointer',
-                        transition: 'all 0.2s',
-                      }}
-                    >
-                      Change Route
                     </button>
                   </>
                 )}

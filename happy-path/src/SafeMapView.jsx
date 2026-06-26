@@ -413,6 +413,132 @@ export default function SafeMapView({ customPath, onSaveRoute }) {
               <img src={confettiSvg} style={{ width: 200, height: 200 }} alt="Confetti" />
             </div>
           )}
+
+          {/* Help Dialog */}
+          {showHelp && (
+            <div style={{
+              position: 'fixed',
+              inset: 0,
+              background: 'rgba(0, 0, 0, 0.4)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              zIndex: 200,
+            }} onClick={() => setShowHelp(false)}>
+              <div style={{
+                background: C.card,
+                borderRadius: 24,
+                padding: '32px 24px',
+                maxWidth: '320px',
+                textAlign: 'center',
+                boxShadow: '0 20px 60px rgba(0, 0, 0, 0.3)',
+              }} onClick={(e) => e.stopPropagation()}>
+                <div style={{ fontSize: 18, fontWeight: 700, color: C.text, marginBottom: 12 }}>
+                  Help Me
+                </div>
+                <div style={{ fontSize: 14, color: C.muted, marginBottom: 24, lineHeight: '1.5' }}>
+                  Let nearby neighbors walking along your route know that you may need assistance or would like them to look out for you.
+                </div>
+                <div style={{ display: 'flex', gap: 12 }}>
+                  <button
+                    onClick={() => setShowHelp(false)}
+                    style={{
+                      flex: 1,
+                      padding: '12px',
+                      background: C.bg,
+                      border: `1px solid ${C.border}`,
+                      borderRadius: 12,
+                      cursor: 'pointer',
+                      fontSize: 14,
+                      fontWeight: 600,
+                      color: C.text,
+                    }}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    onClick={() => setShowHelp(false)}
+                    style={{
+                      flex: 1,
+                      padding: '12px',
+                      background: C.accent,
+                      border: 'none',
+                      borderRadius: 12,
+                      cursor: 'pointer',
+                      fontSize: 14,
+                      fontWeight: 600,
+                      color: 'white',
+                    }}
+                  >
+                    Notify neighbors
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Share Dialog */}
+          {showShare && (
+            <div style={{
+              position: 'fixed',
+              inset: 0,
+              background: 'rgba(0, 0, 0, 0.4)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              zIndex: 200,
+            }} onClick={() => setShowShare(false)}>
+              <div style={{
+                background: C.card,
+                borderRadius: 24,
+                padding: '32px 24px',
+                maxWidth: '320px',
+                textAlign: 'center',
+                boxShadow: '0 20px 60px rgba(0, 0, 0, 0.3)',
+              }} onClick={(e) => e.stopPropagation()}>
+                <div style={{ fontSize: 18, fontWeight: 700, color: C.text, marginBottom: 12 }}>
+                  Share Your Location
+                </div>
+                <div style={{ fontSize: 14, color: C.muted, marginBottom: 24, lineHeight: '1.5' }}>
+                  Share your live location with someone in your contact list.
+                </div>
+                <div style={{ display: 'flex', gap: 12 }}>
+                  <button
+                    onClick={() => setShowShare(false)}
+                    style={{
+                      flex: 1,
+                      padding: '12px',
+                      background: C.bg,
+                      border: `1px solid ${C.border}`,
+                      borderRadius: 12,
+                      cursor: 'pointer',
+                      fontSize: 14,
+                      fontWeight: 600,
+                      color: C.text,
+                    }}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    onClick={() => setShowShare(false)}
+                    style={{
+                      flex: 1,
+                      padding: '12px',
+                      background: C.accent,
+                      border: 'none',
+                      borderRadius: 12,
+                      cursor: 'pointer',
+                      fontSize: 14,
+                      fontWeight: 600,
+                      color: 'white',
+                    }}
+                  >
+                    Share with contact
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Controls */}
@@ -423,7 +549,36 @@ export default function SafeMapView({ customPath, onSaveRoute }) {
           display: 'flex',
           gap: 12,
           zIndex: 60,
+          justifyContent: 'space-between',
         }}>
+          <button
+            onClick={() => setShowHelp(true)}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 8,
+              padding: '10px 16px',
+              background: C.card,
+              border: `1px solid ${C.border}`,
+              borderRadius: 8,
+              cursor: 'pointer',
+              fontSize: 14,
+              fontWeight: 600,
+              color: C.text,
+              transition: 'all 0.2s',
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.background = C.bg
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.background = C.card
+            }}
+          >
+            <HelpIcon />
+            Help
+          </button>
+
           <button
             onClick={() => {
               setIsRouting(false)
@@ -443,6 +598,34 @@ export default function SafeMapView({ customPath, onSaveRoute }) {
             }}
           >
             End Route
+          </button>
+
+          <button
+            onClick={() => setShowShare(true)}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 8,
+              padding: '10px 16px',
+              background: C.card,
+              border: `1px solid ${C.border}`,
+              borderRadius: 8,
+              cursor: 'pointer',
+              fontSize: 14,
+              fontWeight: 600,
+              color: C.text,
+              transition: 'all 0.2s',
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.background = C.bg
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.background = C.card
+            }}
+          >
+            <ShareIcon />
+            Share
           </button>
         </div>
       </div>

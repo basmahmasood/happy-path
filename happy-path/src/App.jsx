@@ -1497,7 +1497,7 @@ const primaryButtonStyle = {
   transition: 'all 0.2s',
 }
 
-function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPlans = [], setSavedPlans = () => {}, favoritedPlans = [], setFavoritedPlans = () => {}, initialTab = 'create', onInitialTabUsed = () => {}, planningFromEvent = false, setPlanningFromEvent = () => {} }) {
+function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPlans = [], setSavedPlans = () => {}, favoritedPlans = [], setFavoritedPlans = () => {}, initialTab = 'create', onInitialTabUsed = () => {}, planningFromEvent = false, setPlanningFromEvent = () => {}, pendingWalkProp = null, onClearPendingWalk = () => {}, convertWalkToPlan = () => {} }) {
   const [step, setStep] = useState('form')
   const [activeTab, setActiveTab] = useState(initialTab) // 'create' or 'yourplans'
   const [startLocation, setStartLocation] = useState('')
@@ -1517,6 +1517,17 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
   const [pendingWalk, setPendingWalk] = useState(null)
   const [joinWalkIsPublic, setJoinWalkIsPublic] = useState(false)
 
+  // Confirm joining walk with chosen privacy setting
+  const confirmJoinWalk = () => {
+    if (pendingWalk) {
+      const plan = convertWalkToPlan(pendingWalk, joinWalkIsPublic)
+      setSavedPlans([...savedPlans, plan])
+      setPendingWalk(null)
+      onClearPendingWalk()
+      setActiveTab('yourplans')
+    }
+  }
+
   // Update activeTab when initialTab changes and reset planTabToOpen after using initialTab
   useEffect(() => {
     if (initialTab !== 'create') {
@@ -1524,6 +1535,14 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
       onInitialTabUsed()
     }
   }, [initialTab, onInitialTabUsed])
+
+  // Handle pending walk from joining neighbor walk
+  useEffect(() => {
+    if (pendingWalkProp) {
+      setPendingWalk(pendingWalkProp)
+      setJoinWalkIsPublic(false)
+    }
+  }, [pendingWalkProp])
 
   const allTimes = ['7:00 AM', '8:30 AM', '10:30 AM', '12:00 PM', '2:30 PM', '4:00 PM', '6:30 PM', '8:00 PM', '10:00 PM', '12:00 AM']
   const afternoonTimes = ['10:30 AM', '12:00 PM', '2:30 PM', '4:00 PM', '6:30 PM', '8:00 PM', '10:00 PM']
@@ -3382,6 +3401,7 @@ export default function App() {
   const [pathEndLocation, setPathEndLocation] = useState(null)
   const [planningFromEvent, setPlanningFromEvent] = useState(false) // Track if planning from an event
   const [savedSafeWalk, setSavedSafeWalk] = useState(null) // Safe walk added to home page
+  const [pendingWalkFromJoin, setPendingWalkFromJoin] = useState(null) // Walk being joined from Neighbors
   const [savedPlans, setSavedPlans] = useState([]) // Plans saved from joining walks or creating plans
   const [favoritedPlans, setFavoritedPlans] = useState([]) // Plans marked as favorite
   const [planTabToOpen, setPlanTabToOpen] = useState('create') // Which Plan tab to show ('create' or 'yourplans')
@@ -3427,21 +3447,8 @@ export default function App() {
 
   // Handle joining a walk from Neighbors section
   const handleJoinWalk = (walk) => {
-    // Show dialog for user to choose public/private
-    setPendingWalk(walk)
-    setJoinWalkIsPublic(false) // Default to private
-  }
-
-  // Confirm joining walk with chosen privacy setting
-  const confirmJoinWalk = () => {
-    if (pendingWalk) {
-      const plan = convertWalkToPlan(pendingWalk, joinWalkIsPublic)
-      setSavedPlans([...savedPlans, plan])
-      setPendingWalk(null)
-      // Navigate to plan tab and open Your Plans tab
-      setPlanTabToOpen('yourplans')
-      setActiveTab('plan')
-    }
+    setPendingWalkFromJoin(walk)
+    setActiveTab('plan')
   }
 
   // Generate 3 different route types
@@ -3620,6 +3627,9 @@ export default function App() {
               onInitialTabUsed={() => setPlanTabToOpen('create')}
               planningFromEvent={planningFromEvent}
               setPlanningFromEvent={setPlanningFromEvent}
+              pendingWalkProp={pendingWalkFromJoin}
+              onClearPendingWalk={() => setPendingWalkFromJoin(null)}
+              convertWalkToPlan={convertWalkToPlan}
             />
           ) : activeTab === 'neighbors' ? (
             <NeighborsView onJoinWalk={handleJoinWalk} />

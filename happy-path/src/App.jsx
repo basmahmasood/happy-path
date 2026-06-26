@@ -3579,7 +3579,6 @@ export default function App() {
         display: 'flex',
         overflow: 'hidden',
         position: 'relative',
-        paddingBottom: 80,
         flexDirection: 'column',
       }}>
         <div style={{ display: 'flex', flexDirection: 'column', flex: 1, overflow: 'hidden' }}>

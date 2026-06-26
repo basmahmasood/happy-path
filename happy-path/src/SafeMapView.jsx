@@ -432,47 +432,54 @@ export default function SafeMapView({ customPath, onSaveRoute }) {
                 maxWidth: '320px',
                 textAlign: 'center',
                 boxShadow: '0 20px 60px rgba(0, 0, 0, 0.3)',
+                position: 'relative',
               }} onClick={(e) => e.stopPropagation()}>
+                <button
+                  onClick={() => setShowHelp(false)}
+                  style={{
+                    position: 'absolute',
+                    top: 16,
+                    right: 16,
+                    background: 'none',
+                    border: 'none',
+                    fontSize: 24,
+                    color: C.muted,
+                    cursor: 'pointer',
+                    padding: 0,
+                    width: 24,
+                    height: 24,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    transition: 'color 0.2s',
+                  }}
+                  onMouseEnter={(e) => e.target.style.color = C.text}
+                  onMouseLeave={(e) => e.target.style.color = C.muted}
+                >
+                  ✕
+                </button>
                 <div style={{ fontSize: 18, fontWeight: 700, color: C.text, marginBottom: 12 }}>
                   Help Me
                 </div>
                 <div style={{ fontSize: 14, color: C.muted, marginBottom: 24, lineHeight: '1.5' }}>
                   Let nearby neighbors walking along your route know that you may need assistance or would like them to look out for you.
                 </div>
-                <div style={{ display: 'flex', gap: 12 }}>
-                  <button
-                    onClick={() => setShowHelp(false)}
-                    style={{
-                      flex: 1,
-                      padding: '12px',
-                      background: C.bg,
-                      border: `1px solid ${C.border}`,
-                      borderRadius: 12,
-                      cursor: 'pointer',
-                      fontSize: 14,
-                      fontWeight: 600,
-                      color: C.text,
-                    }}
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    onClick={() => setShowHelp(false)}
-                    style={{
-                      flex: 1,
-                      padding: '12px',
-                      background: C.accent,
-                      border: 'none',
-                      borderRadius: 12,
-                      cursor: 'pointer',
-                      fontSize: 14,
-                      fontWeight: 600,
-                      color: 'white',
-                    }}
-                  >
-                    Notify neighbors
-                  </button>
-                </div>
+                <button
+                  onClick={() => setShowHelp(false)}
+                  style={{
+                    width: '100%',
+                    padding: '12px',
+                    background: C.accent,
+                    border: 'none',
+                    borderRadius: 12,
+                    cursor: 'pointer',
+                    fontSize: 14,
+                    fontWeight: 600,
+                    color: 'white',
+                  }}
+                >
+                  Notify neighbors
+                </button>
               </div>
             </div>
           )}
@@ -495,47 +502,54 @@ export default function SafeMapView({ customPath, onSaveRoute }) {
                 maxWidth: '320px',
                 textAlign: 'center',
                 boxShadow: '0 20px 60px rgba(0, 0, 0, 0.3)',
+                position: 'relative',
               }} onClick={(e) => e.stopPropagation()}>
+                <button
+                  onClick={() => setShowShare(false)}
+                  style={{
+                    position: 'absolute',
+                    top: 16,
+                    right: 16,
+                    background: 'none',
+                    border: 'none',
+                    fontSize: 24,
+                    color: C.muted,
+                    cursor: 'pointer',
+                    padding: 0,
+                    width: 24,
+                    height: 24,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    transition: 'color 0.2s',
+                  }}
+                  onMouseEnter={(e) => e.target.style.color = C.text}
+                  onMouseLeave={(e) => e.target.style.color = C.muted}
+                >
+                  ✕
+                </button>
                 <div style={{ fontSize: 18, fontWeight: 700, color: C.text, marginBottom: 12 }}>
                   Share Your Location
                 </div>
                 <div style={{ fontSize: 14, color: C.muted, marginBottom: 24, lineHeight: '1.5' }}>
                   Share your live location with someone in your contact list.
                 </div>
-                <div style={{ display: 'flex', gap: 12 }}>
-                  <button
-                    onClick={() => setShowShare(false)}
-                    style={{
-                      flex: 1,
-                      padding: '12px',
-                      background: C.bg,
-                      border: `1px solid ${C.border}`,
-                      borderRadius: 12,
-                      cursor: 'pointer',
-                      fontSize: 14,
-                      fontWeight: 600,
-                      color: C.text,
-                    }}
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    onClick={() => setShowShare(false)}
-                    style={{
-                      flex: 1,
-                      padding: '12px',
-                      background: C.accent,
-                      border: 'none',
-                      borderRadius: 12,
-                      cursor: 'pointer',
-                      fontSize: 14,
-                      fontWeight: 600,
-                      color: 'white',
-                    }}
-                  >
-                    Share with contact
-                  </button>
-                </div>
+                <button
+                  onClick={() => setShowShare(false)}
+                  style={{
+                    width: '100%',
+                    padding: '12px',
+                    background: C.accent,
+                    border: 'none',
+                    borderRadius: 12,
+                    cursor: 'pointer',
+                    fontSize: 14,
+                    fontWeight: 600,
+                    color: 'white',
+                  }}
+                >
+                  Share with contact
+                </button>
               </div>
             </div>
           )}

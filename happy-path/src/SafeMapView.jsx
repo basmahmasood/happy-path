@@ -1049,7 +1049,7 @@ export default function SafeMapView({ customPath, onSaveRoute }) {
                       }}
                       style={{
                         width: '100%',
-                        padding: '14px',
+                        height: '32px',
                         background: 'linear-gradient(135deg, #FF7EC8 0%, #D8A3FF 100%)',
                         color: 'white',
                         border: 'none',
@@ -1059,6 +1059,9 @@ export default function SafeMapView({ customPath, onSaveRoute }) {
                         cursor: 'pointer',
                         transition: 'opacity 0.2s',
                         marginBottom: 12,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
                       }}
                     >
                       Start Route

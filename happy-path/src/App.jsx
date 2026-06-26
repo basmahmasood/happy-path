@@ -3604,7 +3604,7 @@ export default function App() {
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginBottom: 20 }}>
                       <PrivatePublicToggle isPublic={joinWalkIsPublicModal} onChange={setJoinWalkIsPublicModal} />
                       <div style={{ fontSize: 13, color: C.muted, textAlign: 'center' }}>
-                        {joinWalkIsPublicModal ? 'Public — neighbors can see this planned walk.' : 'Private — only you will see this walk.'}
+                        {joinWalkIsPublicModal ? 'Neighbors can see this planned walk.' : 'Only you will see this walk.'}
                       </div>
                     </div>
                     <button

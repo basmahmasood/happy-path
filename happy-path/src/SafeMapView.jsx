@@ -469,7 +469,7 @@ export default function SafeMapView({ customPath, onSaveRoute }) {
                   style={{
                     width: '100%',
                     padding: '12px',
-                    background: C.accent,
+                    background: 'linear-gradient(135deg, rgb(255, 126, 200) 0%, rgb(216, 163, 255) 100%)',
                     border: 'none',
                     borderRadius: 12,
                     cursor: 'pointer',
@@ -539,7 +539,7 @@ export default function SafeMapView({ customPath, onSaveRoute }) {
                   style={{
                     width: '100%',
                     padding: '12px',
-                    background: C.accent,
+                    background: 'linear-gradient(135deg, rgb(255, 126, 200) 0%, rgb(216, 163, 255) 100%)',
                     border: 'none',
                     borderRadius: 12,
                     cursor: 'pointer',

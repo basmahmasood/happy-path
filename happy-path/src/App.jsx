@@ -1116,17 +1116,18 @@ function ExploreView({ onCustomPathCreate, onNavigateToMap, onNavigateToPlan }) 
             flex: 1,
             background: C.card,
             borderRadius: 12,
-            padding: '14px 14px',
-            border: `1.5px solid ${C.border}`,
+            padding: '16px 14px',
+            border: `2px solid ${C.accent}`,
             cursor: 'pointer',
             transition: 'all 0.2s',
             display: 'flex',
             alignItems: 'center',
             gap: 12,
+            boxShadow: '0 2px 8px rgba(255, 126, 200, 0.15)',
           }}
         >
           <StartingPointPinIcon />
-          <div style={{ fontSize: 14, color: C.muted, fontWeight: 500 }}>
+          <div style={{ fontSize: 15, color: C.text, fontWeight: 600 }}>
             Where?
           </div>
         </div>
@@ -1148,7 +1149,7 @@ function ExploreView({ onCustomPathCreate, onNavigateToMap, onNavigateToPlan }) 
 
       {/* Your Usual Walk */}
       <div style={{
-        background: '#E8F4FF',
+        background: '#FFFFFF',
         borderRadius: 16,
         padding: 16,
         border: `1px solid ${C.border}`,

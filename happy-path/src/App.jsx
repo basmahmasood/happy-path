@@ -1101,6 +1101,12 @@ function ExploreView({ onCustomPathCreate, onNavigateToMap, onNavigateToPlan }) 
     </svg>
   );
 
+  const DestinationPinIcon = () => (
+    <svg width="20" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ display: 'block' }}>
+      <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" fill={C.accent} />
+    </svg>
+  );
+
   return (
     <div style={{ padding: '14px 14px', display: 'flex', flexDirection: 'column', gap: 16, overflow: 'auto', flex: 1 }}>
       {/* Welcome Header */}
@@ -1224,20 +1230,21 @@ function ExploreView({ onCustomPathCreate, onNavigateToMap, onNavigateToPlan }) 
               }}
             >
               <div style={{ flex: 1 }}>
-                <div style={{ fontSize: 12, fontWeight: 700, color: C.text, marginBottom: 4, display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <span style={{ color: C.accent }}>📍</span>
+                <div style={{ fontSize: 12, fontWeight: 500, color: C.text, marginBottom: 4, display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <StartingPointPinIcon />
                   {route.start}
                 </div>
-                <div style={{ fontSize: 12, fontWeight: 700, color: C.text, display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <span style={{ color: C.accent }}>📍</span>
+                <div style={{ fontSize: 12, fontWeight: 500, color: C.text, display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <DestinationPinIcon />
                   {route.end}
                 </div>
               </div>
-              <div style={{ textAlign: 'right' }}>
-                <div style={{ fontSize: 11, color: C.muted, fontWeight: 600, marginBottom: 2 }}>
-                  👥 {route.neighbors}
+              <div style={{ textAlign: 'right', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
+                <div style={{ fontSize: 11, color: C.muted, fontWeight: 500, display: 'flex', alignItems: 'center', gap: 4 }}>
+                  <AppIcon src={iconGoing} alt="Going" size={14} />
+                  {route.neighbors}
                 </div>
-                <div style={{ fontSize: 10, color: C.muted }}>
+                <div style={{ fontSize: 10, color: C.muted, fontWeight: 500 }}>
                   on route
                 </div>
               </div>

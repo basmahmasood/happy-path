@@ -1119,7 +1119,7 @@ function ExploreView({ onCustomPathCreate, onNavigateToMap, onNavigateToPlan }) 
             gap: 12,
           }}
         >
-          <div style={{ fontSize: 20, color: C.accent }}>📍</div>
+          <AppIcon src={iconFrom} alt="Where" size={20} />
           <div style={{ fontSize: 14, color: C.muted, fontWeight: 500 }}>
             Where?
           </div>

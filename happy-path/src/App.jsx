@@ -1513,6 +1513,9 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
   const [expandPublic, setExpandPublic] = useState(true)
   const [expandPrivate, setExpandPrivate] = useState(true)
   const [expandEvents, setExpandEvents] = useState(true)
+  const [expandNeighbors, setExpandNeighbors] = useState(true)
+  const [pendingWalk, setPendingWalk] = useState(null)
+  const [joinWalkIsPublic, setJoinWalkIsPublic] = useState(false)
 
   // Reset planTabToOpen after using initialTab
   useEffect(() => {
@@ -1954,38 +1957,46 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
                 {/* Neighbors walk Paths Section */}
                 {savedPlans.filter(p => p.source === 'joined_walk').length > 0 && (
                   <div>
-                    <div style={{ fontSize: 12, fontWeight: 700, color: C.muted, marginBottom: 8, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                      Neighbors walk Paths
+                    <div
+                      onClick={() => setExpandNeighbors(!expandNeighbors)}
+                      style={{ fontSize: 12, fontWeight: 700, color: C.muted, marginBottom: 8, textTransform: 'uppercase', letterSpacing: '0.05em', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8 }}>
+                      Neighbors walk Paths {!expandNeighbors && `(${savedPlans.filter(p => p.source === 'joined_walk').length})`}
+                      <span style={{ fontSize: 16 }}>{expandNeighbors ? '▼' : '▶'}</span>
                     </div>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                      {savedPlans.filter(p => p.source === 'joined_walk').map((plan) => (
-                <div
-                  key={plan.id}
-                  style={{
-                    background: C.card,
-                    borderRadius: 16,
-                    padding: 14,
-                    border: `1px solid ${C.border}`,
-                    boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'flex-start',
-                  }}
-                >
-                  <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 8 }}>
-                    <div style={{ fontSize: 13, fontWeight: 700, color: C.text, display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <AppIcon src={iconFrom} alt="From" size={14} light />
-                      {plan.startLocation || 'Choose start'}
+                    {expandNeighbors && (
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                        {savedPlans.filter(p => p.source === 'joined_walk').map((plan) => (
+                  <div
+                    key={plan.id}
+                    style={{
+                      background: C.card,
+                      borderRadius: 16,
+                      padding: 14,
+                      border: `2px solid #FFD4E8`,
+                      boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'flex-start',
+                    }}
+                  >
+                    <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 8 }}>
+                      <div style={{ fontSize: 13, fontWeight: 700, color: C.text, display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <AppIcon src={iconFrom} alt="From" size={14} light />
+                        {plan.startLocation || 'Choose start'}
+                      </div>
+                      <div style={{ fontSize: 13, fontWeight: 700, color: C.text, display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <AppIcon src={iconTo} alt="To" size={14} light />
+                        {plan.endLocation}
+                      </div>
+                      <div style={{ fontSize: 12, color: C.muted, display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <AppIcon src={iconTimeAndDate} alt="Time" size={14} light />
+                        {formatDate(plan.selectedDate)} · {plan.selectedTime}
+                      </div>
+                      <div style={{ fontSize: 12, color: C.muted, display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <AppIcon src={plan.isPublic ? iconSafetyPublic : iconSafetyPrivate} alt={plan.isPublic ? 'Public' : 'Private'} size={14} light />
+                        {plan.isPublic ? 'Public' : 'Private'}
+                      </div>
                     </div>
-                    <div style={{ fontSize: 13, fontWeight: 700, color: C.text, display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <AppIcon src={iconTo} alt="To" size={14} light />
-                      {plan.endLocation}
-                    </div>
-                    <div style={{ fontSize: 12, color: C.muted, display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <AppIcon src={iconTimeAndDate} alt="Time" size={14} light />
-                      {formatDate(plan.selectedDate)} · {plan.selectedTime}
-                    </div>
-                  </div>
                   <div style={{ display: 'flex', gap: 8, marginLeft: 12, flexShrink: 0 }}>
                     <button
                       onClick={() => {
@@ -2150,6 +2161,70 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
             }}>
               <div style={{ fontSize: 16, fontWeight: 800, color: C.text }}>
                 ✓ Your safe walk is set
+              </div>
+            </div>
+          </div>
+        )}
+
+        {pendingWalk && (
+          <div style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            background: 'rgba(0, 0, 0, 0.5)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: 1000,
+          }}>
+            <div style={{
+              background: C.card,
+              borderRadius: 16,
+              padding: 24,
+              maxWidth: 320,
+            }}>
+              <div style={{ fontSize: 16, fontWeight: 800, color: C.text, marginBottom: 16 }}>
+                Make this walk public or private?
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                <button
+                  onClick={() => {
+                    setJoinWalkIsPublic(false)
+                    confirmJoinWalk()
+                  }}
+                  style={{
+                    padding: '12px',
+                    background: !joinWalkIsPublic ? 'linear-gradient(135deg, #FF7EC8 0%, #D8A3FF 100%)' : C.bg,
+                    color: !joinWalkIsPublic ? 'white' : C.text,
+                    border: `1px solid ${!joinWalkIsPublic ? '#FF7EC8' : C.border}`,
+                    borderRadius: 10,
+                    fontSize: 14,
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                  }}
+                >
+                  🔒 Private
+                </button>
+                <button
+                  onClick={() => {
+                    setJoinWalkIsPublic(true)
+                    confirmJoinWalk()
+                  }}
+                  style={{
+                    padding: '12px',
+                    background: joinWalkIsPublic ? 'linear-gradient(135deg, #FF7EC8 0%, #D8A3FF 100%)' : C.bg,
+                    color: joinWalkIsPublic ? 'white' : C.text,
+                    border: `1px solid ${joinWalkIsPublic ? '#FF7EC8' : C.border}`,
+                    borderRadius: 10,
+                    fontSize: 14,
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                  }}
+                >
+                  👥 Public
+                </button>
               </div>
             </div>
           </div>
@@ -3310,7 +3385,7 @@ export default function App() {
   const [planTabToOpen, setPlanTabToOpen] = useState('create') // Which Plan tab to show ('create' or 'yourplans')
 
   // Helper function to convert walk data to plan data
-  const convertWalkToPlan = (walk) => {
+  const convertWalkToPlan = (walk, isPublic = false) => {
     // Parse walk time (e.g., "Sat 7:30am", "Sun 11am", "Fri 6:30pm") to extract time and date
     const timeMatch = walk.time.match(/(\w+)\s+(\d{1,2})(?::(\d{2}))?(am|pm)/i)
     let selectedTime = ''
@@ -3341,7 +3416,7 @@ export default function App() {
       endLocation: walk.title, // Use walk title as destination
       selectedTime,
       selectedDate,
-      isPublic: false,
+      isPublic,
       createdAt: new Date(),
       source: 'joined_walk',
       walkHost: walk.host,
@@ -3350,11 +3425,21 @@ export default function App() {
 
   // Handle joining a walk from Neighbors section
   const handleJoinWalk = (walk) => {
-    const plan = convertWalkToPlan(walk)
-    setSavedPlans([...savedPlans, plan])
-    // Navigate to plan tab and open Your Plans tab
-    setPlanTabToOpen('yourplans')
-    setActiveTab('plan')
+    // Show dialog for user to choose public/private
+    setPendingWalk(walk)
+    setJoinWalkIsPublic(false) // Default to private
+  }
+
+  // Confirm joining walk with chosen privacy setting
+  const confirmJoinWalk = () => {
+    if (pendingWalk) {
+      const plan = convertWalkToPlan(pendingWalk, joinWalkIsPublic)
+      setSavedPlans([...savedPlans, plan])
+      setPendingWalk(null)
+      // Navigate to plan tab and open Your Plans tab
+      setPlanTabToOpen('yourplans')
+      setActiveTab('plan')
+    }
   }
 
   // Generate 3 different route types

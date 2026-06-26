@@ -246,6 +246,9 @@ export default function SafeMapView({ customPath, onSaveRoute }) {
   const [isLocationPickerOpen, setIsLocationPickerOpen] = useState(true)
   const [isModalExpanded, setIsModalExpanded] = useState(true)
   const [selectedMapPin, setSelectedMapPin] = useState(null)
+  const [modalHeight, setModalHeight] = useState(420)
+  const [isDragging, setIsDragging] = useState(false)
+  const [dragStart, setDragStart] = useState(0)
 
   // Route styles for different route types
   const routeStyles = {
@@ -319,6 +322,42 @@ export default function SafeMapView({ customPath, onSaveRoute }) {
 
     return () => clearInterval(interval)
   }, [isRouting, routingProgress])
+
+  // Handle modal dragging
+  useEffect(() => {
+    if (!isDragging) return
+
+    const handleMouseMove = (e) => {
+      const diff = dragStart - e.clientY
+      const newHeight = Math.max(300, Math.min(700, 480 + diff))
+      setModalHeight(newHeight)
+    }
+
+    const handleTouchMove = (e) => {
+      const diff = dragStart - e.touches[0].clientY
+      const newHeight = Math.max(300, Math.min(700, 480 + diff))
+      setModalHeight(newHeight)
+    }
+
+    const handleEnd = () => {
+      setIsDragging(false)
+      if (modalHeight > 600) {
+        setIsModalExpanded(true)
+      }
+    }
+
+    document.addEventListener('mousemove', handleMouseMove)
+    document.addEventListener('touchmove', handleTouchMove)
+    document.addEventListener('mouseup', handleEnd)
+    document.addEventListener('touchend', handleEnd)
+
+    return () => {
+      document.removeEventListener('mousemove', handleMouseMove)
+      document.removeEventListener('touchmove', handleTouchMove)
+      document.removeEventListener('mouseup', handleEnd)
+      document.removeEventListener('touchend', handleEnd)
+    }
+  }, [isDragging, dragStart, modalHeight])
 
   // Get current route data based on selected route type
   const currentRouteData = getRouteData(startLocation, destination, selectedRouteType)
@@ -830,7 +869,7 @@ export default function SafeMapView({ customPath, onSaveRoute }) {
               borderTopRightRadius: 24,
               padding: '20px 16px',
               boxShadow: '0 -4px 16px rgba(0,0,0,0.12)',
-              maxHeight: isModalExpanded ? '55vh' : '420px',
+              maxHeight: isModalExpanded ? '70vh' : `${modalHeight}px`,
               overflowY: isModalExpanded ? 'auto' : 'hidden',
               overflowX: 'hidden',
               zIndex: 50,
@@ -859,14 +898,24 @@ export default function SafeMapView({ customPath, onSaveRoute }) {
             `}</style>
 
             {/* Drag Handle */}
-            <div style={{
-              width: 40,
-              height: 4,
-              background: C.border,
-              borderRadius: 2,
-              margin: '0 auto 16px',
-              transition: 'margin 0.3s ease',
-            }} />
+            <div
+              onMouseDown={(e) => {
+                setIsDragging(true)
+                setDragStart(e.clientY)
+              }}
+              onTouchStart={(e) => {
+                setIsDragging(true)
+                setDragStart(e.touches[0].clientY)
+              }}
+              style={{
+                width: 40,
+                height: 4,
+                background: C.border,
+                borderRadius: 2,
+                margin: '0 auto 16px',
+                transition: 'margin 0.3s ease',
+                cursor: 'grab',
+              }} />
 
             {/* Collapsed Preview */}
             {!isModalExpanded && (

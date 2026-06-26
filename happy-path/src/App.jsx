@@ -1588,7 +1588,7 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
 
   if (step === 'form') {
     return (
-      <div style={{ padding: '14px 14px', display: 'flex', flexDirection: 'column', gap: 14, overflow: 'auto', flex: 1 }}>
+      <div style={{ padding: '14px 14px 100px 14px', display: 'flex', flexDirection: 'column', gap: 14, overflow: 'auto', flex: 1 }}>
         {/* Tab Structure */}
         <div style={{ display: 'flex', gap: 8, borderBottom: `1px solid ${C.border}`, marginBottom: 8 }}>
           <button

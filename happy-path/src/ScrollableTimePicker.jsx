@@ -134,26 +134,38 @@ export default function ScrollableTimePicker({ selectedDate, selectedTime, onDat
     paddingBottom: `${PADDING}px`,
   };
 
-  const itemButtonStyle = (isSelected, columnType) => ({
-    padding: isSelected ? '0 16px' : '0 12px',
-    fontSize: isSelected ? 18 : 14,
-    fontWeight: isSelected ? 700 : 500,
-    color: isSelected ? '#FF7EC8' : '#CCCCCC',
-    textAlign: 'center',
-    border: 'none',
-    background: isSelected ? 'linear-gradient(135deg, rgba(255, 126, 200, 0.45) 0%, rgba(216, 163, 255, 0.45) 100%)' : 'transparent',
-    borderRadius: isSelected && (columnType === 'day' || columnType === 'period') ? 20 : 0,
-    cursor: 'pointer',
-    transition: 'all 0.2s ease',
-    scrollSnapAlign: 'center',
-    scrollSnapStop: 'always',
-    height: `${ITEM_HEIGHT}px`,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0,
-    margin: isSelected ? '0 -4px' : '0',
-  });
+  const itemButtonStyle = (isSelected, columnType) => {
+    let borderRadius = 0;
+
+    if (isSelected) {
+      if (columnType === 'day') {
+        borderRadius = '240px 0 0 240px';
+      } else if (columnType === 'period') {
+        borderRadius = '0 240px 240px 0';
+      }
+    }
+
+    return {
+      padding: isSelected ? '0 16px' : '0 12px',
+      fontSize: isSelected ? 18 : 14,
+      fontWeight: isSelected ? 700 : 500,
+      color: isSelected ? '#FF7EC8' : '#CCCCCC',
+      textAlign: 'center',
+      border: 'none',
+      background: isSelected ? 'linear-gradient(135deg, rgba(255, 126, 200, 0.45) 0%, rgba(216, 163, 255, 0.45) 100%)' : 'transparent',
+      borderRadius: borderRadius,
+      cursor: 'pointer',
+      transition: 'all 0.2s ease',
+      scrollSnapAlign: 'center',
+      scrollSnapStop: 'always',
+      height: `${ITEM_HEIGHT}px`,
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      flexShrink: 0,
+      margin: isSelected ? '0 -4px' : '0',
+    };
+  };
 
   return (
     <>

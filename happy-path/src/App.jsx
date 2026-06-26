@@ -1200,6 +1200,52 @@ function ExploreView({ onCustomPathCreate, onNavigateToMap, onNavigateToPlan }) 
         </div>
       </div>
 
+      {/* Popular Routes Right Now */}
+      <div>
+        <div style={{ fontSize: 13, fontWeight: 700, color: C.text, marginBottom: 10 }}>
+          Popular routes right now
+        </div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          {[
+            { start: 'San Jose State University', end: 'Tech Museum', neighbors: 12 },
+            { start: 'MLK Library', end: 'Little Italy', neighbors: 18 },
+          ].map((route, i) => (
+            <div
+              key={i}
+              style={{
+                background: C.card,
+                borderRadius: 12,
+                padding: '12px 14px',
+                border: `1px solid ${C.border}`,
+                display: 'flex',
+                alignItems: 'center',
+                gap: 12,
+                cursor: 'pointer',
+              }}
+            >
+              <div style={{ flex: 1 }}>
+                <div style={{ fontSize: 12, fontWeight: 700, color: C.text, marginBottom: 4, display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <span style={{ color: C.accent }}>📍</span>
+                  {route.start}
+                </div>
+                <div style={{ fontSize: 12, fontWeight: 700, color: C.text, display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <span style={{ color: C.accent }}>📍</span>
+                  {route.end}
+                </div>
+              </div>
+              <div style={{ textAlign: 'right' }}>
+                <div style={{ fontSize: 11, color: C.muted, fontWeight: 600, marginBottom: 2 }}>
+                  👥 {route.neighbors}
+                </div>
+                <div style={{ fontSize: 10, color: C.muted }}>
+                  on route
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
       {/* Nearby Highlights */}
       <div style={{ marginTop: -4 }}>
         <div style={{ fontSize: 13, fontWeight: 700, color: C.text, marginBottom: 10 }}>

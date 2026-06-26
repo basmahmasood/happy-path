@@ -877,21 +877,21 @@ export default function SafeMapView({ customPath, onSaveRoute }) {
             onClick={() => !isModalExpanded && setIsModalExpanded(true)}
             style={{
               position: 'absolute',
-              bottom: 8,
+              bottom: 0,
               left: 0,
               right: 0,
               background: C.card,
               borderTopLeftRadius: 24,
               borderTopRightRadius: 24,
-              padding: '20px 16px',
+              padding: '20px 16px 100px 16px',
               boxShadow: '0 -4px 16px rgba(0,0,0,0.12)',
-              maxHeight: isModalExpanded || isLocationPickerOpen ? '85vh' : `${modalHeight}px`,
+              maxHeight: '90vh',
               overflowY: 'auto',
               overflowX: 'hidden',
               zIndex: 50,
               animation: 'slideUp 0.3s ease-out',
-              transition: 'maxHeight 0.3s ease, padding 0.3s ease',
-              cursor: !isModalExpanded ? 'pointer' : 'default',
+              transition: 'all 0.3s ease',
+              cursor: 'default',
             }}
           >
             <style>{`

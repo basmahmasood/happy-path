@@ -2131,7 +2131,7 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
                 </div>
                 {/* Privacy Description */}
                 <div style={{ fontSize: 11, color: C.muted }}>
-                  {isPublic ? 'Public — neighbors can see this planned walk.' : 'Private — only you will see this walk.'}
+                  {isPublic ? 'Neighbors can see this planned walk.' : 'Only you will see this walk.'}
                 </div>
               </div>
 

@@ -117,7 +117,7 @@ export default function ScrollableTimePicker({ selectedDate, selectedTime, onDat
     height: `${CONTAINER_HEIGHT}px`,
     gap: '0px',
     fontFamily: "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif",
-    padding: '0 8px',
+    padding: '0',
   };
 
   const columnStyle = {

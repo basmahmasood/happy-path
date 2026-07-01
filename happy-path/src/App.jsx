@@ -2521,7 +2521,7 @@ function PlanCard({ p }) {
 function EnhancedEventRow({ e, onPlanEvent, savedEvents, setSavedEvents }) {
   const isSaved = savedEvents.some(ev => ev.title === e.title)
   const isFreeEvent = e.price === 'Free'
-  const backgroundTint = isFreeEvent ? '#E8F5E9' : '#FFF3E0'
+  const backgroundTint = isFreeEvent ? '#F3E5F5' : '#FFFACD'
 
   return (
     <div style={{

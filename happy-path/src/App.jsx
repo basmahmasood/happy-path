@@ -2815,13 +2815,18 @@ function EventMapView({ events, onEventSelect }) {
 // ── Events View ──────────────────────────────────────────────────
 function EventsView({ onPlanEvent, savedEvents, setSavedEvents }) {
   const [timeFilter, setTimeFilter] = useState('All')
+  const [priceFilter, setPriceFilter] = useState('All')
   const [mapViewOpen, setMapViewOpen] = useState(false)
 
   const timeFilters = ['All', 'Today', 'Tonight', 'Tomorrow', 'This Week', 'This Weekend']
+  const priceFilters = ['All', 'Free']
 
   const featured = events.find((e) => e.featured)
   const rest = events.filter((e) => !e.featured)
-  const filteredEvents = filterEventsByTime(events, timeFilter)
+  let filteredEvents = filterEventsByTime(events, timeFilter)
+  if (priceFilter === 'Free') {
+    filteredEvents = filteredEvents.filter((e) => e.price === 'Free')
+  }
 
   return (
     <div style={{ padding: '14px 14px', display: 'flex', flexDirection: 'column', gap: 12, overflow: 'auto', position: 'relative' }}>
@@ -2879,6 +2884,26 @@ function EventsView({ onPlanEvent, savedEvents, setSavedEvents }) {
               background: timeFilter === f ? 'linear-gradient(135deg, #FF7EC8 0%, #D8A3FF 100%)' : C.card,
               color: timeFilter === f ? 'white' : C.muted,
               border: `1px solid ${timeFilter === f ? '#FF7EC8' : C.border}`,
+              whiteSpace: 'nowrap',
+              transition: 'all 0.2s',
+            }}
+          >
+            {f}
+          </button>
+        ))}
+        {priceFilters.map((f) => (
+          <button
+            key={f}
+            onClick={() => setPriceFilter(f)}
+            style={{
+              borderRadius: 20,
+              padding: '8px 16px',
+              fontSize: 12,
+              fontWeight: 700,
+              cursor: 'pointer',
+              background: priceFilter === f ? 'linear-gradient(135deg, #FF7EC8 0%, #D8A3FF 100%)' : C.card,
+              color: priceFilter === f ? 'white' : C.muted,
+              border: `1px solid ${priceFilter === f ? '#FF7EC8' : C.border}`,
               whiteSpace: 'nowrap',
               transition: 'all 0.2s',
             }}

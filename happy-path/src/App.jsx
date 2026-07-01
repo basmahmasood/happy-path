@@ -2520,29 +2520,18 @@ function PlanCard({ p }) {
 // ── Enhanced Event Row ──────────────────────────────────────────
 function EnhancedEventRow({ e, onPlanEvent, savedEvents, setSavedEvents }) {
   const isSaved = savedEvents.some(ev => ev.title === e.title)
+  const isFreeEvent = e.price === 'Free'
+  const backgroundTint = isFreeEvent ? '#E8F5E9' : '#FFF3E0'
 
   return (
     <div style={{
-      background: C.card,
+      background: backgroundTint,
       borderRadius: 16,
       padding: '14px 16px',
       border: `1px solid ${C.border}`,
       boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
     }}>
       <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
-        <div style={{
-          width: 50,
-          height: 50,
-          borderRadius: 13,
-          flexShrink: 0,
-          background: `${e.color}18`,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          fontSize: 24,
-        }}>
-          {e.emoji}
-        </div>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{
             fontSize: 14,

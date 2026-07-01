@@ -2565,12 +2565,12 @@ function EnhancedEventRow({ e, onPlanEvent, savedEvents, setSavedEvents }) {
           </div>
           <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginBottom: 10 }}>
             <span style={{
-              background: isFreeEvent ? '#E8D5F2' : '#D1E3F2',
+              background: isFreeEvent ? '#E8D5F2' : '#E3F2FD',
               borderRadius: 6,
               padding: '2px 7px',
               fontSize: 9,
               fontWeight: 700,
-              color: isFreeEvent ? '#9C27B0' : '#1976D2',
+              color: isFreeEvent ? '#9C27B0' : '#42A5F5',
             }}>
               {e.price}
             </span>

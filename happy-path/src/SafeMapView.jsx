@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react'
 import WalkView from './WalkView'
 import RouteSelector from './RouteSelector'
+import whereIcon from '../hp_assets/icons/where.svg'
+import destinationIcon from '../hp_assets/icons/destination.svg'
 import libraryLittleItalyShortestImg from '../hp_assets/map/library - little Italy - shortest - blue.png'
 import libraryLittleItalyLivelyImg from '../hp_assets/map/library - little Italy - lively - yellow.png'
 import libraryLittleItalyScenicImg from '../hp_assets/map/library - little Italy - scenic - purple.png.png'
@@ -27,7 +29,7 @@ import usualWalkImg from '../hp_assets/map/Your usual Walk - Plaza de Cesar Chav
 const C = {
   bg: '#FAF8FF',
   card: '#FFFFFF',
-  accent: '#FF7EC8',
+  accent: 'rgb(255, 77, 158)',
   accentPale: '#FFD4E8',
   text: '#1D1D1D',
   muted: '#777777',
@@ -39,15 +41,11 @@ const C = {
 
 // SVG Pin Icons
 const StartingPointPinIcon = () => (
-  <svg width="16" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ display: 'block' }}>
-    <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" fill="none" stroke={C.accent} strokeWidth="1.5" />
-  </svg>
+  <img src={whereIcon} alt="Where" width="16" height="20" style={{ verticalAlign: 'middle', filter: `brightness(0) saturate(100%) invert(35%) sepia(59%) saturate(1149%) hue-rotate(306deg) brightness(103%) contrast(101%)` }} />
 )
 
 const DestinationPinIcon = () => (
-  <svg width="16" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ display: 'block' }}>
-    <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" fill={C.accent} />
-  </svg>
+  <img src={destinationIcon} alt="Destination" width="16" height="20" style={{ verticalAlign: 'middle', filter: `brightness(0) saturate(100%) invert(35%) sepia(59%) saturate(1149%) hue-rotate(306deg) brightness(103%) contrast(101%)` }} />
 )
 
 // Additional SVG Icons
@@ -440,7 +438,7 @@ export default function SafeMapView({ customPath, onSaveRoute }) {
           <div style={{ fontSize: 32, fontWeight: 800, color: '#1D1D1D', marginBottom: 8 }}>
             Congratulations!
           </div>
-          <div style={{ fontSize: 18, fontWeight: 700, color: '#FF7EC8', marginBottom: 24 }}>
+          <div style={{ fontSize: 18, fontWeight: 700, color: 'rgb(255, 77, 158)', marginBottom: 24 }}>
             You earned 5 points
           </div>
 
@@ -459,7 +457,7 @@ export default function SafeMapView({ customPath, onSaveRoute }) {
             <div style={{
               width: '20%',
               height: '100%',
-              background: 'linear-gradient(135deg, #FF7EC8 0%, #D8A3FF 100%)',
+              background: 'rgb(255, 77, 158)',
               transition: 'width 0.3s',
             }} />
           </div>
@@ -477,7 +475,7 @@ export default function SafeMapView({ customPath, onSaveRoute }) {
             style={{
               width: '100%',
               padding: '14px',
-              background: 'linear-gradient(135deg, #FF7EC8 0%, #D8A3FF 100%)',
+              background: 'rgb(255, 77, 158)',
               border: 'none',
               borderRadius: 24,
               color: 'white',
@@ -616,7 +614,7 @@ export default function SafeMapView({ customPath, onSaveRoute }) {
                   style={{
                     width: '100%',
                     padding: '12px',
-                    background: 'linear-gradient(135deg, rgb(255, 126, 200) 0%, rgb(216, 163, 255) 100%)',
+                    background: 'rgb(255, 77, 158)',
                     border: 'none',
                     borderRadius: 20,
                     cursor: 'pointer',
@@ -686,7 +684,7 @@ export default function SafeMapView({ customPath, onSaveRoute }) {
                   style={{
                     width: '100%',
                     padding: '12px',
-                    background: 'linear-gradient(135deg, rgb(255, 126, 200) 0%, rgb(216, 163, 255) 100%)',
+                    background: 'rgb(255, 77, 158)',
                     border: 'none',
                     borderRadius: 20,
                     cursor: 'pointer',
@@ -1098,8 +1096,8 @@ export default function SafeMapView({ customPath, onSaveRoute }) {
                             flex: 1,
                             padding: '10px 12px',
                             background: C.card,
-                            color: selectedType.type === route.type ? route.color : C.text,
-                            border: `2px solid ${selectedType.type === route.type ? route.color : C.border}`,
+                            color: selectedType.type === route.type ? 'rgb(255, 77, 158)' : C.text,
+                            border: `2px solid ${selectedType.type === route.type ? 'rgb(255, 77, 158)' : C.border}`,
                             borderRadius: 12,
                             fontSize: 12,
                             fontWeight: 600,
@@ -1136,7 +1134,7 @@ export default function SafeMapView({ customPath, onSaveRoute }) {
                           <span>{getPeopleCount()} neighbors on route</span>
                         </div>
                       </div>
-                      <div style={{ fontSize: 11, fontWeight: 700, color: selectedType.color, marginTop: 8, display: 'flex', alignItems: 'center', gap: 4 }}>
+                      <div style={{ fontSize: 11, fontWeight: 700, color: 'rgb(29, 29, 29)', marginTop: 8, display: 'flex', alignItems: 'center', gap: 4 }}>
                         <SafetyIcon />
                         Safety: High
                       </div>
@@ -1151,7 +1149,7 @@ export default function SafeMapView({ customPath, onSaveRoute }) {
                       style={{
                         width: '100%',
                         height: '32px',
-                        background: 'linear-gradient(135deg, #FF7EC8 0%, #D8A3FF 100%)',
+                        background: 'rgb(255, 77, 158)',
                         color: 'white',
                         border: 'none',
                         borderRadius: 20,

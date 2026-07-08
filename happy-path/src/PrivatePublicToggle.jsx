@@ -1,9 +1,8 @@
 import React from 'react';
 
 export default function PrivatePublicToggle({ isPublic, onChange, size = 'normal' }) {
-  const privateColor = 'rgb(92, 149, 254)';    // blue
-  const publicColor = 'rgb(255, 185, 51)';     // yellow/orange
-  const currentColor = isPublic ? publicColor : privateColor;
+  const toggleColor = isPublic ? 'rgb(255, 77, 158)' : 'rgba(255, 77, 158, 0.5)';  // pink full opacity or 50% opacity
+  const currentColor = toggleColor;
 
   // Size presets
   const sizes = {

@@ -6,7 +6,7 @@ import 'leaflet/dist/leaflet.css'
 const C = {
   bg: '#FAF8FF',
   card: '#FFFFFF',
-  accent: '#FF7EC8',
+  accent: 'rgb(255, 77, 158)',
   accentPale: '#FFD4E8',
   text: '#1D1D1D',
   muted: '#777777',
@@ -356,7 +356,7 @@ export default function LeafletMapView() {
           width: '100%',
           padding: '12px',
           borderRadius: 12,
-          background: startLocation && endLocation ? 'linear-gradient(135deg, #FF7EC8 0%, #5B95FE 100%)' : C.muted,
+          background: startLocation && endLocation ? 'rgb(255, 77, 158)' : C.muted,
           color: 'white',
           border: 'none',
           fontSize: 14,

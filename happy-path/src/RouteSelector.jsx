@@ -1,4 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
+import whereIcon from '../hp_assets/icons/where.svg';
+import destinationIcon from '../hp_assets/icons/destination.svg';
 
 export default function RouteSelector({
   startLocation,
@@ -17,7 +19,7 @@ export default function RouteSelector({
     border: '#EDD7F0',
     card: '#FFFFFF',
     bg: '#FAF8FF',
-    accent: '#FF7EC8',
+    accent: 'rgb(255, 77, 158)',
   };
 
   // Close dropdown when clicking outside
@@ -113,15 +115,11 @@ export default function RouteSelector({
   });
 
   const StartingPointPinIcon = () => (
-    <svg width="20" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ display: 'block', margin: '0 auto' }}>
-      <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" fill="none" stroke={C.accent} strokeWidth="1.5" />
-    </svg>
+    <img src={whereIcon} alt="Where" width="20" height="24" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', filter: `brightness(0) saturate(100%) invert(35%) sepia(59%) saturate(1149%) hue-rotate(306deg) brightness(103%) contrast(101%)` }} />
   );
 
   const DestinationPinIcon = () => (
-    <svg width="20" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ display: 'block', margin: '0 auto' }}>
-      <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" fill={C.accent} />
-    </svg>
+    <img src={destinationIcon} alt="Destination" width="20" height="24" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', filter: `brightness(0) saturate(100%) invert(35%) sepia(59%) saturate(1149%) hue-rotate(306deg) brightness(103%) contrast(101%)` }} />
   );
 
   return (

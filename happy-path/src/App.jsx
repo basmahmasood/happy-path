@@ -1,4 +1,6 @@
 import { useState, useEffect, useMemo } from 'react'
+import './styles/global.css'
+import { colors, spacing, typography, shadows, transitions } from './styles/designTokens'
 import LeafletMapView from './LeafletMapView'
 import SafeMapView from './SafeMapView'
 import PrivatePublicToggle from './PrivatePublicToggle'
@@ -12,6 +14,11 @@ import iconPlan from './assets/plan.svg'
 import iconProfile from './assets/profile.svg'
 import iconMap from './assets/map.svg'
 import iconEvents from './assets/events.svg'
+import iconHomeActive from '../hp_assets/icons/Home-Active.svg'
+import iconMapActive from '../hp_assets/icons/map-Active.svg'
+import iconPlanActive from '../hp_assets/icons/plan-Active.svg'
+import iconEventsActive from '../hp_assets/icons/Events-Active.svg'
+import iconNeighborsActive from '../hp_assets/icons/neighbors-Active.png'
 // Profile pictures for Neighbors Screen
 import profilepic1 from '../hp_assets/profiles/profile picture 1.svg'
 import profilepic3 from '../hp_assets/profiles/profile picture 3.svg'
@@ -22,7 +29,10 @@ import profilepic8 from '../hp_assets/profiles/profile picture 8.svg'
 import profilepic9 from '../hp_assets/profiles/profile picture 9.svg'
 import profilepic11 from '../hp_assets/profiles/profile picture 11.svg'
 import profilepic12 from '../hp_assets/profiles/profile picture 12.svg'
+import profilePictureIcon from '../hp_assets/icons/profilepicture.svg'
 import yourwalk from '../hp_assets/yourwalk.svg'
+import whereIcon from '../hp_assets/icons/where.svg'
+import destinationIcon from '../hp_assets/icons/destination.svg'
 // Predefined route map assets
 import mapScreenshot1 from '../hp_assets/maps/screenshot1.png'
 import mapScreenshot2 from '../hp_assets/maps/screenshot2.png'
@@ -47,30 +57,31 @@ import iconMorningWalk from '../hp_assets/icons/Morning Walk.svg'
 import iconEveningWalk from '../hp_assets/icons/Evening Walk.svg'
 import iconWeekendWalks from '../hp_assets/icons/Weekend Walks.svg'
 // Plan card detail icons
-import iconFrom from '../hp_assets/icons/From.svg'
-import iconTo from '../hp_assets/icons/To.svg'
 import iconTimeAndDate from '../hp_assets/icons/Timeanddate.svg'
 import iconSafetyPrivate from '../hp_assets/icons/Safety - Private.svg'
 import iconSafetyPublic from '../hp_assets/icons/Safety - Public.svg'
 // Events map view background
 import defaultEventMapImg from '../hp_assets/map/default map view.png'
 
-// ── Design Tokens ────────────────────────────────────────────────
+// ── Design Tokens (mapped from designTokens.js) ────────────────────────────────────────────────
 const C = {
-  bg: '#FAF8FF',
-  card: '#FFFFFF',
-  accent: '#FF7EC8',
-  accentPale: '#FFD4E8',
-  text: '#1D1D1D',
-  muted: '#777777',
-  border: '#EDD7F0',
-  teal: '#5B95FE',
-  pink: '#FF7EC8',
-  purple: '#D8A3FF',
-  blue: '#5B95FE',
-  green: '#987AE3',
-  orange: '#FF9F5A',
+  bg: colors.lightGray,        // Page background
+  card: colors.white,          // Card backgrounds
+  accent: colors.primary,      // Primary accent (pink)
+  accentPale: colors.primary,  // Light accent (now using primary)
+  text: colors.darkText,       // Primary text
+  muted: colors.lightText,     // Secondary text
+  border: colors.border,       // Borders
+  teal: colors.primary,        // Tags (now using primary for consistency)
+  pink: colors.primary,        // Pink accent
+  purple: colors.accent,       // Purple accent
+  blue: colors.primary,        // Blue removed - use primary instead
+  green: colors.accent,        // Green accent (map to purple)
+  orange: colors.primary,      // Orange removed - use primary instead
 }
+
+// ── Gradient Helper ───────────────────────────────────────
+const primaryGradient = `linear-gradient(135deg, ${colors.primary} 0%, ${colors.primary} 100%)`
 
 // ── Reusable Icon Component ───────────────────────────────────────
 // Renders an image/SVG asset at a consistent size and vertical alignment.
@@ -289,7 +300,7 @@ const events = [
   {
     emoji: '',
     title: 'Community Family Festival: Scout-O-Rama',
-    date: 'Sat May 9',
+    date: 'Sat Jul 4',
     time: '10:00am',
     location: 'History Park, San Jose',
     address: '635 Phelan Ave, San Jose, CA 95110',
@@ -307,7 +318,7 @@ const events = [
   {
     emoji: '',
     title: 'The Bay ❤️\'s R & B - San Jose',
-    date: 'Sat May 9',
+    date: 'Sat Jul 4',
     time: '1:30pm',
     location: 'Downtown San Jose',
     address: '194 S Market St, San Jose, CA 95113',
@@ -325,10 +336,10 @@ const events = [
   {
     emoji: '',
     title: 'Les Play House Festival: San Jose',
-    date: 'Fri May 8',
+    date: 'Thu Jul 3',
     time: '8:00pm',
     location: 'SP2 Communal Bar + Restaurant',
-    address: 'Downtown San Jose',
+    address: '390 Saratoga Ave, San Jose, CA 95129',
     price: 'Free',
     color: C.accent,
     attendees: 145,
@@ -343,17 +354,17 @@ const events = [
   {
     emoji: '',
     title: 'Startup World Cup Silicon Valley 2026',
-    date: 'Thu May 7',
+    date: 'Wed Jul 1',
     time: '5:00pm',
-    location: 'Computer History Museum',
-    address: '1401 N Shoreline Blvd, Mountain View, CA 94043',
+    location: 'Tech Museum of Innovation',
+    address: '201 S Market St, San Jose, CA 95113',
     price: 'Free',
     color: C.teal,
     attendees: 450,
     tags: ['Business', 'Startups', 'Tech'],
     desc: 'Global startup competition and networking event for entrepreneurs.',
     featured: false,
-    coords: [37.3861, -122.0839],
+    coords: [37.3382, -121.8863],
     source: 'Eventbrite',
     sourceUrl: 'https://www.eventbrite.com/d/ca--san-jose/all-events/',
     recurring: false,
@@ -361,7 +372,7 @@ const events = [
   {
     emoji: '',
     title: 'South Bay Expo 2026',
-    date: 'Sun May 24',
+    date: 'Sun Jul 19',
     time: '12:00pm',
     location: 'San Jose Convention Center',
     address: '100 N 27th St, San Jose, CA 95116',
@@ -378,36 +389,72 @@ const events = [
   },
   {
     emoji: '',
-    title: 'Pride & Joy - Sunnyvale',
-    date: 'Sat May 16',
-    time: '7:00pm',
-    location: 'Sunnyvale Theater',
-    address: '135 W Main St, Sunnyvale, CA 94086',
-    price: 'Free',
-    color: C.teal,
-    attendees: 220,
-    tags: ['Entertainment', 'Community', 'Evening'],
-    desc: 'Celebration of Pride with performances, music, and community gathering.',
+    title: 'San Jose Jazz Concert Series',
+    date: 'Sat Jul 5',
+    time: '8:00pm',
+    location: 'San Jose Center for Performing Arts',
+    address: '255 Almaden Blvd, San Jose, CA 95113',
+    price: '$45',
+    color: C.orange,
+    attendees: 280,
+    tags: ['Music', 'Jazz', 'Concert'],
+    desc: 'Live jazz performances by renowned artists. Evening concert with light refreshments.',
     featured: false,
-    coords: [37.3688, -122.0363],
+    coords: [37.3382, -121.8863],
     source: 'Eventbrite',
     sourceUrl: 'https://www.eventbrite.com/d/ca--san-jose/all-events/',
     recurring: false,
   },
   {
     emoji: '',
-    title: 'Plug and Play Silicon Valley May Summit 2026',
-    date: 'Tue May 19',
+    title: 'Pride & Joy - San Jose',
+    date: 'Sat Jul 11',
+    time: '7:00pm',
+    location: 'San Jose Theater',
+    address: '42 W Santa Clara St, San Jose, CA 95113',
+    price: 'Free',
+    color: C.teal,
+    attendees: 220,
+    tags: ['Entertainment', 'Community', 'Evening'],
+    desc: 'Celebration of Pride with performances, music, and community gathering.',
+    featured: false,
+    coords: [37.3382, -121.8863],
+    source: 'Eventbrite',
+    sourceUrl: 'https://www.eventbrite.com/d/ca--san-jose/all-events/',
+    recurring: false,
+  },
+  {
+    emoji: '',
+    title: 'Shakespeare in the Park - San Jose',
+    date: 'Fri Jul 10',
+    time: '7:30pm',
+    location: 'Plaza de Cesar Chavez',
+    address: 'San Jose Downtown',
+    price: '$15',
+    color: C.accent,
+    attendees: 350,
+    tags: ['Theater', 'Shakespeare', 'Outdoor'],
+    desc: 'Live outdoor performance of Shakespeare with beautiful downtown backdrop.',
+    featured: false,
+    coords: [37.3370, -121.8873],
+    source: 'Eventbrite',
+    sourceUrl: 'https://www.eventbrite.com/d/ca--san-jose/all-events/',
+    recurring: false,
+  },
+  {
+    emoji: '',
+    title: 'Tech Summit & Innovation Conference 2026',
+    date: 'Tue Jul 14',
     time: '8:00am',
-    location: 'Plug and Play Tech Center',
-    address: '440 N Wolfe Rd, Sunnyvale, CA 94085',
+    location: 'San Jose Convention Center',
+    address: '100 N 27th St, San Jose, CA 95116',
     price: 'Free',
     color: C.accent,
     attendees: 800,
     tags: ['Business', 'Tech', 'Conference'],
     desc: 'Major tech industry summit with keynotes, workshops, and networking opportunities.',
     featured: false,
-    coords: [37.3688, -122.0363],
+    coords: [37.3382, -121.8863],
     source: 'Eventbrite',
     sourceUrl: 'https://www.eventbrite.com/d/ca--san-jose/all-events/',
     recurring: false,
@@ -415,11 +462,11 @@ const events = [
   {
     emoji: '',
     title: 'Women in Tech SV - AI - OutGeekWomen',
-    date: 'Thu Jun 18',
+    date: 'Thu Jul 23',
     time: '6:00pm',
-    location: 'San Jose',
-    address: 'Downtown San Jose',
-    price: 'Free',
+    location: 'San Jose Downtown',
+    address: '194 S Market St, San Jose, CA 95113',
+    price: '$30',
     color: C.teal,
     attendees: 180,
     tags: ['Tech', 'Women', 'AI', 'Networking'],
@@ -433,7 +480,7 @@ const events = [
   {
     emoji: '',
     title: 'FoodieLand Food Festival - San Jose',
-    date: 'Fri-Sun Jun 26-28',
+    date: 'Fri-Sun Jul 25-27',
     time: '3:00pm',
     location: 'Santa Clara County Fairgrounds',
     address: '344 Tully Rd, San Jose, CA 95111',
@@ -450,18 +497,18 @@ const events = [
   },
   {
     emoji: '',
-    title: 'James Garner - Tribute to Johnny Cash',
-    date: 'Sat Jun 13',
+    title: 'Music Nights - Tribute to Johnny Cash',
+    date: 'Sat Jul 18',
     time: '7:00pm',
-    location: 'Sunnyvale Theater',
-    address: '135 W Main St, Sunnyvale, CA 94086',
-    price: 'Free',
+    location: 'San Jose Theater',
+    address: '42 W Santa Clara St, San Jose, CA 95113',
+    price: '$35',
     color: C.accent,
     attendees: 320,
     tags: ['Music', 'Tribute', 'Entertainment'],
     desc: 'Live tribute performance celebrating the legacy of Johnny Cash with classic songs.',
     featured: false,
-    coords: [37.3688, -122.0363],
+    coords: [37.3382, -121.8863],
     source: 'Eventbrite',
     sourceUrl: 'https://www.eventbrite.com/d/ca--san-jose/all-events/',
     recurring: false,
@@ -469,7 +516,7 @@ const events = [
   {
     emoji: '',
     title: 'Whiskey in the Park 2026',
-    date: 'Sat Jun 20',
+    date: 'Sat Jul 25',
     time: '5:00pm',
     location: 'History Park, San Jose',
     address: '635 Phelan Ave, San Jose, CA 95110',
@@ -487,35 +534,35 @@ const events = [
   {
     emoji: '',
     title: 'AI Supply Chain Hackathon 2026',
-    date: 'Wed Jun 24',
+    date: 'Wed Jul 29',
     time: '5:00pm',
-    location: 'Plug and Play Tech Center',
-    address: '440 N Wolfe Rd, Sunnyvale, CA 94085',
+    location: 'San Jose Tech Hub',
+    address: '1501 Technology Dr, San Jose, CA 95110',
     price: 'Free',
     color: C.teal,
     attendees: 200,
     tags: ['Hackathon', 'Tech', 'AI', 'Community'],
     desc: 'Collaborative hackathon tackling food security and supply chain challenges with AI solutions.',
     featured: false,
-    coords: [37.3688, -122.0363],
+    coords: [37.3382, -121.8863],
     source: 'Eventbrite',
     sourceUrl: 'https://www.eventbrite.com/d/ca--san-jose/all-events/',
     recurring: false,
   },
   {
     emoji: '',
-    title: 'National CNA Educator Conference',
-    date: 'Fri-Sat Jun 5-6',
+    title: 'Professional Development Conference',
+    date: 'Thu-Fri Jul 9-10',
     time: '9:00am',
-    location: 'West Valley College',
-    address: '14000 Fruitvale Ave, Saratoga, CA 95070',
+    location: 'San Jose Convention Center',
+    address: '100 N 27th St, San Jose, CA 95116',
     price: 'Free',
     color: C.teal,
     attendees: 150,
     tags: ['Education', 'Conference', 'Professional'],
-    desc: 'Conference for nursing educators featuring workshops and professional development.',
+    desc: 'Conference featuring workshops and professional development opportunities.',
     featured: false,
-    coords: [37.2567, -122.0267],
+    coords: [37.3382, -121.8863],
     source: 'Eventbrite',
     sourceUrl: 'https://www.eventbrite.com/d/ca--san-jose/all-events/',
     recurring: false,
@@ -523,53 +570,53 @@ const events = [
   {
     emoji: '',
     title: 'ArtNow 2026: Before / Between / Beyond Awards',
-    date: 'Sat Jun',
+    date: 'Sat Jul 18',
     time: '3:00pm',
-    location: 'New Museum Los Gatos',
-    address: '106 E Main St, Los Gatos, CA 95030',
+    location: 'San Jose Museum of Art',
+    address: '110 S Market St, San Jose, CA 95113',
     price: 'Free',
     color: C.green,
     attendees: 180,
     tags: ['Arts', 'Awards', 'Culture'],
     desc: 'Contemporary art awards ceremony and exhibition celebrating emerging and established artists.',
     featured: false,
-    coords: [37.2328, -121.9726],
+    coords: [37.3382, -121.8863],
     source: 'Eventbrite',
     sourceUrl: 'https://www.eventbrite.com/d/ca--san-jose/all-events/',
     recurring: false,
   },
   {
     emoji: '',
-    title: 'Free First Sunday at NUMU',
+    title: 'Free Museum Sundays at SJMA',
     date: 'Various Sundays',
     time: '10:00am',
-    location: 'New Museum Los Gatos',
-    address: '106 E Main St, Los Gatos, CA 95030',
+    location: 'San Jose Museum of Art',
+    address: '110 S Market St, San Jose, CA 95113',
     price: 'Free',
     color: C.teal,
     attendees: 120,
     tags: ['Arts', 'Museum', 'Family'],
-    desc: 'Free admission Sundays at the New Museum featuring rotating art exhibitions and community programs.',
+    desc: 'Free admission Sundays at San Jose Museum of Art featuring rotating art exhibitions and community programs.',
     featured: false,
-    coords: [37.2328, -121.9726],
+    coords: [37.3382, -121.8863],
     source: 'Eventbrite',
     sourceUrl: 'https://www.eventbrite.com/d/ca--san-jose/all-events/',
     recurring: true,
   },
   {
     emoji: '',
-    title: 'Agentic Internet Workshop #2',
-    date: 'Fri Jun',
+    title: 'Tech Innovation Workshop Series',
+    date: 'Fri Jul 31',
     time: '8:00am',
-    location: 'Computer History Museum',
-    address: '1401 N Shoreline Blvd, Mountain View, CA 94043',
+    location: 'San Jose Tech Hub',
+    address: '1501 Technology Dr, San Jose, CA 95110',
     price: 'Free',
     color: C.accent,
     attendees: 250,
     tags: ['Workshop', 'Tech', 'Innovation'],
-    desc: 'Technical workshop exploring agentic AI systems and the future of autonomous internet technologies.',
+    desc: 'Technical workshop exploring emerging technologies and innovative solutions for real-world challenges.',
     featured: false,
-    coords: [37.3861, -122.0839],
+    coords: [37.3382, -121.8863],
     source: 'Eventbrite',
     sourceUrl: 'https://www.eventbrite.com/d/ca--san-jose/all-events/',
     recurring: false,
@@ -724,8 +771,8 @@ function MapView({ style, minimal = false }) {
 
         {!minimal && (
           <>
-            <ellipse cx="160" cy="160" rx="45" ry="30" fill="#5B95FE" opacity="0.2" />
-            <ellipse cx="290" cy="230" rx="35" ry="22" fill="#5B95FE" opacity="0.15" />
+            <ellipse cx="160" cy="160" rx="45" ry="30" fill="${colors.primary}" opacity="0.2" />
+            <ellipse cx="290" cy="230" rx="35" ry="22" fill="${colors.primary}" opacity="0.15" />
           </>
         )}
 
@@ -779,7 +826,7 @@ function MapView({ style, minimal = false }) {
         <rect x="8" y="8" width="70" height="18" rx="9" fill={C.card} opacity="0.85" />
         <text x="43" y="20" textAnchor="middle" fontSize="9" fontWeight="700"
           fill={C.muted} fontFamily="Plus Jakarta Sans, sans-serif">
-          Apr & May 2026
+          Jul 2026
         </text>
 
         <defs>
@@ -862,7 +909,7 @@ function TodayView({ onShowRoutes }) {
 
   // Home view: Show location input + planned walks
   return (
-    <div style={{ padding: '14px 14px', display: 'flex', flexDirection: 'column', gap: 12, overflow: 'auto', flex: 1 }}>
+    <div style={{ padding: `${spacing.lg}px ${spacing.lg}px`, display: 'flex', flexDirection: 'column', gap: spacing.md, overflow: 'auto', flex: 1 }}>
       {/* Location Selection Section */}
       <div>
         <div style={{ fontSize: 20, fontWeight: 800, color: C.text, marginBottom: 10 }}>
@@ -880,7 +927,7 @@ function TodayView({ onShowRoutes }) {
         />
 
         {/* Popular Spots */}
-        <div style={{ marginBottom: 12 }}>
+        <div style={{ marginBottom: spacing.md }}>
           <div style={{ fontSize: 12, fontWeight: 700, color: C.muted, marginBottom: 8, textTransform: 'uppercase', letterSpacing: 0.5 }}>
             Popular spots neighbors are walking to
           </div>
@@ -890,8 +937,8 @@ function TodayView({ onShowRoutes }) {
                 key={spot}
                 onClick={() => setEndLocation(spot)}
                 style={{
-                  background: endLocation === spot ? 'linear-gradient(135deg, #FF7EC8 0%, #D8A3FF 100%)' : C.card,
-                  border: `1px solid ${endLocation === spot ? '#FF7EC8' : C.border}`,
+                  background: endLocation === spot ? 'primaryGradient' : C.card,
+                  border: `1px solid ${endLocation === spot ? colors.primary : C.border}`,
                   borderRadius: 20,
                   padding: '6px 12px',
                   fontSize: 12,
@@ -914,7 +961,7 @@ function TodayView({ onShowRoutes }) {
           style={{
             width: '100%',
             padding: '12px',
-            background: endLocation ? 'linear-gradient(135deg, #FF7EC8 0%, #D8A3FF 100%)' : C.muted,
+            background: endLocation ? 'primaryGradient' : C.muted,
             color: 'white',
             border: 'none',
             borderRadius: 16,
@@ -936,7 +983,7 @@ function TodayView({ onShowRoutes }) {
 
       {/* Ongoing Walks Section */}
       <div>
-        <div style={{ fontSize: 14, fontWeight: 700, color: C.text, marginBottom: 10 }}>
+        <div style={{ ...typography.subheading, color: C.text, marginBottom: 10 }}>
           🔴 Ongoing now
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -945,7 +992,7 @@ function TodayView({ onShowRoutes }) {
               background: 'linear-gradient(135deg, #FFE5F0 0%, #FFF0F5 100%)',
               borderRadius: 12,
               padding: '14px',
-              border: `1.5px solid #FF7EC8`,
+              border: `1.5px solid rgb(255, 77, 158)`,
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
@@ -953,7 +1000,7 @@ function TodayView({ onShowRoutes }) {
             }}
           >
             <div style={{ flex: 1 }}>
-              <div style={{ fontSize: 13, fontWeight: 700, color: C.text }}>
+              <div style={{ fontSize: 14, fontWeight: 700, color: C.text }}>
                 Harbor Sunset Walk
               </div>
               <div style={{ fontSize: 11, color: C.muted, marginTop: 4 }}>
@@ -962,7 +1009,7 @@ function TodayView({ onShowRoutes }) {
             </div>
             <button
               style={{
-                background: '#FF7EC8',
+                background: colors.primary,
                 color: 'white',
                 border: 'none',
                 borderRadius: 20,
@@ -982,21 +1029,21 @@ function TodayView({ onShowRoutes }) {
 
       {/* Planned Walks Section */}
       <div>
-        <div style={{ fontSize: 14, fontWeight: 700, color: C.text, marginBottom: 10 }}>
+        <div style={{ ...typography.subheading, color: C.text, marginBottom: 10 }}>
           📅 Planned for you
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           {[
-            { title: 'Downtown to Riverside Park Loop', date: 'Tomorrow 9am', duration: '35 min', color: '#FF7EC8' },
-            { title: 'Tech Museum to Kelley Park Walk', date: 'Saturday 10am', duration: '45 min', color: '#D8A3FF' },
-            { title: 'Market Street Cultural Trail', date: 'Next Sunday 2pm', duration: '25 min', color: '#5B95FE' },
+            { title: 'Downtown to Riverside Park Loop', date: 'Tomorrow 9am', duration: '35 min', color: colors.primary },
+            { title: 'Tech Museum to Kelley Park Walk', date: 'Saturday 10am', duration: '45 min', color: '${colors.primary}' },
+            { title: 'Market Street Cultural Trail', date: 'Next Sunday 2pm', duration: '25 min', color: '${colors.primary}' },
           ].map((walk, idx) => (
             <div
               key={idx}
               style={{
                 background: C.card,
                 borderRadius: 12,
-                padding: '12px 14px',
+                padding: `${spacing.lg}px`,
                 border: `1.5px solid ${walk.color}33`,
                 display: 'flex',
                 justifyContent: 'space-between',
@@ -1005,7 +1052,7 @@ function TodayView({ onShowRoutes }) {
               }}
             >
               <div style={{ flex: 1 }}>
-                <div style={{ fontSize: 13, fontWeight: 700, color: C.text }}>
+                <div style={{ fontSize: 14, fontWeight: 700, color: C.text }}>
                   {walk.title}
                 </div>
                 <div style={{ fontSize: 11, color: C.muted, marginTop: 4 }}>
@@ -1035,7 +1082,7 @@ function TodayView({ onShowRoutes }) {
 
       {/* Group Walks Section */}
       <div>
-        <div style={{ fontSize: 14, fontWeight: 700, color: C.text, marginBottom: 10 }}>
+        <div style={{ ...typography.subheading, color: C.text, marginBottom: 10 }}>
           👥 Group walks
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -1049,7 +1096,7 @@ function TodayView({ onShowRoutes }) {
               style={{
                 background: C.card,
                 borderRadius: 12,
-                padding: '12px 14px',
+                padding: `${spacing.lg}px`,
                 border: `1px solid ${C.border}`,
                 display: 'flex',
                 justifyContent: 'space-between',
@@ -1058,7 +1105,7 @@ function TodayView({ onShowRoutes }) {
               }}
             >
               <div style={{ flex: 1 }}>
-                <div style={{ fontSize: 13, fontWeight: 700, color: C.text }}>
+                <div style={{ fontSize: 14, fontWeight: 700, color: C.text }}>
                   {walk.title}
                 </div>
                 <div style={{ fontSize: 11, color: C.muted, marginTop: 4 }}>
@@ -1096,69 +1143,65 @@ function ExploreView({ onCustomPathCreate, onNavigateToMap, onNavigateToPlan }) 
   const [started, setStarted] = useState(false)
 
   const StartingPointPinIcon = () => (
-    <svg width="20" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ display: 'block' }}>
-      <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" fill="none" stroke={C.accent} strokeWidth="1.5" />
-    </svg>
+    <img src={whereIcon} alt="Where" width="20" height="24" style={{ verticalAlign: 'middle', filter: `brightness(0) saturate(100%) invert(35%) sepia(59%) saturate(1149%) hue-rotate(306deg) brightness(103%) contrast(101%)` }} />
   );
 
   const DestinationPinIcon = () => (
-    <svg width="20" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ display: 'block' }}>
-      <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" fill={C.accent} />
-    </svg>
+    <img src={destinationIcon} alt="Destination" width="20" height="24" style={{ verticalAlign: 'middle', filter: `brightness(0) saturate(100%) invert(35%) sepia(59%) saturate(1149%) hue-rotate(306deg) brightness(103%) contrast(101%)` }} />
   );
 
   const MutedStartingPinIcon = () => (
-    <svg width="20" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ display: 'block' }}>
-      <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" fill="none" stroke="#999999" strokeWidth="1.5" />
-    </svg>
+    <img src={whereIcon} alt="Where" width="20" height="24" style={{ verticalAlign: 'middle', filter: `brightness(0) saturate(100%) invert(60%)` }} />
   );
 
   const MutedDestinationPinIcon = () => (
-    <svg width="20" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ display: 'block' }}>
-      <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" fill="#999999" />
-    </svg>
+    <img src={destinationIcon} alt="Destination" width="20" height="24" style={{ verticalAlign: 'middle', filter: `brightness(0) saturate(100%) invert(60%)` }} />
   );
 
   return (
-    <div style={{ padding: '14px 14px', display: 'flex', flexDirection: 'column', gap: 16, overflow: 'auto', flex: 1 }}>
+    <div style={{ padding: `${spacing.lg}px ${spacing.lg}px`, display: 'flex', flexDirection: 'column', gap: spacing.xl, overflow: 'auto', flex: 1, background: 'linear-gradient(180deg, rgba(255, 223, 241, 0.5) 0%, rgba(255, 184, 224, 0.5) 100%)' }}>
       {/* Welcome Header */}
       <div style={{ fontSize: 20, fontWeight: 800, color: C.text }}>
         Welcome Sarah
       </div>
 
-      {/* Where? Field with Plan Button */}
-      <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
+      {/* Where? Field with Plan Button - HERO SECTION */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: spacing.md }}>
+
         <div
           onClick={() => onNavigateToMap?.()}
           style={{
             flex: 1,
-            background: C.card,
+            background: colors.white,
             borderRadius: 24,
-            padding: '16px 14px',
-            border: `2px solid ${C.accent}`,
+            padding: `${spacing.md}px ${spacing.lg}px`,
+            border: `1px solid ${colors.border}`,
             cursor: 'pointer',
             transition: 'all 0.2s',
             display: 'flex',
             alignItems: 'center',
-            gap: 12,
-            boxShadow: '0 2px 8px rgba(255, 126, 200, 0.15)',
+            gap: spacing.md,
+            boxShadow: '0 4px 12px rgba(0, 0, 0, 0.1), 0 0 24px rgba(255, 77, 158, 0.4)',
           }}
         >
-          <StartingPointPinIcon />
-          <div style={{ fontSize: 15, color: C.text, fontWeight: 600 }}>
+          <img src={whereIcon} alt="Where" width="16" height="20" style={{ flexShrink: 0, verticalAlign: 'middle', filter: `brightness(0) saturate(100%) invert(35%) sepia(59%) saturate(1149%) hue-rotate(306deg) brightness(103%) contrast(101%)` }} />
+          <div style={{ fontSize: 15, color: colors.darkText, fontWeight: 500, flex: 1 }}>
             Where?
           </div>
         </div>
         <button
           onClick={() => onNavigateToPlan?.()}
           style={{
-            ...primaryButtonStyle,
-            padding: '10px 18px',
-            fontSize: 13,
-            position: 'absolute',
-            right: 6,
-            top: '50%',
-            transform: 'translateY(-50%)',
+            background: colors.primary,
+            color: colors.white,
+            border: 'none',
+            borderRadius: 20,
+            padding: `${spacing.sm}px ${spacing.lg}px`,
+            fontSize: 14,
+            fontWeight: 600,
+            cursor: 'pointer',
+            whiteSpace: 'nowrap',
+            flexShrink: 0,
           }}
         >
           Plan
@@ -1170,10 +1213,12 @@ function ExploreView({ onCustomPathCreate, onNavigateToMap, onNavigateToPlan }) 
         background: C.card,
         borderRadius: 12,
         padding: 14,
-        border: `1px solid #F0F0F0`,
+        border: `1px solid ${colors.gray}`,
         display: 'flex',
         alignItems: 'center',
         gap: 14,
+        boxShadow: '0 4px 12px rgba(0, 0, 0, 0.1)',
+        marginBottom: spacing.lg,
       }}>
         <img
           src={yourwalk}
@@ -1208,7 +1253,7 @@ function ExploreView({ onCustomPathCreate, onNavigateToMap, onNavigateToPlan }) 
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            color: '#E396EB',
+            color: colors.primary,
             fontWeight: 700,
             lineHeight: 1,
             cursor: 'pointer',
@@ -1218,138 +1263,153 @@ function ExploreView({ onCustomPathCreate, onNavigateToMap, onNavigateToPlan }) 
         </div>
       </div>
 
-      {/* Popular Routes Right Now */}
-      <div>
-        <div style={{ fontSize: 13, fontWeight: 700, color: C.text, marginBottom: 10 }}>
-          Popular routes right now
-        </div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          {[
-            { start: 'San Jose State University', end: 'Tech Museum', neighbors: 12 },
-            { start: 'MLK Library', end: 'Little Italy', neighbors: 18 },
-          ].map((route, i) => (
-            <div
-              key={i}
-              onClick={() => {
-                const mapImage = getRouteMap(route.start, route.end)
-                onCustomPathCreate?.({
-                  name: `${route.start} to ${route.end}`,
-                  startLocation: route.start,
-                  endLocation: route.end,
-                  mapImage,
-                  color: '#FF7EC8',
-                  isPredefined: true,
-                })
-                onNavigateToMap?.()
-              }}
-              style={{
-                background: C.card,
-                borderRadius: 12,
-                padding: '12px 14px',
-                border: `1px solid #F0F0F0`,
-                display: 'flex',
-                alignItems: 'center',
-                gap: 12,
-                cursor: 'pointer',
-              }}
-            >
-              <div style={{ flex: 1 }}>
-                <div style={{ fontSize: 12, fontWeight: 500, color: C.text, marginBottom: 4, display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <MutedStartingPinIcon />
-                  {route.start}
-                </div>
-                <div style={{ fontSize: 12, fontWeight: 500, color: C.text, display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <MutedDestinationPinIcon />
-                  {route.end}
-                </div>
+      {/* Popular Routes & Nearby Right Now - Horizontal Scroll Carousel */}
+      <div style={{ position: 'relative' }}>
+        <div style={{
+          overflow: 'hidden',
+          marginBottom: 12,
+        }}>
+          <div style={{
+            display: 'flex',
+            overflowX: 'auto',
+            scrollSnapType: 'x mandatory',
+            scrollBehavior: 'smooth',
+            gap: 0,
+            WebkitOverflowScrolling: 'touch',
+          }} className="scroll-carousel">
+
+            {/* Page 1: Popular Routes */}
+            <div style={{
+              minWidth: '100%',
+              scrollSnapAlign: 'start',
+              scrollSnapStop: 'always',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 8,
+            }}>
+              <div style={{ fontSize: 12, fontWeight: 500, color: '#A18896', marginBottom: 4, paddingRight: spacing.lg }}>
+                Popular routes right now
               </div>
-              <div style={{ textAlign: 'right', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
-                <div style={{ fontSize: 11, color: C.muted, fontWeight: 500, display: 'flex', alignItems: 'center', gap: 4 }}>
-                  <AppIcon src={iconGoing} alt="Going" size={14} />
-                  {route.neighbors}
+              {[
+                { start: 'San Jose State University', end: 'Tech Museum', neighbors: 12 },
+                { start: 'MLK Library', end: 'Little Italy', neighbors: 18 },
+              ].map((route, i) => (
+                <div
+                  key={i}
+                  onClick={() => {
+                    const mapImage = getRouteMap(route.start, route.end)
+                    onCustomPathCreate?.({
+                      name: `${route.start} to ${route.end}`,
+                      startLocation: route.start,
+                      endLocation: route.end,
+                      mapImage,
+                      color: colors.primary,
+                      isPredefined: true,
+                    })
+                    onNavigateToMap?.()
+                  }}
+                  style={{
+                    background: 'rgba(255, 255, 255, 0.85)',
+                    borderRadius: 12,
+                    padding: `${spacing.sm}px ${spacing.lg}px`,
+                    border: `1px solid rgba(255, 255, 255, 0.5)`,
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: spacing.md,
+                    cursor: 'pointer',
+                    boxShadow: '0 2px 8px rgba(0, 0, 0, 0.06)',
+                    marginRight: spacing.lg,
+                  }}
+                >
+                  <div style={{ flex: 1 }}>
+                    <div style={{ fontSize: 12, fontWeight: 500, color: C.text, marginBottom: 4, display: 'flex', alignItems: 'center', gap: 6 }}>
+                      <MutedStartingPinIcon />
+                      {route.start}
+                    </div>
+                    <div style={{ fontSize: 12, fontWeight: 500, color: C.text, display: 'flex', alignItems: 'center', gap: 6 }}>
+                      <MutedDestinationPinIcon />
+                      {route.end}
+                    </div>
+                  </div>
+                  <div style={{ textAlign: 'right', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
+                    <div style={{ fontSize: 11, color: C.muted, fontWeight: 500, display: 'flex', alignItems: 'center', gap: 4 }}>
+                      <AppIcon src={iconGoing} alt="Going" size={14} />
+                      {route.neighbors}
+                    </div>
+                    <div style={{ fontSize: 10, color: C.muted, fontWeight: 500 }}>
+                      on route
+                    </div>
+                  </div>
                 </div>
-                <div style={{ fontSize: 10, color: C.muted, fontWeight: 500 }}>
-                  on route
-                </div>
-              </div>
+              ))}
             </div>
-          ))}
+
+            {/* Page 2: Nearby Right Now */}
+            <div style={{
+              minWidth: '100%',
+              scrollSnapAlign: 'start',
+              scrollSnapStop: 'always',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 8,
+            }}>
+              <div style={{ fontSize: 12, fontWeight: 500, color: '#A18896', marginBottom: 4, paddingRight: spacing.lg }}>
+                Nearby right now
+              </div>
+              {[
+                { title: 'Farmers Market', sub: 'Open now · 0.3 mi' },
+                { title: 'Comedy Night', sub: 'Tonight 8pm · 0.5 mi' },
+                { title: 'Art Workshop', sub: 'Sat 2pm · Free' },
+              ].map((item, i) => (
+                <div
+                  key={i}
+                  onClick={() => onCustomPathCreate?.({ startLocation: 'Your Location', endLocation: item.title })}
+                  style={{
+                    background: 'rgba(255, 255, 255, 0.85)',
+                    borderRadius: 12,
+                    padding: `${spacing.sm}px ${spacing.lg}px`,
+                    border: `1px solid rgba(255, 255, 255, 0.5)`,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    cursor: 'pointer',
+                    transition: 'all 0.2s',
+                    boxShadow: '0 2px 8px rgba(0, 0, 0, 0.06)',
+                    marginRight: spacing.lg,
+                  }}
+                >
+                  <div>
+                    <div style={{ fontSize: 14, fontWeight: 600, color: colors.darkText }}>
+                      {item.title}
+                    </div>
+                    <div style={{ fontSize: 12, color: colors.lightText, marginTop: 2 }}>
+                      {item.sub}
+                    </div>
+                  </div>
+                  <div style={{ color: colors.primary, fontSize: 18, fontWeight: 700 }}>
+                    →
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Scroll Hint */}
+        <div style={{ fontSize: 11, color: '#A18896', textAlign: 'center', marginTop: 8 }}>
+          ← Scroll for nearby →
         </div>
       </div>
 
-      {/* Nearby Highlights */}
-      <div style={{ marginTop: -4 }}>
-        <div style={{ fontSize: 13, fontWeight: 700, color: C.text, marginBottom: 10 }}>
-          Nearby right now
-        </div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          {[
-            { svg: farmerMarketSvg, title: 'Farmers Market', sub: 'Open now · 0.3 mi', color: C.green },
-            { svg: comedyNightSvg, title: 'Comedy Night', sub: 'Tonight 8pm · 0.5 mi', color: C.orange },
-            { svg: artWorkshopSvg, title: 'Art Workshop', sub: 'Sat 2pm · Free', color: C.teal },
-          ].map((item, i) => (
-            <div
-              key={i}
-              // Navigate to Map page with this destination; route images switch via the route selector
-              onClick={() => onCustomPathCreate?.({ startLocation: 'Your Location', endLocation: item.title })}
-              style={{
-                background: C.card,
-                borderRadius: 12,
-                padding: '11px 14px',
-                border: `1px solid #F0F0F0`,
-                display: 'flex',
-                alignItems: 'center',
-                gap: 12,
-                cursor: 'pointer',
-              }}
-            >
-              <img
-                src={item.svg}
-                alt={item.title}
-                style={{
-                  width: 38,
-                  height: 38,
-                  borderRadius: 12,
-                  objectFit: 'cover',
-                  flexShrink: 0,
-                }}
-              />
-              <div style={{ flex: 1 }}>
-                <div style={{ fontSize: 13, fontWeight: 700, color: C.text }}>
-                  {item.title}
-                </div>
-                <div style={{ fontSize: 11, color: C.muted, marginTop: 1 }}>
-                  {item.sub}
-                </div>
-              </div>
-              <div style={{
-                fontSize: 18,
-                background: 'transparent',
-                border: 'none',
-                width: 32,
-                height: 32,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: '#E396EB',
-                fontWeight: 700,
-                lineHeight: 1,
-              }}>
-                →
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <div style={{ height: 8 }} />
     </div>
   )
 }
 
 // ── Neighbors View ───────────────────────────────────────────────
-function NeighborsView({ onJoinWalk }) {
+function NeighborsView({ onJoinWalk, onPlanWalk }) {
   const [randomizedWalks, setRandomizedWalks] = useState([])
+  const [walkFilter, setWalkFilter] = useState('All')
+  const [showMoreFilters, setShowMoreFilters] = useState(false)
 
   useEffect(() => {
     // Shuffle walks array
@@ -1359,48 +1419,131 @@ function NeighborsView({ onJoinWalk }) {
 
   const displayWalks = randomizedWalks.length > 0 ? randomizedWalks : walks
 
+  // Filter walks based on selected filter
+  let filteredWalks = displayWalks
+  if (walkFilter === 'Morning') {
+    filteredWalks = displayWalks.filter(w => w.tags.includes('Morning'))
+  } else if (walkFilter === 'Evening') {
+    filteredWalks = displayWalks.filter(w => w.tags.includes('Evening'))
+  } else if (walkFilter === 'Weekend') {
+    filteredWalks = displayWalks.filter(w => w.tags.includes('Weekend'))
+  }
+
+  const primaryFilters = ['All', 'Morning']
+  const secondaryFilters = ['Evening', 'Weekend']
+  const walkFilters = showMoreFilters ? [...primaryFilters, ...secondaryFilters] : primaryFilters
+
   return (
-    <div style={{ padding: '14px 14px', display: 'flex', flexDirection: 'column', gap: 20, overflow: 'auto' }}>
-      {/* Header - Plain Title (No Card Styling) */}
-      <div style={{ fontSize: 16, fontWeight: 800, color: C.text }}>
-        Walk with neighbors
+    <div style={{ padding: `${spacing.lg}px ${spacing.lg}px`, display: 'flex', flexDirection: 'column', gap: spacing.xl, overflow: 'auto' }}>
+      {/* Header - Plain Title with Plan Button */}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <div style={{ ...typography.heading, color: C.text }}>
+          Walk with neighbors
+        </div>
+        <button
+          onClick={onPlanWalk}
+          style={{
+            background: primaryGradient,
+            border: 'none',
+            borderRadius: 20,
+            padding: '8px 16px',
+            fontSize: 12,
+            fontWeight: 700,
+            color: 'white',
+            cursor: 'pointer',
+            whiteSpace: 'nowrap',
+            transition: 'all 0.2s',
+          }}
+        >
+          Plan your walk
+        </button>
+      </div>
+
+      {/* Walk Filters */}
+      <div style={{
+        display: 'flex',
+        gap: spacing.sm,
+        flexWrap: 'wrap',
+        justifyContent: 'flex-start',
+        alignItems: 'center',
+      }}>
+        {walkFilters.map((f) => (
+          <button
+            key={f}
+            onClick={() => setWalkFilter(f)}
+            style={{
+              borderRadius: 20,
+              padding: `${spacing.sm}px ${spacing.md}px`,
+              fontSize: 12,
+              fontWeight: 700,
+              cursor: 'pointer',
+              background: walkFilter === f ? 'transparent' : colors.gray,
+              color: walkFilter === f ? colors.primary : C.muted,
+              border: `${walkFilter === f ? '2' : '1'}px solid ${walkFilter === f ? colors.primary : C.border}`,
+              whiteSpace: 'nowrap',
+              transition: transitions.standard,
+            }}
+          >
+            {f}
+          </button>
+        ))}
+        {!showMoreFilters && (
+          <button
+            onClick={() => setShowMoreFilters(true)}
+            aria-label="Show more filters"
+            style={{
+              borderRadius: 20,
+              padding: `${spacing.sm}px ${spacing.md}px`,
+              fontSize: 12,
+              fontWeight: 600,
+              cursor: 'pointer',
+              background: colors.white,
+              color: colors.lightText,
+              border: `1px solid ${colors.border}`,
+              whiteSpace: 'nowrap',
+              transition: transitions.standard,
+            }}
+          >
+            + More
+          </button>
+        )}
       </div>
 
       {/* Morning Walks */}
-      {displayWalks.filter(w => w.tags.includes('Morning')).length > 0 && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <div style={{ fontSize: 13, fontWeight: 700, color: C.text, paddingLeft: 4, marginTop: 4, marginBottom: 4, display: 'flex', alignItems: 'center', gap: 6 }}>
+      {(walkFilter === 'All' || walkFilter === 'Morning') && filteredWalks.filter(w => w.tags.includes('Morning')).length > 0 && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: spacing.md }}>
+          <div style={{ ...typography.subheading, color: C.text, paddingLeft: 4, marginTop: 4, marginBottom: 4, display: 'flex', alignItems: 'center', gap: 6 }}>
             <AppIcon src={iconMorningWalk} alt="" size={18} color="gray" />
             Morning Walks
           </div>
-          {displayWalks.filter(w => w.tags.includes('Morning')).map((w, i) => (
-            <WalkCard key={i} w={w} onJoinWalk={onJoinWalk} />
+          {filteredWalks.filter(w => w.tags.includes('Morning')).map((w, i) => (
+            <WalkCard key={i} w={w} onJoinWalk={onJoinWalk} borderColor={C.border} />
           ))}
         </div>
       )}
 
       {/* Evening Walks */}
-      {displayWalks.filter(w => w.tags.includes('Evening')).length > 0 && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <div style={{ fontSize: 13, fontWeight: 700, color: C.text, paddingLeft: 4, marginTop: 4, marginBottom: 4, display: 'flex', alignItems: 'center', gap: 6 }}>
+      {(walkFilter === 'All' || walkFilter === 'Evening') && filteredWalks.filter(w => w.tags.includes('Evening')).length > 0 && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: spacing.md }}>
+          <div style={{ ...typography.subheading, color: C.text, paddingLeft: 4, marginTop: 4, marginBottom: 4, display: 'flex', alignItems: 'center', gap: 6 }}>
             <AppIcon src={iconEveningWalk} alt="" size={18} color="gray" />
             Evening Walks
           </div>
-          {displayWalks.filter(w => w.tags.includes('Evening')).map((w, i) => (
-            <WalkCard key={i} w={w} onJoinWalk={onJoinWalk} />
+          {filteredWalks.filter(w => w.tags.includes('Evening')).map((w, i) => (
+            <WalkCard key={i} w={w} onJoinWalk={onJoinWalk} borderColor={C.border} />
           ))}
         </div>
       )}
 
       {/* Weekend Walks */}
-      {displayWalks.filter(w => w.tags.includes('Weekend')).length > 0 && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <div style={{ fontSize: 13, fontWeight: 700, color: C.text, paddingLeft: 4, marginTop: 4, marginBottom: 4, display: 'flex', alignItems: 'center', gap: 6 }}>
+      {(walkFilter === 'All' || walkFilter === 'Weekend') && filteredWalks.filter(w => w.tags.includes('Weekend')).length > 0 && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: spacing.md }}>
+          <div style={{ ...typography.subheading, color: C.text, paddingLeft: 4, marginTop: 4, marginBottom: 4, display: 'flex', alignItems: 'center', gap: 6 }}>
             <AppIcon src={iconWeekendWalks} alt="" size={18} color="gray" />
             Weekend Walks
           </div>
-          {displayWalks.filter(w => w.tags.includes('Weekend')).map((w, i) => (
-            <WalkCard key={i} w={w} onJoinWalk={onJoinWalk} />
+          {filteredWalks.filter(w => w.tags.includes('Weekend')).map((w, i) => (
+            <WalkCard key={i} w={w} onJoinWalk={onJoinWalk} borderColor={C.border} />
           ))}
         </div>
       )}
@@ -1410,7 +1553,7 @@ function NeighborsView({ onJoinWalk }) {
   )
 }
 
-function WalkCard({ w, onJoinWalk }) {
+function WalkCard({ w, onJoinWalk, borderColor }) {
   const [joined, setJoined] = useState(false)
 
   return (
@@ -1419,12 +1562,10 @@ function WalkCard({ w, onJoinWalk }) {
         background: C.card,
         borderRadius: 16,
         overflow: 'hidden',
-        border: `1px solid ${C.border}`,
-        boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
+        border: `1px solid ${borderColor || C.border}`,
+        boxShadow: shadows.sm,
       }}
     >
-      <div style={{ height: 4, background: w.color }} />
-
       <div style={{ padding: '14px 16px' }}>
         {/* Host row */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
@@ -1447,19 +1588,19 @@ function WalkCard({ w, onJoinWalk }) {
 
         <div style={{
           fontSize: 15,
-          fontWeight: 800,
+          fontWeight: 600,
           color: C.text,
-          marginBottom: 5,
+          marginBottom: 8,
           lineHeight: 1.2,
         }}>
           {w.title}
         </div>
-        <div style={{ fontSize: 11, color: C.muted, marginBottom: 10, lineHeight: 1.4 }}>
+        <div style={{ fontSize: 13, color: C.muted, marginBottom: 12, lineHeight: 1.4 }}>
           {w.desc}
         </div>
 
         {/* Meta chips */}
-        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 12 }}>
+        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: spacing.md }}>
           {[
             { icon: iconTime, label: w.time },
             { icon: iconTimer, label: w.dur },
@@ -1486,22 +1627,25 @@ function WalkCard({ w, onJoinWalk }) {
         </div>
 
         {/* Tags */}
-        <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap', marginBottom: 12 }}>
-          {w.tags.map((t) => (
+        <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap', marginBottom: spacing.md }}>
+          {w.tags.map((t) => {
+            const tagColor = t === 'Morning' ? '#6B1BA3' : t === 'Evening' ? '#5B95FE' : t === 'Weekend' ? '#FFB833' : '#D946A6'
+            return (
             <span
               key={t}
               style={{
-                background: `${w.color}18`,
+                background: `${tagColor}18`,
                 borderRadius: 8,
                 padding: '2px 7px',
                 fontSize: 10,
                 fontWeight: 700,
-                color: w.color,
+                color: tagColor,
               }}
             >
               {t}
             </span>
-          ))}
+            )
+          })}
         </div>
 
         {/* Footer */}
@@ -1515,7 +1659,7 @@ function WalkCard({ w, onJoinWalk }) {
             }}
             style={{
               flex: 1,
-              background: 'linear-gradient(135deg, #FF7EC8 0%, #D8A3FF 100%)',
+              background: primaryGradient,
               color: 'white',
               border: 'none',
               borderRadius: 20,
@@ -1552,7 +1696,7 @@ const formatDate = (dateString) => {
 
 // Primary button style (based on Neighbors page button)
 const primaryButtonStyle = {
-  background: 'linear-gradient(135deg, #FF7EC8 0%, #D8A3FF 100%)',
+  background: primaryGradient,
   color: 'white',
   border: 'none',
   borderRadius: 20,
@@ -1629,16 +1773,11 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
         source: planningFromEvent ? 'event' : 'created',
       }
       setConfirmedPlan(plan)
+      setSavedPlans([...savedPlans, plan])
       setShowConfirmation(true)
-      setTimeout(() => {
-        setShowConfirmation(false)
-        setSavedPlans([...savedPlans, plan])
-        setStep('preview')
-        setActiveTab('myplans') // Switch to My Plans tab
-        if (planningFromEvent) {
-          setPlanningFromEvent(false) // Reset the flag
-        }
-      }, 1500)
+      if (planningFromEvent) {
+        setPlanningFromEvent(false) // Reset the flag
+      }
     }
   }
 
@@ -1670,10 +1809,10 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
               paddingBottom: 12,
               background: 'none',
               border: 'none',
-              borderBottom: activeTab === 'create' ? `3px solid #FF7EC8` : 'none',
+              borderBottom: activeTab === 'create' ? `3px solid ${colors.primary}` : 'none',
               fontSize: 14,
               fontWeight: 700,
-              color: activeTab === 'create' ? '#FF7EC8' : C.muted,
+              color: activeTab === 'create' ? colors.primary : C.muted,
               cursor: 'pointer',
             }}
           >
@@ -1686,10 +1825,10 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
               paddingBottom: 12,
               background: 'none',
               border: 'none',
-              borderBottom: activeTab === 'myplans' ? `3px solid #FF7EC8` : 'none',
+              borderBottom: activeTab === 'myplans' ? `3px solid ${colors.primary}` : 'none',
               fontSize: 14,
               fontWeight: 700,
-              color: activeTab === 'myplans' ? '#FF7EC8' : C.muted,
+              color: activeTab === 'myplans' ? colors.primary : C.muted,
               cursor: 'pointer',
             }}
           >
@@ -1733,11 +1872,11 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
                 >
                   <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 8 }}>
                     <div style={{ fontSize: 13, fontWeight: 700, color: C.text, display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <AppIcon src={iconFrom} alt="From" size={14} light />
+                      <AppIcon src={whereIcon} alt="Where" size={14} light />
                       {plan.startLocation || 'Choose start'}
                     </div>
                     <div style={{ fontSize: 13, fontWeight: 700, color: C.text, display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <AppIcon src={iconTo} alt="To" size={14} light />
+                      <AppIcon src={destinationIcon} alt="Destination" size={14} light />
                       {plan.endLocation}
                     </div>
                     <div style={{ fontSize: 12, color: C.muted, display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -1843,11 +1982,11 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
                 >
                   <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 8 }}>
                     <div style={{ fontSize: 13, fontWeight: 700, color: C.text, display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <AppIcon src={iconFrom} alt="From" size={14} light />
+                      <AppIcon src={whereIcon} alt="Where" size={14} light />
                       {plan.startLocation || 'Choose start'}
                     </div>
                     <div style={{ fontSize: 13, fontWeight: 700, color: C.text, display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <AppIcon src={iconTo} alt="To" size={14} light />
+                      <AppIcon src={destinationIcon} alt="Destination" size={14} light />
                       {plan.endLocation}
                     </div>
                     <div style={{ fontSize: 12, color: C.muted, display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -1953,11 +2092,11 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
                 >
                   <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 8 }}>
                     <div style={{ fontSize: 13, fontWeight: 700, color: C.text, display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <AppIcon src={iconFrom} alt="From" size={14} light />
+                      <AppIcon src={whereIcon} alt="Where" size={14} light />
                       {plan.startLocation || 'Choose start'}
                     </div>
                     <div style={{ fontSize: 13, fontWeight: 700, color: C.text, display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <AppIcon src={iconTo} alt="To" size={14} light />
+                      <AppIcon src={destinationIcon} alt="Destination" size={14} light />
                       {plan.endLocation}
                     </div>
                     <div style={{ fontSize: 12, color: C.muted, display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -2063,11 +2202,11 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
                   >
                     <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 8 }}>
                       <div style={{ fontSize: 13, fontWeight: 700, color: C.text, display: 'flex', alignItems: 'center', gap: 8 }}>
-                        <AppIcon src={iconFrom} alt="From" size={14} light />
+                        <AppIcon src={whereIcon} alt="Where" size={14} light />
                         {plan.startLocation || 'Choose start'}
                       </div>
                       <div style={{ fontSize: 13, fontWeight: 700, color: C.text, display: 'flex', alignItems: 'center', gap: 8 }}>
-                        <AppIcon src={iconTo} alt="To" size={14} light />
+                        <AppIcon src={destinationIcon} alt="Destination" size={14} light />
                         {plan.endLocation}
                       </div>
                       <div style={{ fontSize: 12, color: C.muted, display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -2152,8 +2291,8 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
           // Create Plan Tab Content
           <div style={{ display: 'flex', flexDirection: 'column', height: '100%', gap: 0 }}>
             {/* Top section: Title + Location Selector */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 20, paddingBottom: 20, flexShrink: 0 }}>
-              <div style={{ fontSize: 16, fontWeight: 800, color: C.text }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: spacing.xl, paddingBottom: 20, flexShrink: 0 }}>
+              <div style={{ ...typography.heading, color: C.text }}>
                 Plan your safe walk
               </div>
 
@@ -2170,9 +2309,9 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
 
             {/* Middle section: Scrollable Time Picker */}
             <div style={{ flex: 1, overflowY: 'auto', paddingBottom: 20 }}>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-                <div>
-                  <div style={{ fontSize: 12, fontWeight: 700, color: C.text, marginBottom: 8 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 20, paddingLeft: spacing.lg, paddingRight: spacing.lg }}>
+                <div style={{ width: '100%' }}>
+                  <div style={{ ...typography.subheading, color: C.text, marginBottom: 8 }}>
                     Departure time
                   </div>
                   <ScrollableTimePicker
@@ -2186,14 +2325,14 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
             </div>
 
             {/* Bottom section: Toggle + Button */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 12, paddingTop: 12, borderTop: `1px solid ${C.border}`, flexShrink: 0 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: spacing.md, paddingTop: 12, borderTop: `1px solid ${C.border}`, flexShrink: 0 }}>
               {/* Private/Public Toggle Section - Left Aligned */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6, justifyContent: 'flex-start', width: '100%' }}>
                 <div style={{ display: 'flex', justifyContent: 'flex-start' }}>
                   <PrivatePublicToggle isPublic={isPublic} onChange={setIsPublic} size="small" />
                 </div>
                 {/* Privacy Description */}
-                <div style={{ fontSize: 11, color: C.muted }}>
+                <div style={{ ...typography.caption, color: C.muted }}>
                   {isPublic ? 'Neighbors can see this planned walk.' : 'Only you will see this walk.'}
                 </div>
               </div>
@@ -2204,10 +2343,9 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
                 disabled={!startLocation || !endLocation || !selectedTime || !selectedDate}
                 style={{
                   ...primaryButtonStyle,
+                  ...typography.subheading,
                   width: '100%',
                   height: '32px',
-                  fontSize: 13,
-                  fontWeight: 700,
                   background: startLocation && endLocation && selectedTime && selectedDate ? primaryButtonStyle.background : '#FFD4E8',
                   cursor: startLocation && endLocation && selectedTime && selectedDate ? 'pointer' : 'not-allowed',
                   opacity: startLocation && endLocation && selectedTime && selectedDate ? 1 : 0.6,
@@ -2236,17 +2374,137 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
             alignItems: 'center',
             justifyContent: 'center',
             zIndex: 1000,
+            padding: spacing.lg,
           }}>
             <div style={{
               background: C.card,
-              borderRadius: 16,
-              padding: 24,
+              borderRadius: 24,
+              padding: '32px 24px',
               textAlign: 'center',
-              maxWidth: 300,
+              maxWidth: 340,
+              width: '100%',
+              boxShadow: '0 20px 60px rgba(0, 0, 0, 0.3)',
             }}>
-              <div style={{ fontSize: 16, fontWeight: 800, color: C.text }}>
-                ✓ Your safe walk is set
+              {/* Celebratory Checkmark */}
+              <div style={{
+                width: 80,
+                height: 80,
+                background: colors.primary,
+                borderRadius: '50%',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                margin: '0 auto 20px',
+                fontSize: 48,
+                fontWeight: 700,
+                color: 'white',
+              }}>
+                ✓
               </div>
+
+              {/* Heading */}
+              <div style={{ ...typography.heading, color: C.text, marginBottom: 8 }}>
+                Your plan is set
+              </div>
+              <div style={{ fontSize: 13, color: C.muted, marginBottom: 24 }}>
+                Ready to explore your route
+              </div>
+
+              {/* Plan Details Card */}
+              <div style={{
+                background: colors.lightGray,
+                borderRadius: 16,
+                padding: 16,
+                marginBottom: 24,
+                textAlign: 'left',
+              }}>
+                {/* From Location */}
+                <div style={{ display: 'flex', gap: 12, marginBottom: 12, alignItems: 'center' }}>
+                  <svg width="18" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ flexShrink: 0 }}>
+                    <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" fill="none" stroke={colors.primary} strokeWidth="1.5" />
+                  </svg>
+                  <div>
+                    <div style={{ fontSize: 11, color: C.muted, fontWeight: 500 }}>From</div>
+                    <div style={{ fontSize: 14, fontWeight: 600, color: C.text }}>
+                      {startLocation || 'Your Location'}
+                    </div>
+                  </div>
+                </div>
+
+                {/* To Location */}
+                <div style={{ display: 'flex', gap: 12, marginBottom: 12, alignItems: 'flex-start' }}>
+                  <svg width="18" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ flexShrink: 0, marginTop: 2 }}>
+                    <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" fill={colors.primary} />
+                  </svg>
+                  <div>
+                    <div style={{ fontSize: 11, color: C.muted, fontWeight: 500 }}>To</div>
+                    <div style={{ fontSize: 14, fontWeight: 600, color: C.text }}>
+                      {endLocation}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Time */}
+                <div style={{ display: 'flex', gap: 12, marginBottom: 12, alignItems: 'flex-start' }}>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ flexShrink: 0, marginTop: 2 }}>
+                    <circle cx="12" cy="12" r="10" stroke={colors.primary} strokeWidth="1.5" />
+                    <path d="M12 6V12L16 14" stroke={colors.primary} strokeWidth="1.5" strokeLinecap="round" />
+                  </svg>
+                  <div>
+                    <div style={{ fontSize: 11, color: C.muted, fontWeight: 500 }}>Departs</div>
+                    <div style={{ fontSize: 14, fontWeight: 600, color: C.text }}>
+                      {selectedTime && selectedDate ?
+                        `${new Date(selectedDate).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })} at ${selectedTime}`
+                        : 'Not set'
+                      }
+                    </div>
+                  </div>
+                </div>
+
+                {/* Privacy Status */}
+                <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
+                  {isPublic ? (
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ flexShrink: 0, marginTop: 2 }}>
+                      <circle cx="12" cy="12" r="10" stroke={colors.primary} strokeWidth="1.5" />
+                      <path d="M7.5 12C7.5 9.51 9.51 7.5 12 7.5C14.49 7.5 16.5 9.51 16.5 12C16.5 14.49 14.49 16.5 12 16.5C9.51 16.5 7.5 14.49 7.5 12Z" stroke={colors.primary} strokeWidth="1.5" />
+                    </svg>
+                  ) : (
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ flexShrink: 0, marginTop: 2 }}>
+                      <path d="M12 2C8.13 2 5 5.13 5 9V14C5 16.55 12 21 12 21S19 16.55 19 14V9C19 5.13 15.87 2 12 2Z" stroke={colors.primary} strokeWidth="1.5" fill="none" />
+                      <path d="M10 12L11.5 13.5L15 10" stroke={colors.primary} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  )}
+                  <div>
+                    <div style={{ fontSize: 11, color: C.muted, fontWeight: 500 }}>Visibility</div>
+                    <div style={{ fontSize: 14, fontWeight: 600, color: C.text }}>
+                      {isPublic ? 'Public walk' : 'Private walk'}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Primary CTA - View All Plans */}
+              <button
+                onClick={() => {
+                  setShowConfirmation(false)
+                  setActiveTab('myplans')
+                  setStep('form')
+                }}
+                style={{
+                  background: colors.primary,
+                  color: colors.white,
+                  border: 'none',
+                  borderRadius: 24,
+                  padding: '12px 24px',
+                  fontSize: 15,
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  width: '100%',
+                  transition: 'all 0.2s',
+                }}
+              >
+                View All Plans
+              </button>
             </div>
           </div>
         )}
@@ -2257,7 +2515,7 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
 
   if (step === 'preview') {
     return (
-      <div style={{ padding: '14px 14px', display: 'flex', flexDirection: 'column', gap: 14, overflow: 'auto', flex: 1 }}>
+      <div style={{ padding: `${spacing.lg}px ${spacing.lg}px`, display: 'flex', flexDirection: 'column', gap: 14, overflow: 'auto', flex: 1 }}>
         {/* Tab Structure */}
         <div style={{ display: 'flex', gap: 8, borderBottom: `1px solid ${C.border}`, marginBottom: 8 }}>
           <button
@@ -2274,10 +2532,10 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
               paddingBottom: 12,
               background: 'none',
               border: 'none',
-              borderBottom: activeTab === 'create' ? `3px solid #FF7EC8` : 'none',
+              borderBottom: activeTab === 'create' ? `3px solid ${colors.primary}` : 'none',
               fontSize: 14,
               fontWeight: 700,
-              color: activeTab === 'create' ? '#FF7EC8' : C.muted,
+              color: activeTab === 'create' ? colors.primary : C.muted,
               cursor: 'pointer',
             }}
           >
@@ -2290,10 +2548,10 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
               paddingBottom: 12,
               background: 'none',
               border: 'none',
-              borderBottom: activeTab === 'myplans' ? `3px solid #FF7EC8` : 'none',
+              borderBottom: activeTab === 'myplans' ? `3px solid ${colors.primary}` : 'none',
               fontSize: 14,
               fontWeight: 700,
-              color: activeTab === 'myplans' ? '#FF7EC8' : C.muted,
+              color: activeTab === 'myplans' ? colors.primary : C.muted,
               cursor: 'pointer',
             }}
           >
@@ -2364,11 +2622,11 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
             Your safe walk
           </div>
           <div style={{ fontSize: 13, color: C.text, marginBottom: 10, display: 'flex', alignItems: 'center', gap: 10 }}>
-            <AppIcon src={iconFrom} alt="From" size={16} light />
+            <AppIcon src={whereIcon} alt="Where" size={16} light />
             {startLocation}
           </div>
           <div style={{ fontSize: 13, color: C.text, marginBottom: 10, display: 'flex', alignItems: 'center', gap: 10 }}>
-            <AppIcon src={iconTo} alt="To" size={16} light />
+            <AppIcon src={destinationIcon} alt="Destination" size={16} light />
             {endLocation}
           </div>
           <div style={{ fontSize: 13, color: C.text, marginBottom: 10, display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -2391,7 +2649,7 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
             textAlign: 'center',
             fontSize: 12,
             fontWeight: 700,
-            color: '#FF7EC8',
+            color: colors.primary,
           }}>
             ✓ Plan saved to your collection
           </div>
@@ -2407,7 +2665,7 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
             width: '100%',
             padding: '12px',
             borderRadius: 20,
-            background: 'linear-gradient(135deg, #FF7EC8 0%, #D8A3FF 100%)',
+            background: primaryGradient,
             border: 'none',
             fontSize: 13,
             fontWeight: 700,
@@ -2440,7 +2698,7 @@ function PlanCard({ p }) {
       border: `1px solid ${C.border}`,
       boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
       display: 'flex',
-      gap: 12,
+      gap: spacing.md,
       alignItems: 'flex-start',
     }}>
       <div style={{
@@ -2485,7 +2743,7 @@ function PlanCard({ p }) {
         </div>
         <div style={{ display: 'flex', gap: 7 }}>
           <button style={{
-            background: 'linear-gradient(135deg, #FF7EC8 0%, #D8A3FF 100%)',
+            background: primaryGradient,
             color: 'white',
             border: 'none',
             borderRadius: 16,
@@ -2500,12 +2758,12 @@ function PlanCard({ p }) {
             onClick={() => setSaved(!saved)}
             style={{
               background: saved ? '#FFD4E8' : 'none',
-              border: `1px solid ${saved ? '#FF7EC8' : C.border}`,
+              border: `1px solid ${saved ? colors.primary : C.border}`,
               borderRadius: 16,
               padding: '6px 12px',
               fontSize: 11,
               fontWeight: 700,
-              color: saved ? '#FF7EC8' : C.muted,
+              color: saved ? colors.primary : C.muted,
               cursor: 'pointer',
             }}
           >
@@ -2521,21 +2779,19 @@ function PlanCard({ p }) {
 function EnhancedEventRow({ e, onPlanEvent, savedEvents, setSavedEvents }) {
   const isSaved = savedEvents.some(ev => ev.title === e.title)
   const isFreeEvent = e.price === 'Free'
-  const backgroundTint = isFreeEvent ? '#F3E5F5' : '#E3F2FD'
 
   return (
     <div style={{
-      background: backgroundTint,
-      borderRadius: 16,
-      padding: '14px 16px',
-      border: `1px solid ${C.border}`,
-      boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
+      background: colors.white,
+      borderRadius: 12,
+      padding: `${spacing.lg}px`,
+      border: `1px solid ${colors.border}`,
+      boxShadow: shadows.sm,
     }}>
-      <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
+      <div style={{ display: 'flex', gap: spacing.md, alignItems: 'flex-start' }}>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{
-            fontSize: 14,
-            fontWeight: 800,
+            ...typography.subheading,
             color: C.text,
             marginBottom: 2,
           }}>
@@ -2549,7 +2805,8 @@ function EnhancedEventRow({ e, onPlanEvent, savedEvents, setSavedEvents }) {
             alignItems: 'center',
             gap: 4,
           }}>
-            📍 {e.address}
+            <AppIcon src={destinationIcon} alt="" size={12} />
+            {e.address}
           </div>
           <div style={{
             fontSize: 10,
@@ -2613,14 +2870,23 @@ function EnhancedEventRow({ e, onPlanEvent, savedEvents, setSavedEvents }) {
           }}>
             {e.desc}
           </div>
-          <div style={{ display: 'flex', gap: 8 }}>
+          <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
             <button onClick={() => onPlanEvent?.(e.location)} style={{
-              flex: 1,
-              ...primaryButtonStyle,
-              padding: '8px 12px',
-              fontSize: 11,
+              width: 277,
+              height: 32,
+              background: colors.primary,
+              color: colors.white,
+              border: 'none',
+              borderRadius: 24,
+              fontSize: 14,
+              fontWeight: 600,
+              cursor: 'pointer',
+              transition: transitions.standard,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
             }}>
-              Plan happy path
+              Plan path
             </button>
             <button
               onClick={() => {
@@ -2631,26 +2897,31 @@ function EnhancedEventRow({ e, onPlanEvent, savedEvents, setSavedEvents }) {
                 }
               }}
               style={{
+                width: 48,
+                height: 48,
                 background: 'none',
                 border: 'none',
-                fontSize: 16,
                 cursor: 'pointer',
                 padding: 0,
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
+                borderRadius: 8,
+                transition: transitions.standard,
               }}
-              title="Save event"
+              aria-label={isSaved ? 'Unsave event' : 'Save event'}
+              title={isSaved ? 'Unsave event' : 'Save event'}
             >
-              <AppIcon src={isSaved ? iconFilledHeart : iconHeart} alt="Save event" size={20} color={isSaved ? undefined : "gray"} />
+              <AppIcon src={isSaved ? iconFilledHeart : iconHeart} alt="" size={20} color={isSaved ? undefined : "gray"} />
             </button>
             {e.sourceUrl && (
               <a
                 href={e.sourceUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                title="Open event link"
                 style={{
+                  width: 48,
+                  height: 48,
                   background: 'none',
                   border: 'none',
                   display: 'flex',
@@ -2659,9 +2930,13 @@ function EnhancedEventRow({ e, onPlanEvent, savedEvents, setSavedEvents }) {
                   cursor: 'pointer',
                   textDecoration: 'none',
                   padding: 0,
+                  borderRadius: 8,
+                  transition: transitions.standard,
                 }}
+                aria-label="Open event link"
+                title="Open event link"
               >
-                <AppIcon src={iconLink} alt="Open event link" size={20} color="gray" />
+                <AppIcon src={iconLink} alt="" size={20} color="gray" />
               </a>
             )}
           </div>
@@ -2741,7 +3016,7 @@ function EventMapView({ events, onEventSelect }) {
           boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
           zIndex: 10,
         }}>
-          <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
+          <div style={{ display: 'flex', gap: spacing.md, alignItems: 'flex-start' }}>
             <div style={{
               width: 40,
               height: 40,
@@ -2779,17 +3054,18 @@ function EventMapView({ events, onEventSelect }) {
                 }}
                 style={{
                   width: '100%',
-                  background: 'linear-gradient(135deg, #FF7EC8 0%, #D8A3FF 100%)',
-                  color: 'white',
+                  background: colors.primary,
+                  color: colors.white,
                   border: 'none',
-                  borderRadius: 10,
-                  padding: '8px 0',
-                  fontSize: 12,
-                  fontWeight: 700,
+                  borderRadius: 24,
+                  padding: `${spacing.sm}px ${spacing.lg}px`,
+                  fontSize: 14,
+                  fontWeight: 600,
                   cursor: 'pointer',
+                  transition: transitions.standard,
                 }}
               >
-                Plan happy path
+                Plan path
               </button>
             </div>
             <button
@@ -2815,29 +3091,30 @@ function EventMapView({ events, onEventSelect }) {
 // ── Events View ──────────────────────────────────────────────────
 function EventsView({ onPlanEvent, savedEvents, setSavedEvents }) {
   const [timeFilter, setTimeFilter] = useState('All')
-  const [priceFilter, setPriceFilter] = useState('All')
+  const [priceFilter, setPriceFilter] = useState('Free')
   const [mapViewOpen, setMapViewOpen] = useState(false)
 
   const timeFilters = ['All', 'Today', 'Tonight', 'Tomorrow', 'This Week', 'This Weekend']
-  const priceFilters = ['All', 'Free']
 
   const featured = events.find((e) => e.featured)
   const rest = events.filter((e) => !e.featured)
   let filteredEvents = filterEventsByTime(events, timeFilter)
   if (priceFilter === 'Free') {
     filteredEvents = filteredEvents.filter((e) => e.price === 'Free')
+  } else if (priceFilter === 'Paid') {
+    filteredEvents = filteredEvents.filter((e) => e.price !== 'Free')
   }
 
   return (
-    <div style={{ padding: '14px 14px', display: 'flex', flexDirection: 'column', gap: 12, overflow: 'auto', position: 'relative' }}>
+    <div style={{ padding: `${spacing.lg}px ${spacing.lg}px`, display: 'flex', flexDirection: 'column', gap: spacing.md, overflow: 'auto', position: 'relative' }}>
       {/* Section header */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div>
-          <div style={{ fontSize: 16, fontWeight: 800, color: C.text }}>
+          <div style={{ ...typography.heading, color: C.text }}>
             Downtown SJ events
           </div>
           <div style={{ fontSize: 11, color: C.muted, marginTop: 2 }}>
-            April & May 2026 · sourced live
+            July 2026 · sourced live
           </div>
         </div>
         <button
@@ -2865,7 +3142,7 @@ function EventsView({ onPlanEvent, savedEvents, setSavedEvents }) {
         background: C.bg,
         paddingTop: 12,
         paddingBottom: 12,
-        marginBottom: 12,
+        marginBottom: spacing.md,
         display: 'flex',
         gap: 8,
         flexWrap: 'wrap',
@@ -2881,9 +3158,9 @@ function EventsView({ onPlanEvent, savedEvents, setSavedEvents }) {
               fontSize: 12,
               fontWeight: 700,
               cursor: 'pointer',
-              background: timeFilter === f ? 'linear-gradient(135deg, #FF7EC8 0%, #D8A3FF 100%)' : C.card,
-              color: timeFilter === f ? 'white' : C.muted,
-              border: `1px solid ${timeFilter === f ? '#FF7EC8' : C.border}`,
+              background: timeFilter === f ? 'transparent' : C.card,
+              color: timeFilter === f ? colors.primary : C.muted,
+              border: `${timeFilter === f ? '2' : '1'}px solid ${timeFilter === f ? colors.primary : C.border}`,
               whiteSpace: 'nowrap',
               transition: 'all 0.2s',
             }}
@@ -2891,30 +3168,27 @@ function EventsView({ onPlanEvent, savedEvents, setSavedEvents }) {
             {f}
           </button>
         ))}
-        {priceFilters.map((f) => (
-          <button
-            key={f}
-            onClick={() => setPriceFilter(f)}
-            style={{
-              borderRadius: 20,
-              padding: '8px 16px',
-              fontSize: 12,
-              fontWeight: 700,
-              cursor: 'pointer',
-              background: priceFilter === f ? 'linear-gradient(135deg, #FF7EC8 0%, #D8A3FF 100%)' : C.card,
-              color: priceFilter === f ? 'white' : C.muted,
-              border: `1px solid ${priceFilter === f ? '#FF7EC8' : C.border}`,
-              whiteSpace: 'nowrap',
-              transition: 'all 0.2s',
-            }}
-          >
-            {f}
-          </button>
-        ))}
+        <button
+          onClick={() => setPriceFilter(priceFilter === 'Free' ? 'Paid' : 'Free')}
+          style={{
+            borderRadius: 20,
+            padding: '8px 16px',
+            fontSize: 12,
+            fontWeight: 700,
+            cursor: 'pointer',
+            background: 'transparent',
+            color: priceFilter === 'Free' ? '${colors.primary}' : '${colors.primary}',
+            border: `2px solid ${priceFilter === 'Free' ? '${colors.primary}' : '${colors.primary}'}`,
+            whiteSpace: 'nowrap',
+            transition: 'all 0.2s',
+          }}
+        >
+          {priceFilter === 'Free' ? 'Free' : 'Paid'}
+        </button>
       </div>
 
       {/* Event Rows */}
-      {filterEventsByTime(events, timeFilter).map((e, i) => (
+      {filteredEvents.map((e, i) => (
         <EnhancedEventRow key={i} e={e} onPlanEvent={onPlanEvent} savedEvents={savedEvents} setSavedEvents={setSavedEvents} />
       ))}
 
@@ -2952,7 +3226,7 @@ function EventsView({ onPlanEvent, savedEvents, setSavedEvents }) {
             >
               ✕
             </button>
-            <h2 style={{ fontSize: 18, fontWeight: 800, color: C.text, marginBottom: 12 }}>
+            <h2 style={{ fontSize: 18, fontWeight: 800, color: C.text, marginBottom: spacing.md }}>
               Events {timeFilter !== 'All' && `· ${timeFilter}`}
             </h2>
             <EventMapView events={filteredEvents} onEventSelect={onPlanEvent} />
@@ -3007,7 +3281,7 @@ function FeaturedEvent({ e }) {
       }}>
         {e.title}
       </div>
-      <div style={{ fontSize: 12, color: C.muted, lineHeight: 1.4, marginBottom: 12 }}>
+      <div style={{ fontSize: 12, color: C.muted, lineHeight: 1.4, marginBottom: spacing.md }}>
         {e.desc}
       </div>
 
@@ -3061,7 +3335,7 @@ function EventRow({ e }) {
       padding: '13px 14px',
       border: `1px solid ${C.border}`,
       display: 'flex',
-      gap: 12,
+      gap: spacing.md,
       alignItems: 'flex-start',
     }}>
       <div style={{
@@ -3150,7 +3424,7 @@ function EventRow({ e }) {
 // ── Profile View ───────────────────────────────────────────────────
 function ProfileView({ savedRoutes, savedEvents, savedPlans = [], favoritedPlans = [], onPlanEvent }) {
   return (
-    <div style={{ padding: '14px 14px', display: 'flex', flexDirection: 'column', gap: 12, overflow: 'auto' }}>
+    <div style={{ padding: `${spacing.lg}px ${spacing.lg}px`, display: 'flex', flexDirection: 'column', gap: spacing.md, overflow: 'auto' }}>
       <div style={{ fontSize: 20, fontWeight: 800, color: C.text }}>
         Your Profile
       </div>
@@ -3163,21 +3437,21 @@ function ProfileView({ savedRoutes, savedEvents, savedPlans = [], favoritedPlans
         border: `1px solid ${C.border}`,
         boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
       }}>
-        <div style={{ fontSize: 14, fontWeight: 700, color: C.text, marginBottom: 12 }}>
+        <div style={{ fontSize: 14, fontWeight: 700, color: C.text, marginBottom: spacing.md }}>
           Your Stats
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 12 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: spacing.md, marginBottom: spacing.md }}>
           <div>
-            <div style={{ fontSize: 24, fontWeight: 800, color: '#FF7EC8' }}>12</div>
+            <div style={{ fontSize: 24, fontWeight: 800, color: colors.primary }}>12</div>
             <div style={{ fontSize: 11, color: C.muted, marginTop: 2 }}>Walks completed</div>
           </div>
           <div>
-            <div style={{ fontSize: 24, fontWeight: 800, color: '#5B95FE' }}>45</div>
+            <div style={{ fontSize: 24, fontWeight: 800, color: '${colors.primary}' }}>45</div>
             <div style={{ fontSize: 11, color: C.muted, marginTop: 2 }}>km walked</div>
           </div>
         </div>
         <div>
-          <div style={{ fontSize: 16, fontWeight: 700, color: '#FF7EC8' }}>7 day streak! 🔥</div>
+          <div style={{ fontSize: 16, fontWeight: 700, color: colors.primary }}>7 day streak! 🔥</div>
           <div style={{ fontSize: 11, color: C.muted, marginTop: 4 }}>Keep walking to maintain your streak</div>
         </div>
       </div>
@@ -3190,7 +3464,7 @@ function ProfileView({ savedRoutes, savedEvents, savedPlans = [], favoritedPlans
         border: `1px solid ${C.border}`,
         boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
       }}>
-        <div style={{ fontSize: 14, fontWeight: 700, color: C.text, marginBottom: 12 }}>
+        <div style={{ fontSize: 14, fontWeight: 700, color: C.text, marginBottom: spacing.md }}>
           Rewards
         </div>
 
@@ -3210,7 +3484,7 @@ function ProfileView({ savedRoutes, savedEvents, savedPlans = [], favoritedPlans
             <div style={{
               width: '20%',
               height: '100%',
-              background: 'linear-gradient(135deg, #FF7EC8 0%, #D8A3FF 100%)',
+              background: primaryGradient,
               transition: 'width 0.3s',
             }} />
           </div>
@@ -3228,7 +3502,7 @@ function ProfileView({ savedRoutes, savedEvents, savedPlans = [], favoritedPlans
         border: `1px solid ${C.border}`,
         boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
       }}>
-        <div style={{ fontSize: 14, fontWeight: 700, color: C.text, marginBottom: 12 }}>
+        <div style={{ fontSize: 14, fontWeight: 700, color: C.text, marginBottom: spacing.md }}>
           Saved Events ({savedEvents?.length || 0})
         </div>
         {savedEvents && savedEvents.length > 0 ? (
@@ -3239,7 +3513,7 @@ function ProfileView({ savedRoutes, savedEvents, savedPlans = [], favoritedPlans
                 style={{
                   background: C.bg,
                   borderRadius: 12,
-                  padding: '12px 14px',
+                  padding: `${spacing.lg}px`,
                   border: `1px solid ${C.border}`,
                   display: 'flex',
                   gap: 10,
@@ -3263,7 +3537,7 @@ function ProfileView({ savedRoutes, savedEvents, savedPlans = [], favoritedPlans
                 <button
                   onClick={() => onPlanEvent?.(event.location)}
                   style={{
-                    background: 'linear-gradient(135deg, #FF7EC8 0%, #D8A3FF 100%)',
+                    background: primaryGradient,
                     color: 'white',
                     border: 'none',
                     borderRadius: 8,
@@ -3295,7 +3569,7 @@ function ProfileView({ savedRoutes, savedEvents, savedPlans = [], favoritedPlans
         border: `1px solid ${C.border}`,
         boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
       }}>
-        <div style={{ fontSize: 14, fontWeight: 700, color: C.text, marginBottom: 12 }}>
+        <div style={{ fontSize: 14, fontWeight: 700, color: C.text, marginBottom: spacing.md }}>
           Saved Plans ({favoritedPlans?.length || 0})
         </div>
         {favoritedPlans && favoritedPlans.length > 0 ? (
@@ -3309,7 +3583,7 @@ function ProfileView({ savedRoutes, savedEvents, savedPlans = [], favoritedPlans
                   style={{
                     background: C.bg,
                     borderRadius: 12,
-                    padding: '12px 14px',
+                    padding: `${spacing.lg}px`,
                     border: `1px solid ${C.border}`,
                     display: 'flex',
                     flexDirection: 'column',
@@ -3344,7 +3618,7 @@ function ProfileView({ savedRoutes, savedEvents, savedPlans = [], favoritedPlans
         border: `1px solid ${C.border}`,
         boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
       }}>
-        <div style={{ fontSize: 14, fontWeight: 700, color: C.text, marginBottom: 12 }}>
+        <div style={{ fontSize: 14, fontWeight: 700, color: C.text, marginBottom: spacing.md }}>
           Saved Routes ({savedRoutes?.length || 0})
         </div>
         {savedRoutes && savedRoutes.length > 0 ? (
@@ -3355,7 +3629,7 @@ function ProfileView({ savedRoutes, savedEvents, savedPlans = [], favoritedPlans
                 style={{
                   background: C.bg,
                   borderRadius: 12,
-                  padding: '12px 14px',
+                  padding: `${spacing.lg}px`,
                   border: `1px solid ${C.border}`,
                   display: 'flex',
                   alignItems: 'center',
@@ -3517,7 +3791,7 @@ export default function App() {
     const livelyRoute = {
       name: `${startLocation} to ${endLocation} (Lively)`,
       type: 'lively',
-      color: '#FF7EC8',
+      color: colors.primary,
       distance: `${distance.toFixed(1)} km`,
       duration: `${Math.round((distance / 1.4) * 60)} min`,
       points: baseWaypoints,
@@ -3532,7 +3806,7 @@ export default function App() {
     const scenicRoute = {
       name: `${startLocation} to ${endLocation} (Scenic)`,
       type: 'scenic',
-      color: '#D8A3FF',
+      color: '${colors.primary}',
       distance: `${(distance * 1.2).toFixed(1)} km`,
       duration: `${Math.round((distance * 1.2 / 1.4) * 60)} min`,
       points: baseWaypoints,
@@ -3548,11 +3822,11 @@ export default function App() {
 
 
   const tabs = [
-    { id: 'home', label: 'Home', icon: iconHome, view: TodayView },
-    { id: 'map', label: 'Map', icon: iconMap, view: SafeMapView },
-    { id: 'plan', label: 'Plan', icon: iconPlan, view: TomorrowView },
-    { id: 'events', label: 'Events', icon: iconEvents, view: EventsView },
-    { id: 'neighbors', label: 'Neighbors', icon: iconNeighbors, view: NeighborsView },
+    { id: 'home', label: 'Home', icon: iconHome, activeIcon: iconHomeActive, view: TodayView },
+    { id: 'map', label: 'Map', icon: iconMap, activeIcon: iconMapActive, view: SafeMapView },
+    { id: 'plan', label: 'Plan', icon: iconPlan, activeIcon: iconPlanActive, view: TomorrowView },
+    { id: 'events', label: 'Events', icon: iconEvents, activeIcon: iconEventsActive, view: EventsView },
+    { id: 'neighbors', label: 'Neighbors', icon: iconNeighbors, activeIcon: iconNeighborsActive, view: NeighborsView },
   ]
 
   const currentTab = tabs.find((t) => t.id === activeTab)
@@ -3594,7 +3868,7 @@ export default function App() {
             borderRadius: '50%',
           }}
         >
-          <img src={profilepic8} alt="Profile" style={{ width: 32, height: 32, borderRadius: '50%', objectFit: 'cover' }} />
+          <img src={profilePictureIcon} alt="Profile" style={{ width: 32, height: 32, borderRadius: '50%', objectFit: 'cover' }} />
         </button>
       </div>
 
@@ -3658,7 +3932,7 @@ export default function App() {
             />
           ) : activeTab === 'neighbors' ? (
             <>
-              <NeighborsView onJoinWalk={handleJoinWalk} />
+              <NeighborsView onJoinWalk={handleJoinWalk} onPlanWalk={() => setActiveTab('plan')} />
               {joinWalkModalOpen && pendingWalkFromJoin && (
                 <div style={{
                   position: 'fixed',
@@ -3681,7 +3955,7 @@ export default function App() {
                     <div style={{ fontSize: 16, fontWeight: 800, color: C.text, marginBottom: 16 }}>
                       Make this walk public or private?
                     </div>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginBottom: 20 }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: spacing.md, marginBottom: spacing.xl }}>
                       <PrivatePublicToggle isPublic={joinWalkIsPublicModal} onChange={setJoinWalkIsPublicModal} />
                       <div style={{ fontSize: 13, color: C.muted, textAlign: 'left' }}>
                         {joinWalkIsPublicModal ? 'Neighbors can see this planned walk.' : 'Only you will see this walk.'}
@@ -3692,7 +3966,7 @@ export default function App() {
                       style={{
                         width: '100%',
                         padding: '12px',
-                        background: 'linear-gradient(135deg, #FF7EC8 0%, #D8A3FF 100%)',
+                        background: primaryGradient,
                         color: 'white',
                         border: 'none',
                         borderRadius: 20,
@@ -3756,7 +4030,7 @@ export default function App() {
               </div>
             </div>
 
-            <div style={{ flex: 1, padding: 16, overflow: 'auto', display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <div style={{ flex: 1, padding: 16, overflow: 'auto', display: 'flex', flexDirection: 'column', gap: spacing.md }}>
               {routeOptions.map((route) => (
                 <div
                   key={route.type}
@@ -3787,7 +4061,7 @@ export default function App() {
                   <div style={{ fontSize: 11, color: C.muted, marginBottom: 6 }}>
                     {route.description}
                   </div>
-                  <div style={{ display: 'flex', gap: 12, fontSize: 11, color: C.text, marginBottom: 6 }}>
+                  <div style={{ display: 'flex', gap: spacing.md, fontSize: 11, color: C.text, marginBottom: 6 }}>
                     <div>⏱️ {route.duration}</div>
                     <div>📍 {route.distance}</div>
                     <div>👥 {route.peopleWalking}</div>
@@ -3829,19 +4103,25 @@ export default function App() {
                   }}
                   disabled={!selectedRoute}
                   style={{
-                    flex: 1,
-                    padding: '12px',
-                    background: selectedRoute ? 'linear-gradient(135deg, #FF7EC8 0%, #D8A3FF 100%)' : C.muted,
-                    color: 'white',
+                    width: 277,
+                    height: 32,
+                    backgroundColor: selectedRoute ? '#FF4D9E' : '#F0F0F0',
+                    backgroundImage: 'none',
+                    color: selectedRoute ? 'white' : '#888888',
                     border: 'none',
-                    borderRadius: 12,
+                    borderRadius: 24,
                     fontSize: 14,
-                    fontWeight: 700,
+                    fontWeight: 600,
                     cursor: selectedRoute ? 'pointer' : 'not-allowed',
                     opacity: selectedRoute ? 1 : 0.5,
+                    transition: 'all 0.2s',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    boxShadow: 'none',
                   }}
                 >
-                  Confirm Route
+                  Start Route
                 </button>
               </div>
               <button
@@ -3983,12 +4263,12 @@ export default function App() {
             }}
           >
             <img
-              src={tab.icon}
+              src={activeTab === tab.id ? tab.activeIcon : tab.icon}
               alt={tab.label}
               style={{
                 width: 22,
                 height: 22,
-                filter: activeTab === tab.id ? 'brightness(0) saturate(1) hue-rotate(320deg)' : `opacity(0.5)`,
+                filter: activeTab === tab.id ? 'none' : `opacity(0.5)`,
                 transition: 'filter 0.2s',
               }}
             />

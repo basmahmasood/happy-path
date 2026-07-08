@@ -118,6 +118,7 @@ export default function ScrollableTimePicker({ selectedDate, selectedTime, onDat
     gap: '0px',
     fontFamily: "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif",
     padding: '0',
+    overflow: 'hidden',
   };
 
   const columnStyle = {
@@ -134,31 +135,36 @@ export default function ScrollableTimePicker({ selectedDate, selectedTime, onDat
     paddingBottom: `${PADDING}px`,
   };
 
-  const itemButtonStyle = (isSelected, columnType) => {
-    let borderRadius = 0;
+  const dayColumnStyle = {
+    ...columnStyle,
+    borderRadius: '6px 0 0 6px',
+    overflowY: 'scroll',
+    overflowX: 'hidden',
+  };
+
+  const periodColumnStyle = {
+    ...columnStyle,
+    borderRadius: '0 6px 6px 0',
+    overflowY: 'scroll',
+    overflowX: 'hidden',
+  };
+
+  const itemButtonStyle = (isSelected, columnType, isFirst, isLast) => {
     let padding = '0 12px';
 
     if (isSelected) {
-      if (columnType === 'day') {
-        borderRadius = '240px 0 0 240px';
-        padding = '0 8px';
-      } else if (columnType === 'period') {
-        borderRadius = '0 240px 240px 0';
-        padding = '0 8px';
-      } else {
-        padding = '0 16px';
-      }
+      padding = '0 16px';
     }
 
     return {
       padding: padding,
       fontSize: isSelected ? 18 : 14,
       fontWeight: isSelected ? 700 : 500,
-      color: isSelected ? '#FF7EC8' : '#CCCCCC',
+      color: isSelected ? 'rgb(255, 77, 158)' : '#CCCCCC',
       textAlign: 'center',
       border: 'none',
-      background: isSelected ? 'rgba(255, 111, 191, 0.24)' : 'transparent',
-      borderRadius: borderRadius,
+      background: isSelected ? 'rgba(255, 77, 158, 0.24)' : 'transparent',
+      borderRadius: '0px',
       cursor: 'pointer',
       transition: 'all 0.2s ease',
       scrollSnapAlign: 'center',
@@ -168,7 +174,7 @@ export default function ScrollableTimePicker({ selectedDate, selectedTime, onDat
       alignItems: 'center',
       justifyContent: 'center',
       flexShrink: 0,
-      margin: isSelected ? '0 -4px' : '0',
+      margin: '0',
     };
   };
 
@@ -186,7 +192,7 @@ export default function ScrollableTimePicker({ selectedDate, selectedTime, onDat
 
       <div style={containerStyle}>
         {/* Day Column */}
-        <div style={columnStyle} className="scroll-picker-column" ref={dayScrollRef}>
+        <div style={dayColumnStyle} className="scroll-picker-column" ref={dayScrollRef}>
           {days.map((day, idx) => {
             const dayName = day.toLocaleDateString('default', { weekday: 'short' });
             const dayNum = day.getDate();
@@ -195,7 +201,7 @@ export default function ScrollableTimePicker({ selectedDate, selectedTime, onDat
               <button
                 key={idx}
                 onClick={() => handleDaySelect(idx)}
-                style={itemButtonStyle(isSelected, 'day')}
+                style={itemButtonStyle(isSelected, 'day', idx === 0, idx === days.length - 1)}
               >
                 <div>
                   <div style={{ fontSize: isSelected ? 13 : 11, lineHeight: '1.1', marginBottom: '2px' }}>{dayName}</div>
@@ -216,7 +222,7 @@ export default function ScrollableTimePicker({ selectedDate, selectedTime, onDat
               <button
                 key={idx}
                 onClick={() => handleTimeSelect(idx, minuteIdx, periodIdx)}
-                style={itemButtonStyle(isSelected, 'hour')}
+                style={itemButtonStyle(isSelected, 'hour', false, false)}
               >
                 {hour}
               </button>
@@ -232,7 +238,7 @@ export default function ScrollableTimePicker({ selectedDate, selectedTime, onDat
               <button
                 key={idx}
                 onClick={() => handleTimeSelect(hourIdx, idx, periodIdx)}
-                style={itemButtonStyle(isSelected, 'minute')}
+                style={itemButtonStyle(isSelected, 'minute', false, false)}
               >
                 {minute}
               </button>
@@ -241,14 +247,14 @@ export default function ScrollableTimePicker({ selectedDate, selectedTime, onDat
         </div>
 
         {/* Period Column (AM/PM) */}
-        <div style={columnStyle} className="scroll-picker-column" ref={periodScrollRef}>
+        <div style={periodColumnStyle} className="scroll-picker-column" ref={periodScrollRef}>
           {periods.map((period, idx) => {
             const isSelected = periodIdx === idx;
             return (
               <button
                 key={idx}
                 onClick={() => handleTimeSelect(hourIdx, minuteIdx, idx)}
-                style={itemButtonStyle(isSelected, 'period')}
+                style={itemButtonStyle(isSelected, 'period', idx === 0, idx === periods.length - 1)}
               >
                 {period}
               </button>

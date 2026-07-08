@@ -1,0 +1,51 @@
+/* src/styles/global.css */
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background-color: #F9F9F9;
+  color: #1A1A1A;
+}
+
+/* Remove default focus outlines */
+*:focus {
+  outline: none;
+}
+
+/* Add custom focus rings to all interactive elements */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #FF4D9E;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Button press feedback */
+button {
+  transition: all 200ms ease-in-out;
+  cursor: pointer;
+}
+
+button:active {
+  opacity: 0.85;
+  transform: scale(0.98);
+}
+
+/* Input placeholder styling */
+input::placeholder,
+textarea::placeholder {
+  color: #888888;
+}
+
+/* Remove tap highlight on mobile */
+button, a {
+  -webkit-tap-highlight-color: transparent;
+}

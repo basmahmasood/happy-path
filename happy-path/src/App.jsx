@@ -1288,7 +1288,7 @@ function ExploreView({ onCustomPathCreate, onNavigateToMap, onNavigateToPlan }) 
               gap: 8,
             }}>
               <div style={{ fontSize: 12, fontWeight: 500, color: '#A18896', marginBottom: 4, paddingRight: spacing.lg }}>
-                Popular routes right now
+                ← Popular routes right now →
               </div>
               {[
                 { start: 'San Jose State University', end: 'Tech Museum', neighbors: 12 },
@@ -1395,10 +1395,6 @@ function ExploreView({ onCustomPathCreate, onNavigateToMap, onNavigateToPlan }) 
           </div>
         </div>
 
-        {/* Scroll Hint */}
-        <div style={{ fontSize: 11, color: '#A18896', textAlign: 'center', marginTop: 8 }}>
-          ← Scroll for nearby →
-        </div>
       </div>
 
     </div>
@@ -2364,7 +2360,7 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
         {/* Confirmation Popup */}
         {showConfirmation && (
           <div style={{
-            position: 'fixed',
+            position: 'absolute',
             top: 0,
             left: 0,
             right: 0,
@@ -3197,7 +3193,7 @@ function EventsView({ onPlanEvent, savedEvents, setSavedEvents }) {
       {/* Map view modal */}
       {mapViewOpen && (
         <div style={{
-          position: 'fixed',
+          position: 'absolute',
           inset: 0,
           background: 'rgba(0,0,0,0.5)',
           zIndex: 200,
@@ -3840,6 +3836,7 @@ export default function App() {
       height: '100vh',
       display: 'flex',
       flexDirection: 'column',
+      position: 'relative',
       background: C.bg,
       color: C.text,
       fontFamily: 'Plus Jakarta Sans, -apple-system, BlinkMacSystemFont, sans-serif',
@@ -3935,7 +3932,7 @@ export default function App() {
               <NeighborsView onJoinWalk={handleJoinWalk} onPlanWalk={() => setActiveTab('plan')} />
               {joinWalkModalOpen && pendingWalkFromJoin && (
                 <div style={{
-                  position: 'fixed',
+                  position: 'absolute',
                   top: 0,
                   left: 0,
                   right: 0,
@@ -4232,18 +4229,13 @@ export default function App() {
 
       {/* Bottom Tab Navigation */}
       <div style={{
-        position: 'fixed',
-        bottom: 0,
-        left: 0,
-        right: 0,
-        maxWidth: 430,
-        margin: '0 auto',
         display: 'flex',
         gap: 0,
         background: '#FFFFFF',
         borderTop: `1px solid ${C.border}`,
         boxShadow: '0 -2px 8px rgba(0,0,0,0.08)',
         padding: 0,
+        flexShrink: 0,
         zIndex: 999,
       }}>
         {tabs.map((tab) => (

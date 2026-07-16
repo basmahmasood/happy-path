@@ -562,7 +562,7 @@ export default function SafeMapView({ customPath, onSaveRoute }) {
           {/* Help Dialog */}
           {showHelp && (
             <div style={{
-              position: 'fixed',
+              position: 'absolute',
               inset: 0,
               background: 'rgba(0, 0, 0, 0.4)',
               display: 'flex',
@@ -632,7 +632,7 @@ export default function SafeMapView({ customPath, onSaveRoute }) {
           {/* Share Dialog */}
           {showShare && (
             <div style={{
-              position: 'fixed',
+              position: 'absolute',
               inset: 0,
               background: 'rgba(0, 0, 0, 0.4)',
               display: 'flex',

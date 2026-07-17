@@ -1228,7 +1228,7 @@ function ExploreView({ onCustomPathCreate, onNavigateToMap, onNavigateToPlan }) 
       </div>
 
       {/* Your Usual Walk */}
-      <div style={{
+      <div className="hp-card" style={{
         background: C.card,
         borderRadius: 12,
         padding: 14,
@@ -1332,6 +1332,7 @@ function ExploreView({ onCustomPathCreate, onNavigateToMap, onNavigateToPlan }) 
               ].map((route, i) => (
                 <div
                   key={i}
+                  className="hp-card"
                   onClick={() => {
                     const mapImage = getRouteMap(route.start, route.end)
                     onCustomPathCreate?.({
@@ -1399,6 +1400,7 @@ function ExploreView({ onCustomPathCreate, onNavigateToMap, onNavigateToPlan }) 
               ].map((item, i) => (
                 <div
                   key={i}
+                  className="hp-card"
                   onClick={() => onCustomPathCreate?.({ startLocation: 'Your Location', endLocation: item.title })}
                   style={{
                     background: 'rgba(255, 255, 255, 0.85)',
@@ -1409,7 +1411,6 @@ function ExploreView({ onCustomPathCreate, onNavigateToMap, onNavigateToPlan }) 
                     alignItems: 'center',
                     justifyContent: 'space-between',
                     cursor: 'pointer',
-                    transition: 'all 0.2s',
                     boxShadow: '0 2px 8px rgba(0, 0, 0, 0.06)',
                     marginRight: spacing.lg,
                   }}

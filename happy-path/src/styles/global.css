@@ -49,3 +49,29 @@ textarea::placeholder {
 button, a {
   -webkit-tap-highlight-color: transparent;
 }
+
+/* Interactive card micro-interaction: subtle lift on hover, press-down on tap */
+.hp-card {
+  transition: transform 180ms ease, box-shadow 180ms ease;
+  will-change: transform;
+}
+
+.hp-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+}
+
+.hp-card:active {
+  transform: translateY(0) scale(0.985);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hp-card {
+    transition: none;
+  }
+  .hp-card:hover,
+  .hp-card:active {
+    transform: none;
+  }
+}

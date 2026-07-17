@@ -4236,9 +4236,9 @@ export default function App() {
           background: '#FFFFFF',
           borderTop: 'none',
           boxShadow: '0 -4px 16px rgba(0,0,0,0.06)',
-          padding: '8px 0 16px 0',
+          padding: '8px 0 0 0',
           zIndex: 999,
-          borderRadius: '20px 20px 0 0',
+          borderRadius: '0',
           width: '100%',
           height: '100%',
         }}>

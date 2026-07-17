@@ -314,6 +314,7 @@ const walks = [
     joined: 8,
     emoji: '',
     color: C.green,
+    image: null, // TODO: swap in real photo
     tags: ['Morning', 'Social', 'Weekend'],
     desc: 'A gentle morning stroll through the market. Coffee stop included!',
   },
@@ -327,6 +328,7 @@ const walks = [
     joined: 4,
     emoji: '',
     color: C.teal,
+    image: null, // TODO: swap in real photo
     tags: ['Art', 'Weekend', 'Morning'],
     desc: 'Hunt for hidden street art with a local guide. Bring your camera!',
   },
@@ -340,6 +342,7 @@ const walks = [
     joined: 12,
     emoji: '',
     color: C.orange,
+    image: null, // TODO: swap in real photo
     tags: ['Scenic', 'Evening'],
     desc: 'Golden hour along the harbor. Perfect for winding down the week.',
   },
@@ -1631,9 +1634,11 @@ function NeighborsView({ onJoinWalk, onPlanWalk }) {
             <AppIcon src={iconMorningWalk} alt="" size={18} color="gray" />
             Morning Walks
           </div>
-          {filteredWalks.filter(w => w.tags.includes('Morning')).map((w, i) => (
-            <WalkCard key={i} w={w} onJoinWalk={onJoinWalk} borderColor={C.border} />
-          ))}
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: spacing.md }}>
+            {filteredWalks.filter(w => w.tags.includes('Morning')).map((w, i) => (
+              <NeighborBlockCard key={i} w={w} onJoinWalk={onJoinWalk} />
+            ))}
+          </div>
         </div>
       )}
 
@@ -1644,9 +1649,11 @@ function NeighborsView({ onJoinWalk, onPlanWalk }) {
             <AppIcon src={iconEveningWalk} alt="" size={18} color="gray" />
             Evening Walks
           </div>
-          {filteredWalks.filter(w => w.tags.includes('Evening')).map((w, i) => (
-            <WalkCard key={i} w={w} onJoinWalk={onJoinWalk} borderColor={C.border} />
-          ))}
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: spacing.md }}>
+            {filteredWalks.filter(w => w.tags.includes('Evening')).map((w, i) => (
+              <NeighborBlockCard key={i} w={w} onJoinWalk={onJoinWalk} />
+            ))}
+          </div>
         </div>
       )}
 
@@ -1657,9 +1664,11 @@ function NeighborsView({ onJoinWalk, onPlanWalk }) {
             <AppIcon src={iconWeekendWalks} alt="" size={18} color="gray" />
             Weekend Walks
           </div>
-          {filteredWalks.filter(w => w.tags.includes('Weekend')).map((w, i) => (
-            <WalkCard key={i} w={w} onJoinWalk={onJoinWalk} borderColor={C.border} />
-          ))}
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: spacing.md }}>
+            {filteredWalks.filter(w => w.tags.includes('Weekend')).map((w, i) => (
+              <NeighborBlockCard key={i} w={w} onJoinWalk={onJoinWalk} />
+            ))}
+          </div>
         </div>
       )}
 
@@ -1668,126 +1677,118 @@ function NeighborsView({ onJoinWalk, onPlanWalk }) {
   )
 }
 
-function WalkCard({ w, onJoinWalk, borderColor }) {
+// Opal-style block card: full-bleed image, title + tag chip overlaid at
+// the top, a circular join button overlaid at the bottom, and a compact
+// meta caption below. Falls back to a themed gradient when w.image is
+// not yet set (see the `walks` array TODOs).
+function NeighborBlockCard({ w, onJoinWalk }) {
   const [joined, setJoined] = useState(false)
+  const primaryTag = w.tags[0]
+  const tagColor = primaryTag === 'Morning' ? '#6B1BA3' : primaryTag === 'Evening' ? '#5B95FE' : primaryTag === 'Weekend' ? '#FFB833' : '#D946A6'
+
+  const handleJoin = () => {
+    setJoined(!joined)
+    if (!joined && onJoinWalk) {
+      onJoinWalk(w)
+    }
+  }
 
   return (
     <div
+      className="hp-card"
       style={{
-        background: C.card,
-        borderRadius: 16,
+        borderRadius: 20,
         overflow: 'hidden',
-        border: `1px solid ${borderColor || C.border}`,
-        boxShadow: shadows.sm,
+        background: colors.white,
+        border: `1px solid ${colors.border}`,
+        boxShadow: '0 4px 14px rgba(0, 0, 0, 0.08)',
+        cursor: 'pointer',
+        display: 'flex',
+        flexDirection: 'column',
       }}
     >
-      <div style={{ padding: '14px 16px' }}>
-        {/* Host row */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
-          <img
-            src={w.avatar}
-            alt={`${w.host} profile picture`}
-            style={{
-              width: 34,
-              height: 34,
-              borderRadius: '50%',
-              objectFit: 'cover',
-            }}
-          />
-          <div>
-            <div style={{ fontSize: 12, fontWeight: 700, color: C.text }}>
-              {w.host}
-            </div>
-          </div>
+      {/* Artwork */}
+      <div style={{
+        position: 'relative',
+        aspectRatio: '1 / 1',
+        background: w.image ? undefined : `linear-gradient(150deg, ${tagColor}33 0%, rgba(255, 77, 158, 0.35) 100%)`,
+      }}>
+        {w.image && (
+          <img src={w.image} alt="" aria-hidden="true"
+            style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+        )}
+        <div style={{
+          position: 'absolute',
+          inset: 0,
+          background: 'linear-gradient(180deg, rgba(0,0,0,0.42) 0%, rgba(0,0,0,0) 32%), linear-gradient(0deg, rgba(0,0,0,0.30) 0%, rgba(0,0,0,0) 30%)',
+        }} />
+
+        {/* Tag chip */}
+        <div style={{
+          position: 'absolute',
+          top: 10,
+          right: 10,
+          background: 'rgba(255,255,255,0.92)',
+          borderRadius: 8,
+          padding: '3px 8px',
+          fontSize: 10,
+          fontWeight: 700,
+          color: tagColor,
+        }}>
+          {primaryTag}
         </div>
 
+        {/* Title */}
         <div style={{
-          fontSize: 15,
-          fontWeight: 600,
-          color: C.text,
-          marginBottom: 8,
+          position: 'absolute',
+          top: 10,
+          left: 10,
+          right: 44,
+          color: '#fff',
+          fontSize: 14,
+          fontWeight: 800,
           lineHeight: 1.2,
+          textShadow: '0 1px 6px rgba(0,0,0,0.5)',
         }}>
           {w.title}
         </div>
-        <div style={{ fontSize: 13, color: C.muted, marginBottom: 12, lineHeight: 1.4 }}>
-          {w.desc}
-        </div>
 
-        {/* Meta chips */}
-        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: spacing.md }}>
-          {[
-            { icon: iconTime, label: w.time },
-            { icon: iconTimer, label: w.dur },
-            { icon: iconGoing, label: `${w.joined} going` },
-          ].map((chip, i) => (
-            <span
-              key={i}
-              style={{
-                background: C.bg,
-                borderRadius: 20,
-                padding: '3px 9px',
-                fontSize: 10,
-                fontWeight: 600,
-                color: C.text,
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 4,
-              }}
-            >
-              <AppIcon src={chip.icon} alt="" size={12} />
-              {chip.label}
-            </span>
-          ))}
-        </div>
+        {/* Join action */}
+        <button
+          onClick={handleJoin}
+          aria-label={joined ? `Leave ${w.title}` : `Join ${w.title}`}
+          aria-pressed={joined}
+          style={{
+            position: 'absolute',
+            bottom: 10,
+            left: 10,
+            width: 34,
+            height: 34,
+            borderRadius: '50%',
+            border: 'none',
+            background: joined ? colors.primary : 'rgba(0,0,0,0.38)',
+            color: '#fff',
+            fontSize: 15,
+            fontWeight: 700,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            cursor: 'pointer',
+            transition: 'background 0.2s',
+          }}
+        >
+          {joined ? '✓' : '→'}
+        </button>
+      </div>
 
-        {/* Tags */}
-        <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap', marginBottom: spacing.md }}>
-          {w.tags.map((t) => {
-            const tagColor = t === 'Morning' ? '#6B1BA3' : t === 'Evening' ? '#5B95FE' : t === 'Weekend' ? '#FFB833' : '#D946A6'
-            return (
-            <span
-              key={t}
-              style={{
-                background: `${tagColor}18`,
-                borderRadius: 8,
-                padding: '2px 7px',
-                fontSize: 10,
-                fontWeight: 700,
-                color: tagColor,
-              }}
-            >
-              {t}
-            </span>
-            )
-          })}
+      {/* Caption */}
+      <div style={{ padding: '8px 10px 10px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 5, marginBottom: 3 }}>
+          <img src={w.avatar} alt="" aria-hidden="true" style={{ width: 15, height: 15, borderRadius: '50%', objectFit: 'cover' }} />
+          <span style={{ fontSize: 10, fontWeight: 700, color: C.text }}>{w.host}</span>
         </div>
-
-        {/* Footer */}
-        <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-          <button
-            onClick={() => {
-              setJoined(!joined)
-              if (!joined && onJoinWalk) {
-                onJoinWalk(w)
-              }
-            }}
-            style={{
-              flex: 1,
-              background: primaryGradient,
-              color: 'white',
-              border: 'none',
-              borderRadius: 20,
-              padding: '9px 0',
-              fontSize: 12,
-              fontWeight: 700,
-              cursor: 'pointer',
-              transition: 'all 0.2s',
-              opacity: joined ? 1 : 0.9,
-            }}
-          >
-            {joined ? '✓ Joined!' : 'Join walk'}
-          </button>
+        <div style={{ fontSize: 10, color: C.muted, fontWeight: 500 }}>
+          {w.time} · {w.dur} · {w.joined + (joined ? 1 : 0)} going
         </div>
       </div>
     </div>

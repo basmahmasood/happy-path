@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import './styles/global.css'
 import { colors, spacing, typography, shadows, transitions } from './styles/designTokens'
@@ -1142,6 +1142,21 @@ function TodayView({ onShowRoutes }) {
 // Separate Explore View Component
 function ExploreView({ onCustomPathCreate, onNavigateToMap, onNavigateToPlan }) {
   const [started, setStarted] = useState(false)
+  const carouselRef = useRef(null)
+  const [carouselPage, setCarouselPage] = useState(0)
+
+  const handleCarouselScroll = () => {
+    const el = carouselRef.current
+    if (!el) return
+    const page = Math.round(el.scrollLeft / el.clientWidth)
+    setCarouselPage(page)
+  }
+
+  const goToCarouselPage = (page) => {
+    const el = carouselRef.current
+    if (!el) return
+    el.scrollTo({ left: page * el.clientWidth, behavior: 'smooth' })
+  }
 
   const StartingPointPinIcon = () => (
     <img src={whereIcon} alt="Where" width="20" height="24" style={{ verticalAlign: 'middle', filter: `brightness(0) saturate(100%) invert(35%) sepia(59%) saturate(1149%) hue-rotate(306deg) brightness(103%) contrast(101%)` }} />
@@ -1189,6 +1204,9 @@ function ExploreView({ onCustomPathCreate, onNavigateToMap, onNavigateToPlan }) 
           <div style={{ fontSize: 15, color: colors.darkText, fontWeight: 500, flex: 1 }}>
             Where?
           </div>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" style={{ flexShrink: 0 }} aria-hidden="true">
+            <path d="M6 9l6 6 6-6" stroke={colors.lightText} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
         </div>
         <button
           onClick={() => onNavigateToPlan?.()}
@@ -1271,6 +1289,8 @@ function ExploreView({ onCustomPathCreate, onNavigateToMap, onNavigateToPlan }) 
           marginBottom: 12,
         }}>
           <div
+            ref={carouselRef}
+            onScroll={handleCarouselScroll}
             style={{
               display: 'flex',
               overflowX: 'auto',
@@ -1283,13 +1303,12 @@ function ExploreView({ onCustomPathCreate, onNavigateToMap, onNavigateToPlan }) 
             role="region"
             aria-label="Popular routes and nearby activities carousel"
             onKeyDown={(e) => {
-              const carousel = e.currentTarget;
               if (e.key === 'ArrowRight') {
                 e.preventDefault();
-                carousel.scrollBy({ left: 300, behavior: 'smooth' });
+                goToCarouselPage(Math.min(carouselPage + 1, 1));
               } else if (e.key === 'ArrowLeft') {
                 e.preventDefault();
-                carousel.scrollBy({ left: -300, behavior: 'smooth' });
+                goToCarouselPage(Math.max(carouselPage - 1, 0));
               }
             }}
             tabIndex={0}
@@ -1304,8 +1323,8 @@ function ExploreView({ onCustomPathCreate, onNavigateToMap, onNavigateToPlan }) 
               flexDirection: 'column',
               gap: 8,
             }}>
-              <div style={{ fontSize: 12, fontWeight: 500, color: '#A18896', marginBottom: 4, paddingRight: spacing.lg }}>
-                ← Popular routes right now →
+              <div style={{ fontSize: 13, fontWeight: 600, color: '#A18896', marginBottom: 4, paddingRight: spacing.lg }}>
+                Popular routes right now
               </div>
               {[
                 { start: 'San Jose State University', end: 'Tech Museum', neighbors: 12 },
@@ -1370,7 +1389,7 @@ function ExploreView({ onCustomPathCreate, onNavigateToMap, onNavigateToPlan }) 
               flexDirection: 'column',
               gap: 8,
             }}>
-              <div style={{ fontSize: 12, fontWeight: 500, color: '#A18896', marginBottom: 4, paddingRight: spacing.lg }}>
+              <div style={{ fontSize: 13, fontWeight: 600, color: '#A18896', marginBottom: 4, paddingRight: spacing.lg }}>
                 Nearby right now
               </div>
               {[
@@ -1410,6 +1429,28 @@ function ExploreView({ onCustomPathCreate, onNavigateToMap, onNavigateToPlan }) 
               ))}
             </div>
           </div>
+        </div>
+
+        {/* Carousel pagination dots */}
+        <div style={{ display: 'flex', justifyContent: 'center', gap: 6, marginTop: 2 }}>
+          {[0, 1].map((page) => (
+            <button
+              key={page}
+              onClick={() => goToCarouselPage(page)}
+              aria-label={`Go to carousel page ${page + 1}`}
+              aria-current={carouselPage === page}
+              style={{
+                width: carouselPage === page ? 20 : 8,
+                height: 8,
+                borderRadius: 4,
+                border: 'none',
+                padding: 0,
+                background: carouselPage === page ? colors.primary : 'rgba(255, 77, 158, 0.25)',
+                cursor: 'pointer',
+                transition: 'all 0.25s ease',
+              }}
+            />
+          ))}
         </div>
 
       </div>

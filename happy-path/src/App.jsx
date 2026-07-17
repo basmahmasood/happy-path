@@ -3832,9 +3832,7 @@ export default function App() {
   return (
     <div style={{
       width: '100%',
-      maxWidth: 390,
-      margin: '0 auto',
-      height: '100vh',
+      height: '100%',
       display: 'flex',
       flexDirection: 'column',
       position: 'relative',

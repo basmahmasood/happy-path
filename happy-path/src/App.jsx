@@ -1405,9 +1405,7 @@ function ExploreView({ onCustomPathCreate, onNavigateToMap, onNavigateToPlan }) 
                     display: 'flex',
                     alignItems: 'center',
                     gap: spacing.md,
-                    cursor: 'pointer',
-                    marginRight: spacing.lg,
-                  }}
+                    cursor: 'pointer',                  }}
                 >
                   <div style={{ flex: 1 }}>
                     <div style={{ fontSize: 12, fontWeight: 500, color: C.text, marginBottom: 4, display: 'flex', alignItems: 'center', gap: 6 }}>
@@ -1459,9 +1457,7 @@ function ExploreView({ onCustomPathCreate, onNavigateToMap, onNavigateToPlan }) 
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
-                    cursor: 'pointer',
-                    marginRight: spacing.lg,
-                  }}
+                    cursor: 'pointer',                  }}
                 >
                   <div>
                     <div style={{ fontSize: 14, fontWeight: 600, color: colors.darkText }}>

@@ -109,6 +109,60 @@ function AppIcon({ src, alt = '', size = 16, style = {}, light = false, color = 
   )
 }
 
+// ── Reusable Empty State ──────────────────────────────────────────
+// Designed placeholder for lists that can be empty: soft icon badge,
+// title, supporting line, and an optional call-to-action button.
+function EmptyState({ icon, title, subtitle, actionLabel, onAction }) {
+  return (
+    <div style={{
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'center',
+      justifyContent: 'center',
+      textAlign: 'center',
+      padding: '28px 20px',
+      gap: 6,
+    }}>
+      <div style={{
+        width: 56,
+        height: 56,
+        borderRadius: '50%',
+        background: 'rgba(255, 77, 158, 0.08)',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginBottom: 6,
+      }}>
+        {icon && <img src={icon} alt="" aria-hidden="true" style={{ width: 26, height: 26, opacity: 0.85 }} />}
+      </div>
+      <div style={{ fontSize: 14, fontWeight: 700, color: colors.darkText }}>{title}</div>
+      {subtitle && (
+        <div style={{ fontSize: 12, color: colors.lightText, maxWidth: 220, lineHeight: 1.45 }}>
+          {subtitle}
+        </div>
+      )}
+      {actionLabel && onAction && (
+        <button
+          onClick={onAction}
+          style={{
+            marginTop: 10,
+            background: colors.primary,
+            color: '#fff',
+            border: 'none',
+            borderRadius: 20,
+            padding: '8px 18px',
+            fontSize: 13,
+            fontWeight: 700,
+            cursor: 'pointer',
+          }}
+        >
+          {actionLabel}
+        </button>
+      )}
+    </div>
+  )
+}
+
 // ── Predefined Routes (Curated Figma Maps) ───────────────────────
 // ── Venues & Routes Data ─────────────────────────────────────────
 const venues = [
@@ -1895,9 +1949,16 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
           // My Plans Tab Content with Sections
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             {savedPlans.length === 0 ? (
-              <div style={{ fontSize: 13, color: C.muted, textAlign: 'center', padding: '20px' }}>
-                No plans yet. Create your first plan!
-              </div>
+              <EmptyState
+                icon={iconPlan}
+                title="No plans yet"
+                subtitle="Plan your first walk and it'll show up here."
+                actionLabel="Create a plan"
+                onAction={() => {
+                  setActiveTab('create')
+                  setStep('form')
+                }}
+              />
             ) : (
               <>
                 {/* Your Public Paths Section */}
@@ -3610,9 +3671,11 @@ function ProfileView({ savedRoutes, savedEvents, savedPlans = [], favoritedPlans
             ))}
           </div>
         ) : (
-          <div style={{ fontSize: 12, color: C.muted, textAlign: 'center', padding: '20px 0' }}>
-            No saved events yet. Heart events to save them!
-          </div>
+          <EmptyState
+            icon={iconEvents}
+            title="No saved events yet"
+            subtitle="Tap the heart on any event to save it here."
+          />
         )}
       </div>
 
@@ -3659,9 +3722,11 @@ function ProfileView({ savedRoutes, savedEvents, savedPlans = [], favoritedPlans
             })}
           </div>
         ) : (
-          <div style={{ fontSize: 12, color: C.muted, textAlign: 'center', padding: '20px 0' }}>
-            No saved plans yet. Heart plans to save them!
-          </div>
+          <EmptyState
+            icon={iconHeart}
+            title="No saved plans yet"
+            subtitle="Heart a plan to keep it here for later."
+          />
         )}
       </div>
 
@@ -3718,9 +3783,11 @@ function ProfileView({ savedRoutes, savedEvents, savedPlans = [], favoritedPlans
             ))}
           </div>
         ) : (
-          <div style={{ fontSize: 12, color: C.muted, textAlign: 'center', padding: '20px 0' }}>
-            No saved routes yet. Create and save a route to see it here!
-          </div>
+          <EmptyState
+            icon={destinationIcon}
+            title="No saved routes yet"
+            subtitle="Create and save a route to see it here."
+          />
         )}
       </div>
 

@@ -4100,7 +4100,11 @@ export default function App() {
       color: C.text,
       fontFamily: 'Plus Jakarta Sans, -apple-system, BlinkMacSystemFont, sans-serif',
     }}>
-      {showOnboarding && <Onboarding onComplete={completeOnboarding} />}
+      {showOnboarding && document.querySelector('.phone-screen') &&
+        createPortal(
+          <Onboarding onComplete={completeOnboarding} />,
+          document.querySelector('.phone-screen')
+        )}
 
       {/* Header */}
       <div style={{

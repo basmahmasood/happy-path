@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from 'react'
+import { createPortal } from 'react-dom'
 import './styles/global.css'
 import { colors, spacing, typography, shadows, transitions } from './styles/designTokens'
 import LeafletMapView from './LeafletMapView'
@@ -4227,85 +4228,83 @@ export default function App() {
         )}
       </div>
 
-      {/* Bottom Tab Navigation */}
-      <div style={{
-        display: 'flex',
-        gap: 0,
-        background: '#FFFFFF',
-        borderTop: 'none',
-        boxShadow: '0 -4px 16px rgba(0,0,0,0.06)',
-        padding: '8px 0 16px 0',
-        flexShrink: 0,
-        zIndex: 999,
-        borderRadius: '20px 20px 0 0',
-      }}>
-        {tabs.map((tab) => (
-          <button
-            key={tab.id}
-            onClick={() => setActiveTab(tab.id)}
-            style={{
-              flex: 1,
-              padding: '8px 8px',
-              background: 'transparent',
-              border: 'none',
-              cursor: 'pointer',
-              transition: 'all 0.2s ease',
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              justifyContent: 'center',
-              minHeight: '56px',
-              gap: '4px',
-              borderRadius: '12px',
-              margin: '0 4px',
-              position: 'relative',
-            }}
-            onMouseDown={(e) => {
-              // Haptic feedback simulation
-              if (navigator.vibrate) navigator.vibrate(10)
-            }}
-          >
-            {/* Active state background pill */}
-            {activeTab === tab.id && (
-              <div style={{
-                position: 'absolute',
-                top: '50%',
-                left: '50%',
-                transform: 'translate(-50%, -50%)',
-                width: '44px',
-                height: '44px',
-                background: 'rgba(255, 77, 158, 0.12)',
-                borderRadius: '12px',
-                zIndex: -1,
-                transition: 'all 0.2s ease',
-              }} />
-            )}
-
-            {/* Icon */}
-            <img
-              src={activeTab === tab.id ? tab.activeIcon : tab.icon}
-              alt={tab.label}
+      {/* Bottom Tab Navigation - Rendered into .bottom-nav via Portal */}
+      {createPortal(
+        <div style={{
+          display: 'flex',
+          gap: 0,
+          background: '#FFFFFF',
+          borderTop: 'none',
+          boxShadow: '0 -4px 16px rgba(0,0,0,0.06)',
+          padding: '8px 0 16px 0',
+          zIndex: 999,
+          borderRadius: '20px 20px 0 0',
+          width: '100%',
+          height: '100%',
+        }}>
+          {tabs.map((tab) => (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
               style={{
-                width: '24px',
-                height: '24px',
-                filter: activeTab === tab.id ? 'none' : `opacity(0.5)`,
-                transition: 'filter 0.2s ease',
+                flex: 1,
+                padding: '8px 8px',
+                background: 'transparent',
+                border: 'none',
+                cursor: 'pointer',
+                transition: 'all 0.2s ease',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'center',
+                minHeight: '56px',
+                gap: '4px',
+                borderRadius: '12px',
+                margin: '0 4px',
+                position: 'relative',
               }}
-            />
-
-            {/* Label */}
-            <span style={{
-              fontSize: '10px',
-              fontWeight: activeTab === tab.id ? 500 : 400,
-              color: activeTab === tab.id ? colors.primary : 'rgba(29, 29, 29, 0.6)',
-              transition: 'all 0.2s ease',
-              whiteSpace: 'nowrap',
-            }}>
-              {tab.label}
-            </span>
-          </button>
-        ))}
-      </div>
+              onMouseDown={(e) => {
+                if (navigator.vibrate) navigator.vibrate(10)
+              }}
+            >
+              {activeTab === tab.id && (
+                <div style={{
+                  position: 'absolute',
+                  top: '50%',
+                  left: '50%',
+                  transform: 'translate(-50%, -50%)',
+                  width: '44px',
+                  height: '44px',
+                  background: 'rgba(255, 77, 158, 0.12)',
+                  borderRadius: '12px',
+                  zIndex: -1,
+                  transition: 'all 0.2s ease',
+                }} />
+              )}
+              <img
+                src={activeTab === tab.id ? tab.activeIcon : tab.icon}
+                alt={tab.label}
+                style={{
+                  width: '24px',
+                  height: '24px',
+                  filter: activeTab === tab.id ? 'none' : `opacity(0.5)`,
+                  transition: 'filter 0.2s ease',
+                }}
+              />
+              <span style={{
+                fontSize: '10px',
+                fontWeight: activeTab === tab.id ? 500 : 400,
+                color: activeTab === tab.id ? colors.primary : 'rgba(29, 29, 29, 0.6)',
+                transition: 'all 0.2s ease',
+                whiteSpace: 'nowrap',
+              }}>
+                {tab.label}
+              </span>
+            </button>
+          ))}
+        </div>,
+        document.querySelector('.bottom-nav')
+      )}
     </div>
   )
 }

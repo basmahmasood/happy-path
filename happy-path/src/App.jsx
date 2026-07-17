@@ -1223,7 +1223,7 @@ function ExploreView({ onCustomPathCreate, onNavigateToMap, onNavigateToPlan }) 
       }}>
         <img
           src={yourwalk}
-          alt="Your usual walk"
+          alt="Your usual walk: Plaza de Cesar Chavez, 12 minutes"
           style={{
             width: 48,
             height: 48,
@@ -1270,14 +1270,30 @@ function ExploreView({ onCustomPathCreate, onNavigateToMap, onNavigateToPlan }) 
           overflow: 'hidden',
           marginBottom: 12,
         }}>
-          <div style={{
-            display: 'flex',
-            overflowX: 'auto',
-            scrollSnapType: 'x mandatory',
-            scrollBehavior: 'smooth',
-            gap: 0,
-            WebkitOverflowScrolling: 'touch',
-          }} className="scroll-carousel">
+          <div
+            style={{
+              display: 'flex',
+              overflowX: 'auto',
+              scrollSnapType: 'x mandatory',
+              scrollBehavior: 'smooth',
+              gap: 0,
+              WebkitOverflowScrolling: 'touch',
+            }}
+            className="scroll-carousel"
+            role="region"
+            aria-label="Popular routes and nearby activities carousel"
+            onKeyDown={(e) => {
+              const carousel = e.currentTarget;
+              if (e.key === 'ArrowRight') {
+                e.preventDefault();
+                carousel.scrollBy({ left: 300, behavior: 'smooth' });
+              } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                carousel.scrollBy({ left: -300, behavior: 'smooth' });
+              }
+            }}
+            tabIndex={0}
+          >
 
             {/* Page 1: Popular Routes */}
             <div style={{
@@ -1568,7 +1584,7 @@ function WalkCard({ w, onJoinWalk, borderColor }) {
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
           <img
             src={w.avatar}
-            alt={w.host}
+            alt={`${w.host} profile picture`}
             style={{
               width: 34,
               height: 34,
@@ -4244,6 +4260,8 @@ export default function App() {
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
+              aria-label={`${tab.label}${activeTab === tab.id ? ', currently active' : ''}`}
+              aria-pressed={activeTab === tab.id}
               style={{
                 flex: 1,
                 padding: '8px 8px',

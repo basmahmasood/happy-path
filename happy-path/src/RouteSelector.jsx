@@ -125,7 +125,20 @@ export default function RouteSelector({
   return (
     <div style={cardStyle} ref={containerRef}>
       {/* Starting Point */}
-      <div style={rowStyle} onClick={() => setOpenField(openField === 'start' ? null : 'start')}>
+      <div
+        style={rowStyle}
+        onClick={() => setOpenField(openField === 'start' ? null : 'start')}
+        role="button"
+        tabIndex={0}
+        aria-label={`Starting location: ${startLocation || 'Not selected'}`}
+        aria-expanded={openField === 'start'}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            setOpenField(openField === 'start' ? null : 'start');
+          }
+        }}
+      >
         <div style={iconStyle}><StartingPointPinIcon /></div>
         <span style={textStyle(startLocation)}>{startLocation || 'Where?'}</span>
       </div>
@@ -134,7 +147,20 @@ export default function RouteSelector({
       <div style={dividerStyle} />
 
       {/* End Location */}
-      <div style={rowStyle} onClick={() => setOpenField(openField === 'end' ? null : 'end')}>
+      <div
+        style={rowStyle}
+        onClick={() => setOpenField(openField === 'end' ? null : 'end')}
+        role="button"
+        tabIndex={0}
+        aria-label={`Destination: ${endLocation || 'Not selected'}`}
+        aria-expanded={openField === 'end'}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            setOpenField(openField === 'end' ? null : 'end');
+          }
+        }}
+      >
         <div style={iconStyle}><DestinationPinIcon /></div>
         <span style={textStyle(endLocation)}>{endLocation || 'Destination'}</span>
       </div>

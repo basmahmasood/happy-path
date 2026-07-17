@@ -4,6 +4,7 @@ export const colors = {
   // Primary
   primary: '#FF4D9E',        // Pink - CTAs only
   primaryDark: '#E63685',    // Darker pink - pressed state
+  textPink: '#D946A6',       // Darker pink for text - passes WCAG AA contrast
 
   // Text
   darkText: '#1A1A1A',       // Headings, primary text

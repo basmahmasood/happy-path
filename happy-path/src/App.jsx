@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import './styles/global.css'
-import { colors, spacing, typography, shadows, transitions } from './styles/designTokens'
+import { colors, spacing, typography, shadows, transitions, cards } from './styles/designTokens'
 import LeafletMapView from './LeafletMapView'
 import SafeMapView from './SafeMapView'
 import PrivatePublicToggle from './PrivatePublicToggle'
@@ -1400,15 +1400,12 @@ function ExploreView({ onCustomPathCreate, onNavigateToMap, onNavigateToPlan }) 
                     onNavigateToMap?.()
                   }}
                   style={{
-                    background: 'rgba(255, 255, 255, 0.85)',
-                    borderRadius: 12,
+                    ...cards.secondary,
                     padding: `${spacing.sm}px ${spacing.lg}px`,
-                    border: `1px solid rgba(255, 255, 255, 0.5)`,
                     display: 'flex',
                     alignItems: 'center',
                     gap: spacing.md,
                     cursor: 'pointer',
-                    boxShadow: '0 2px 8px rgba(0, 0, 0, 0.06)',
                     marginRight: spacing.lg,
                   }}
                 >
@@ -1457,15 +1454,12 @@ function ExploreView({ onCustomPathCreate, onNavigateToMap, onNavigateToPlan }) 
                   className="hp-card"
                   onClick={() => onCustomPathCreate?.({ startLocation: 'Your Location', endLocation: item.title })}
                   style={{
-                    background: 'rgba(255, 255, 255, 0.85)',
-                    borderRadius: 12,
+                    ...cards.secondary,
                     padding: `${spacing.sm}px ${spacing.lg}px`,
-                    border: `1px solid rgba(255, 255, 255, 0.5)`,
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
                     cursor: 'pointer',
-                    boxShadow: '0 2px 8px rgba(0, 0, 0, 0.06)',
                     marginRight: spacing.lg,
                   }}
                 >

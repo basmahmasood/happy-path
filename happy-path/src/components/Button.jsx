@@ -1,4 +1,4 @@
-import { colors, spacing, typography, transitions } from '../styles/designTokens'
+import { colors, spacing, typography, transitions, buttons } from '../styles/designTokens'
 
 export function Button({
   variant = 'primary',
@@ -33,16 +33,14 @@ export function Button({
   }
 
   const variantStyles = {
-    primary: {
-      background: disabled ? colors.lightGray : colors.primary,
-      color: disabled ? colors.lightText : colors.white,
-      border: 'none',
-    },
-    secondary: {
-      background: colors.white,
-      color: colors.darkText,
-      border: `1px solid ${colors.border}`,
-    },
+    primary: disabled
+      ? { background: colors.lightGray, color: colors.lightText, border: 'none' }
+      : buttons.primary,
+    // Outline pink — clear step down from the solid primary action
+    secondary: buttons.secondary,
+    // Text-only — lowest-emphasis action
+    tertiary: buttons.tertiary,
+    // Neutral text button (kept for existing usages)
     ghost: {
       background: 'transparent',
       color: colors.darkText,

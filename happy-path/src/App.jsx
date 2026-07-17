@@ -3796,6 +3796,133 @@ function ProfileView({ savedRoutes, savedEvents, savedPlans = [], favoritedPlans
   )
 }
 
+// ── Onboarding Flow ──────────────────────────────────────────────
+// First-run 3-slide intro. Shown once (persisted in localStorage),
+// with skip, swipeable dots, and a Next / Get started button.
+const onboardingSlides = [
+  {
+    icon: iconHomeActive,
+    title: 'Welcome to Happy Path',
+    body: 'Discover safe, friendly walks around your neighborhood — every day.',
+  },
+  {
+    icon: iconNeighborsActive,
+    title: 'Walk with neighbors',
+    body: 'Join group walks and meet people nearby who love to explore on foot.',
+  },
+  {
+    icon: iconMapActive,
+    title: 'Plan with confidence',
+    body: 'Choose routes by safety, distance, and who’s walking right now.',
+  },
+]
+
+function Onboarding({ onComplete }) {
+  const [slide, setSlide] = useState(0)
+  const isLast = slide === onboardingSlides.length - 1
+  const current = onboardingSlides[slide]
+
+  return (
+    <div style={{
+      position: 'absolute',
+      inset: 0,
+      zIndex: 2000,
+      display: 'flex',
+      flexDirection: 'column',
+      background: 'linear-gradient(180deg, #FFF5FA 0%, #FFE3F1 100%)',
+      padding: '24px 24px 28px',
+      fontFamily: 'Plus Jakarta Sans, -apple-system, BlinkMacSystemFont, sans-serif',
+    }}>
+      {/* Skip */}
+      <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+        <button
+          onClick={onComplete}
+          style={{
+            background: 'transparent',
+            border: 'none',
+            color: colors.lightText,
+            fontSize: 14,
+            fontWeight: 600,
+            cursor: 'pointer',
+            padding: 4,
+          }}
+        >
+          Skip
+        </button>
+      </div>
+
+      {/* Slide content */}
+      <div style={{
+        flex: 1,
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        textAlign: 'center',
+        gap: 18,
+      }}>
+        <div style={{
+          width: 108,
+          height: 108,
+          borderRadius: '50%',
+          background: 'rgba(255, 77, 158, 0.10)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}>
+          <img src={current.icon} alt="" aria-hidden="true" style={{ width: 52, height: 52 }} />
+        </div>
+        <div style={{ fontSize: 24, fontWeight: 800, color: colors.darkText, maxWidth: 280 }}>
+          {current.title}
+        </div>
+        <div style={{ fontSize: 15, color: colors.mediumText, lineHeight: 1.5, maxWidth: 300 }}>
+          {current.body}
+        </div>
+      </div>
+
+      {/* Dots */}
+      <div style={{ display: 'flex', justifyContent: 'center', gap: 8, marginBottom: 20 }}>
+        {onboardingSlides.map((_, i) => (
+          <button
+            key={i}
+            onClick={() => setSlide(i)}
+            aria-label={`Go to slide ${i + 1}`}
+            aria-current={slide === i}
+            style={{
+              width: slide === i ? 24 : 8,
+              height: 8,
+              borderRadius: 4,
+              border: 'none',
+              padding: 0,
+              background: slide === i ? colors.primary : 'rgba(255, 77, 158, 0.25)',
+              cursor: 'pointer',
+              transition: 'all 0.25s ease',
+            }}
+          />
+        ))}
+      </div>
+
+      {/* Primary action */}
+      <button
+        onClick={() => (isLast ? onComplete() : setSlide(slide + 1))}
+        style={{
+          width: '100%',
+          background: colors.primary,
+          color: '#fff',
+          border: 'none',
+          borderRadius: 24,
+          padding: '15px',
+          fontSize: 16,
+          fontWeight: 700,
+          cursor: 'pointer',
+        }}
+      >
+        {isLast ? 'Get started' : 'Next'}
+      </button>
+    </div>
+  )
+}
+
 // ── Main App Component ───────────────────────────────────────────
 export default function App() {
   const [activeTab, setActiveTab] = useState('home')
@@ -3816,6 +3943,14 @@ export default function App() {
   const [planTabToOpen, setPlanTabToOpen] = useState('create') // Which Plan tab to show ('create' or 'myplans')
   const [joinWalkModalOpen, setJoinWalkModalOpen] = useState(false) // For modal on Neighbors page
   const [joinWalkIsPublicModal, setJoinWalkIsPublicModal] = useState(false) // Track private/public selection
+  const [showOnboarding, setShowOnboarding] = useState(() => {
+    try { return !localStorage.getItem('hp_onboarded') } catch { return true }
+  })
+
+  const completeOnboarding = () => {
+    try { localStorage.setItem('hp_onboarded', 'true') } catch {}
+    setShowOnboarding(false)
+  }
 
   // Helper function to convert walk data to plan data
   const convertWalkToPlan = (walk, isPublic = false) => {
@@ -3965,6 +4100,8 @@ export default function App() {
       color: C.text,
       fontFamily: 'Plus Jakarta Sans, -apple-system, BlinkMacSystemFont, sans-serif',
     }}>
+      {showOnboarding && <Onboarding onComplete={completeOnboarding} />}
+
       {/* Header */}
       <div style={{
         padding: '14px 18px',

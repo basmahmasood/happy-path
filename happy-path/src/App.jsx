@@ -163,6 +163,111 @@ function EmptyState({ icon, title, subtitle, actionLabel, onAction }) {
   )
 }
 
+// ── Block Card ────────────────────────────────────────────────────
+// Opal-style block: full-bleed artwork with a title overlaid at the
+// bottom, a short description, and a subtle action pill. Used in the
+// home "Popular routes" and "Nearby right now" carousels.
+function BlockCard({ image, icon, title, subtitle, badge, actionLabel, onClick }) {
+  return (
+    <div
+      className="hp-card"
+      onClick={onClick}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick?.() } }}
+      style={{
+        flexShrink: 0,
+        width: 176,
+        borderRadius: 20,
+        overflow: 'hidden',
+        background: colors.white,
+        border: `1px solid ${colors.border}`,
+        boxShadow: '0 4px 14px rgba(0, 0, 0, 0.08)',
+        cursor: 'pointer',
+        scrollSnapAlign: 'start',
+        display: 'flex',
+        flexDirection: 'column',
+      }}
+    >
+      {/* Artwork with title overlay */}
+      <div style={{ position: 'relative', height: 148 }}>
+        <img
+          src={image}
+          alt=""
+          aria-hidden="true"
+          style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+        />
+        <div style={{
+          position: 'absolute',
+          inset: 0,
+          background: 'linear-gradient(to top, rgba(0,0,0,0.62) 0%, rgba(0,0,0,0.15) 45%, rgba(0,0,0,0) 72%)',
+        }} />
+        {badge != null && (
+          <div style={{
+            position: 'absolute',
+            top: 10,
+            right: 10,
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 4,
+            background: 'rgba(255,255,255,0.92)',
+            borderRadius: 20,
+            padding: '3px 8px',
+            fontSize: 10,
+            fontWeight: 700,
+            color: colors.darkText,
+          }}>
+            <AppIcon src={iconGoing} alt="" size={12} />
+            {badge}
+          </div>
+        )}
+        <div style={{
+          position: 'absolute',
+          left: 12,
+          right: 12,
+          bottom: 10,
+          display: 'flex',
+          alignItems: 'center',
+          gap: 6,
+        }}>
+          {icon && (
+            <img src={icon} alt="" aria-hidden="true" width="15" height="15"
+              style={{ flexShrink: 0, filter: 'brightness(0) invert(1)' }} />
+          )}
+          <div style={{
+            color: '#fff',
+            fontSize: 15,
+            fontWeight: 800,
+            lineHeight: 1.15,
+            textShadow: '0 1px 6px rgba(0,0,0,0.5)',
+          }}>
+            {title}
+          </div>
+        </div>
+      </div>
+
+      {/* Body */}
+      <div style={{ padding: 12, display: 'flex', flexDirection: 'column', gap: 10, flex: 1 }}>
+        <div style={{ fontSize: 12, color: colors.lightText, lineHeight: 1.4, flex: 1 }}>
+          {subtitle}
+        </div>
+        <div style={{
+          width: '100%',
+          borderRadius: 14,
+          padding: '9px 0',
+          background: 'rgba(255, 77, 158, 0.10)',
+          color: colors.textPink,
+          fontSize: 13,
+          fontWeight: 700,
+          textAlign: 'center',
+        }}>
+          {actionLabel}
+        </div>
+      </div>
+    </div>
+  )
+}
+
 // ── Predefined Routes (Curated Figma Maps) ───────────────────────
 // ── Venues & Routes Data ─────────────────────────────────────────
 const venues = [
@@ -1196,21 +1301,6 @@ function TodayView({ onShowRoutes }) {
 // Separate Explore View Component
 function ExploreView({ onCustomPathCreate, onNavigateToMap, onNavigateToPlan }) {
   const [started, setStarted] = useState(false)
-  const carouselRef = useRef(null)
-  const [carouselPage, setCarouselPage] = useState(0)
-
-  const handleCarouselScroll = () => {
-    const el = carouselRef.current
-    if (!el) return
-    const page = Math.round(el.scrollLeft / el.clientWidth)
-    setCarouselPage(page)
-  }
-
-  const goToCarouselPage = (page) => {
-    const el = carouselRef.current
-    if (!el) return
-    el.scrollTo({ left: page * el.clientWidth, behavior: 'smooth' })
-  }
 
   const StartingPointPinIcon = () => (
     <img src={whereIcon} alt="Where" width="20" height="24" style={{ verticalAlign: 'middle', filter: `brightness(0) saturate(100%) invert(35%) sepia(59%) saturate(1149%) hue-rotate(306deg) brightness(103%) contrast(101%)` }} />
@@ -1336,168 +1426,94 @@ function ExploreView({ onCustomPathCreate, onNavigateToMap, onNavigateToPlan }) 
         </div>
       </div>
 
-      {/* Popular Routes & Nearby Right Now - Horizontal Scroll Carousel */}
-      <div style={{ position: 'relative' }}>
-        <div style={{
-          overflow: 'hidden',
-          marginBottom: 12,
-        }}>
-          <div
-            ref={carouselRef}
-            onScroll={handleCarouselScroll}
-            style={{
-              display: 'flex',
-              overflowX: 'auto',
-              scrollSnapType: 'x mandatory',
-              scrollBehavior: 'smooth',
-              gap: 0,
-              WebkitOverflowScrolling: 'touch',
-            }}
-            className="scroll-carousel"
-            role="region"
-            aria-label="Popular routes and nearby activities carousel"
-            onKeyDown={(e) => {
-              if (e.key === 'ArrowRight') {
-                e.preventDefault();
-                goToCarouselPage(Math.min(carouselPage + 1, 1));
-              } else if (e.key === 'ArrowLeft') {
-                e.preventDefault();
-                goToCarouselPage(Math.max(carouselPage - 1, 0));
-              }
-            }}
-            tabIndex={0}
-          >
-
-            {/* Page 1: Popular Routes */}
-            <div style={{
-              minWidth: '100%',
-              scrollSnapAlign: 'start',
-              scrollSnapStop: 'always',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 8,
-            }}>
-              <div style={{ fontSize: 13, fontWeight: 600, color: '#A18896', marginBottom: 4, paddingRight: spacing.lg }}>
-                Popular routes right now
-              </div>
-              {[
-                { start: 'San Jose State University', end: 'Tech Museum', neighbors: 12 },
-                { start: 'MLK Library', end: 'Little Italy', neighbors: 18 },
-              ].map((route, i) => (
-                <div
-                  key={i}
-                  className="hp-card"
-                  onClick={() => {
-                    const mapImage = getRouteMap(route.start, route.end)
-                    onCustomPathCreate?.({
-                      name: `${route.start} to ${route.end}`,
-                      startLocation: route.start,
-                      endLocation: route.end,
-                      mapImage,
-                      color: colors.primary,
-                      isPredefined: true,
-                    })
-                    onNavigateToMap?.()
-                  }}
-                  style={{
-                    ...cards.secondary,
-                    padding: `${spacing.sm}px ${spacing.lg}px`,
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: spacing.md,
-                    cursor: 'pointer',                  }}
-                >
-                  <div style={{ flex: 1 }}>
-                    <div style={{ fontSize: 12, fontWeight: 500, color: C.text, marginBottom: 4, display: 'flex', alignItems: 'center', gap: 6 }}>
-                      <MutedStartingPinIcon />
-                      {route.start}
-                    </div>
-                    <div style={{ fontSize: 12, fontWeight: 500, color: C.text, display: 'flex', alignItems: 'center', gap: 6 }}>
-                      <MutedDestinationPinIcon />
-                      {route.end}
-                    </div>
-                  </div>
-                  <div style={{ textAlign: 'right', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
-                    <div style={{ fontSize: 11, color: C.muted, fontWeight: 500, display: 'flex', alignItems: 'center', gap: 4 }}>
-                      <AppIcon src={iconGoing} alt="Going" size={14} />
-                      {route.neighbors}
-                    </div>
-                    <div style={{ fontSize: 10, color: C.muted, fontWeight: 500 }}>
-                      on route
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* Page 2: Nearby Right Now */}
-            <div style={{
-              minWidth: '100%',
-              scrollSnapAlign: 'start',
-              scrollSnapStop: 'always',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 8,
-            }}>
-              <div style={{ fontSize: 13, fontWeight: 600, color: '#A18896', marginBottom: 4, paddingRight: spacing.lg }}>
-                Nearby right now
-              </div>
-              {[
-                { title: 'Farmers Market', sub: 'Open now · 0.3 mi' },
-                { title: 'Comedy Night', sub: 'Tonight 8pm · 0.5 mi' },
-                { title: 'Art Workshop', sub: 'Sat 2pm · Free' },
-              ].map((item, i) => (
-                <div
-                  key={i}
-                  className="hp-card"
-                  onClick={() => onCustomPathCreate?.({ startLocation: 'Your Location', endLocation: item.title })}
-                  style={{
-                    ...cards.secondary,
-                    padding: `${spacing.sm}px ${spacing.lg}px`,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    cursor: 'pointer',                  }}
-                >
-                  <div>
-                    <div style={{ fontSize: 14, fontWeight: 600, color: colors.darkText }}>
-                      {item.title}
-                    </div>
-                    <div style={{ fontSize: 12, color: colors.lightText, marginTop: 2 }}>
-                      {item.sub}
-                    </div>
-                  </div>
-                  <div style={{ color: colors.primary, fontSize: 18, fontWeight: 700 }}>
-                    →
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
+      {/* Popular routes right now — Opal-style block cards */}
+      <div>
+        <div style={{ fontSize: 13, fontWeight: 600, color: '#A18896', marginBottom: 10 }}>
+          Popular routes right now
         </div>
-
-        {/* Carousel pagination dots */}
-        <div style={{ display: 'flex', justifyContent: 'center', gap: 6, marginTop: 2 }}>
-          {[0, 1].map((page) => (
-            <button
-              key={page}
-              onClick={() => goToCarouselPage(page)}
-              aria-label={`Go to carousel page ${page + 1}`}
-              aria-current={carouselPage === page}
-              style={{
-                width: carouselPage === page ? 20 : 8,
-                height: 8,
-                borderRadius: 4,
-                border: 'none',
-                padding: 0,
-                background: carouselPage === page ? colors.primary : 'rgba(255, 77, 158, 0.25)',
-                cursor: 'pointer',
-                transition: 'all 0.25s ease',
+        <div
+          className="scroll-carousel"
+          role="region"
+          aria-label="Popular routes"
+          style={{
+            display: 'flex',
+            gap: 12,
+            overflowX: 'auto',
+            paddingBottom: 4,
+            scrollSnapType: 'x mandatory',
+            WebkitOverflowScrolling: 'touch',
+            marginLeft: -spacing.lg,
+            marginRight: -spacing.lg,
+            paddingLeft: spacing.lg,
+            paddingRight: spacing.lg,
+          }}
+        >
+          {[
+            { start: 'San Jose State University', end: 'Tech Museum', neighbors: 12 },
+            { start: 'MLK Library', end: 'Little Italy', neighbors: 18 },
+          ].map((route, i) => (
+            <BlockCard
+              key={i}
+              image={getRouteMap(route.start, route.end)}
+              icon={destinationIcon}
+              title={route.end}
+              subtitle={`From ${route.start}`}
+              badge={route.neighbors}
+              actionLabel="View route"
+              onClick={() => {
+                const mapImage = getRouteMap(route.start, route.end)
+                onCustomPathCreate?.({
+                  name: `${route.start} to ${route.end}`,
+                  startLocation: route.start,
+                  endLocation: route.end,
+                  mapImage,
+                  color: colors.primary,
+                  isPredefined: true,
+                })
+                onNavigateToMap?.()
               }}
             />
           ))}
         </div>
+      </div>
 
+      {/* Nearby right now — Opal-style block cards */}
+      <div>
+        <div style={{ fontSize: 13, fontWeight: 600, color: '#A18896', marginBottom: 10 }}>
+          Nearby right now
+        </div>
+        <div
+          className="scroll-carousel"
+          role="region"
+          aria-label="Nearby right now"
+          style={{
+            display: 'flex',
+            gap: 12,
+            overflowX: 'auto',
+            paddingBottom: 4,
+            scrollSnapType: 'x mandatory',
+            WebkitOverflowScrolling: 'touch',
+            marginLeft: -spacing.lg,
+            marginRight: -spacing.lg,
+            paddingLeft: spacing.lg,
+            paddingRight: spacing.lg,
+          }}
+        >
+          {[
+            { title: 'Farmers Market', sub: 'Open now · 0.3 mi', image: farmerMarketSvg },
+            { title: 'Comedy Night', sub: 'Tonight 8pm · 0.5 mi', image: comedyNightSvg },
+            { title: 'Art Workshop', sub: 'Sat 2pm · Free', image: artWorkshopSvg },
+          ].map((item, i) => (
+            <BlockCard
+              key={i}
+              image={item.image}
+              title={item.title}
+              subtitle={item.sub}
+              actionLabel="Go"
+              onClick={() => onCustomPathCreate?.({ startLocation: 'Your Location', endLocation: item.title })}
+            />
+          ))}
+        </div>
       </div>
 
     </div>

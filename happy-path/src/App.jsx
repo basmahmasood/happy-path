@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import './styles/global.css'
-import { colors, spacing, typography, shadows, transitions, cards } from './styles/designTokens'
+import { colors, spacing, typography, shadows, transitions, cards, buttons } from './styles/designTokens'
 import LeafletMapView from './LeafletMapView'
 import SafeMapView from './SafeMapView'
 import PrivatePublicToggle from './PrivatePublicToggle'
@@ -1546,13 +1546,11 @@ function NeighborsView({ onJoinWalk, onPlanWalk }) {
         <button
           onClick={onPlanWalk}
           style={{
-            background: primaryGradient,
-            border: 'none',
+            ...buttons.secondary,
             borderRadius: 20,
             padding: '8px 16px',
             fontSize: 12,
             fontWeight: 700,
-            color: 'white',
             cursor: 'pointer',
             whiteSpace: 'nowrap',
             transition: 'all 0.2s',
@@ -2772,14 +2770,12 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
             setStep('form')
           }}
           style={{
+            ...buttons.secondary,
             width: '100%',
             padding: '12px',
             borderRadius: 20,
-            background: primaryGradient,
-            border: 'none',
             fontSize: 13,
             fontWeight: 700,
-            color: '#fff',
             cursor: 'pointer',
             transition: 'opacity 0.2s',
           }}

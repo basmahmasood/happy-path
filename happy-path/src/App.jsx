@@ -38,10 +38,12 @@ import destinationIcon from '../hp_assets/icons/destination.svg'
 import mapScreenshot1 from '../hp_assets/maps/screenshot1.png'
 import mapScreenshot2 from '../hp_assets/maps/screenshot2.png'
 import mapScreenshot3 from '../hp_assets/maps/screenshot3.png'
-// Nearby right now card assets
-import farmerMarketSvg from '../hp_assets/welcome/farmer market.svg'
-import comedyNightSvg from '../hp_assets/welcome/Comedy Night.svg'
-import artWorkshopSvg from '../hp_assets/welcome/Art Workshop.svg'
+// Home page block card photos
+import techMuseumPhoto from '../hp_assets/home/tech-museum.jpg'
+import littleItalyPhoto from '../hp_assets/home/little-italy.jpg'
+import farmersMarketPhoto from '../hp_assets/home/farmers-market.jpg'
+import comedyNightPhoto from '../hp_assets/home/comedy-night.jpg'
+import artWorkshopPhoto from '../hp_assets/home/art-workshop.jpg'
 // UI icons (replacing emoji across Plans, Events, Neighbors)
 import iconEdit from '../hp_assets/icons/Edit.svg'
 import iconHeart from '../hp_assets/icons/Heart.svg'
@@ -1449,12 +1451,12 @@ function ExploreView({ onCustomPathCreate, onNavigateToMap, onNavigateToPlan }) 
           }}
         >
           {[
-            { start: 'San Jose State University', end: 'Tech Museum', neighbors: 12 },
-            { start: 'MLK Library', end: 'Little Italy', neighbors: 18 },
+            { start: 'San Jose State University', end: 'Tech Museum', neighbors: 12, photo: techMuseumPhoto },
+            { start: 'MLK Library', end: 'Little Italy', neighbors: 18, photo: littleItalyPhoto },
           ].map((route, i) => (
             <BlockCard
               key={i}
-              image={getRouteMap(route.start, route.end)}
+              image={route.photo}
               icon={destinationIcon}
               title={route.end}
               subtitle={`From ${route.start}`}
@@ -1500,9 +1502,9 @@ function ExploreView({ onCustomPathCreate, onNavigateToMap, onNavigateToPlan }) 
           }}
         >
           {[
-            { title: 'Farmers Market', sub: 'Open now · 0.3 mi', image: farmerMarketSvg },
-            { title: 'Comedy Night', sub: 'Tonight 8pm · 0.5 mi', image: comedyNightSvg },
-            { title: 'Art Workshop', sub: 'Sat 2pm · Free', image: artWorkshopSvg },
+            { title: 'Farmers Market', sub: 'Open now · 0.3 mi', image: farmersMarketPhoto },
+            { title: 'Comedy Night', sub: 'Tonight 8pm · 0.5 mi', image: comedyNightPhoto },
+            { title: 'Art Workshop', sub: 'Sat 2pm · Free', image: artWorkshopPhoto },
           ].map((item, i) => (
             <BlockCard
               key={i}

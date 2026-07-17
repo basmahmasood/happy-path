@@ -60,15 +60,13 @@
         border-radius: 0 !important;
         box-shadow: none !important;
         border: none !important;
+        display: flex;
+        flex-direction: column;
       }
 
       .app-content {
-        position: absolute;
-        top: 0;
-        left: 0;
+        flex: 1;
         width: 390px;
-        height: 100%;
-        padding-bottom: 80px;
         overflow-y: auto;
         overflow-x: hidden;
         box-sizing: border-box;
@@ -76,15 +74,12 @@
 
       #root {
         width: 390px;
-        height: 100%;
         overflow-y: auto;
         overflow-x: hidden;
       }
 
       .bottom-nav {
-        position: absolute;
-        bottom: 0;
-        left: 0;
+        flex-shrink: 0;
         width: 390px;
         height: 78px;
         background: white;
@@ -118,13 +113,10 @@
 
         .app-content {
           width: 100%;
-          height: 100%;
-          padding-bottom: 60px;
         }
 
         #root {
           width: 100%;
-          height: 100%;
         }
       }
     </style>

@@ -40,12 +40,12 @@ export default function PhoneMockup() {
       </div>
 
       <div className="mockup-container" style={{ '--device-width': `${device.width}px`, '--device-height': `${device.height}px` }}>
-        <div className="phone-frame" style={{ width: `${device.width}px`, height: `${device.height}px` }}>
+        <div className="mockup-phone-frame" style={{ width: `${device.width}px`, height: `${device.height}px` }}>
           {/* Dynamic Island / Notch */}
-          {device.hasNotch && <div className="phone-dynamic-island"></div>}
+          {device.hasNotch && <div className="mockup-dynamic-island"></div>}
 
           {/* Screen content */}
-          <div className="phone-screen">
+          <div className="mockup-phone-screen">
             <App />
           </div>
 

@@ -44,6 +44,12 @@ import littleItalyPhoto from '../hp_assets/home/little-italy.jpg'
 import farmersMarketPhoto from '../hp_assets/home/farmers-market.jpg'
 import comedyNightPhoto from '../hp_assets/home/comedy-night.jpg'
 import artWorkshopPhoto from '../hp_assets/home/art-workshop.jpg'
+// Neighbors walk card photos (per-section variants)
+import farmersMarketLoopMorningPhoto from '../hp_assets/home/farmers-market-loop-morning.jpg'
+import farmersMarketLoopWeekendPhoto from '../hp_assets/home/farmers-market-loop-weekend.jpg'
+import muralHuntMorningPhoto from '../hp_assets/home/mural-hunt-morning.jpg'
+import muralHuntWeekendPhoto from '../hp_assets/home/mural-hunt-weekend.jpg'
+import harborSunsetWalkPhoto from '../hp_assets/home/harbor-sunset-walk.jpg'
 // UI icons (replacing emoji across Plans, Events, Neighbors)
 import iconEdit from '../hp_assets/icons/Edit.svg'
 import iconHeart from '../hp_assets/icons/Heart.svg'
@@ -314,7 +320,8 @@ const walks = [
     joined: 8,
     emoji: '',
     color: C.green,
-    image: null, // TODO: swap in real photo
+    image: farmersMarketLoopMorningPhoto,
+    imageWeekend: farmersMarketLoopWeekendPhoto,
     tags: ['Morning', 'Social', 'Weekend'],
     desc: 'A gentle morning stroll through the market. Coffee stop included!',
   },
@@ -328,7 +335,8 @@ const walks = [
     joined: 4,
     emoji: '',
     color: C.teal,
-    image: null, // TODO: swap in real photo
+    image: muralHuntMorningPhoto,
+    imageWeekend: muralHuntWeekendPhoto,
     tags: ['Art', 'Weekend', 'Morning'],
     desc: 'Hunt for hidden street art with a local guide. Bring your camera!',
   },
@@ -342,7 +350,7 @@ const walks = [
     joined: 12,
     emoji: '',
     color: C.orange,
-    image: null, // TODO: swap in real photo
+    image: harborSunsetWalkPhoto,
     tags: ['Scenic', 'Evening'],
     desc: 'Golden hour along the harbor. Perfect for winding down the week.',
   },
@@ -1666,7 +1674,7 @@ function NeighborsView({ onJoinWalk, onPlanWalk }) {
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: spacing.md }}>
             {filteredWalks.filter(w => w.tags.includes('Weekend')).map((w, i) => (
-              <NeighborBlockCard key={i} w={w} onJoinWalk={onJoinWalk} />
+              <NeighborBlockCard key={i} w={w} onJoinWalk={onJoinWalk} useWeekendImage />
             ))}
           </div>
         </div>
@@ -1681,10 +1689,11 @@ function NeighborsView({ onJoinWalk, onPlanWalk }) {
 // the top, a circular join button overlaid at the bottom, and a compact
 // meta caption below. Falls back to a themed gradient when w.image is
 // not yet set (see the `walks` array TODOs).
-function NeighborBlockCard({ w, onJoinWalk }) {
+function NeighborBlockCard({ w, onJoinWalk, useWeekendImage = false }) {
   const [joined, setJoined] = useState(false)
   const primaryTag = w.tags[0]
   const tagColor = primaryTag === 'Morning' ? '#6B1BA3' : primaryTag === 'Evening' ? '#5B95FE' : primaryTag === 'Weekend' ? '#FFB833' : '#D946A6'
+  const image = (useWeekendImage && w.imageWeekend) ? w.imageWeekend : w.image
 
   const handleJoin = () => {
     setJoined(!joined)
@@ -1711,11 +1720,11 @@ function NeighborBlockCard({ w, onJoinWalk }) {
       <div style={{
         position: 'relative',
         aspectRatio: '1 / 1',
-        background: w.image ? undefined : `linear-gradient(150deg, ${tagColor}33 0%, rgba(255, 77, 158, 0.35) 100%)`,
+        background: image ? undefined : `linear-gradient(150deg, ${tagColor}33 0%, rgba(255, 77, 158, 0.35) 100%)`,
       }}>
-        {w.image && (
-          <img src={w.image} alt="" aria-hidden="true"
-            style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+        {image && (
+          <img src={image} alt="" aria-hidden="true"
+            style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
         )}
         <div style={{
           position: 'absolute',
@@ -1743,12 +1752,16 @@ function NeighborBlockCard({ w, onJoinWalk }) {
           position: 'absolute',
           top: 10,
           left: 10,
-          right: 44,
+          right: 68,
           color: '#fff',
           fontSize: 14,
           fontWeight: 800,
           lineHeight: 1.2,
           textShadow: '0 1px 6px rgba(0,0,0,0.5)',
+          display: '-webkit-box',
+          WebkitLineClamp: 2,
+          WebkitBoxOrient: 'vertical',
+          overflow: 'hidden',
         }}>
           {w.title}
         </div>

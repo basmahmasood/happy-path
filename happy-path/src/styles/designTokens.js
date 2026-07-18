@@ -15,7 +15,7 @@ export const colors = {
   white: '#FFFFFF',
   lightGray: '#F9F9F9',      // Page background
   gray: '#F0F0F0',           // Card backgrounds, inactive elements
-  border: '#DDDDDD',         // Borders, dividers
+  border: '#EDD7F0',         // Borders, dividers (light pink, per CLAUDE.md)
 
   // Accents
   accent: '#6B1BA3',         // Purple - section accents only

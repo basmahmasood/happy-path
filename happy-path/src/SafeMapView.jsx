@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import WalkView from './WalkView'
 import RouteSelector from './RouteSelector'
+import { colors } from './styles/designTokens'
 import whereIcon from '../hp_assets/icons/where.svg'
 import destinationIcon from '../hp_assets/icons/destination.svg'
 import libraryLittleItalyShortestImg from '../hp_assets/map/library - little Italy - shortest - blue.png'
@@ -25,6 +26,7 @@ import artWorkshopLivelyImg from '../hp_assets/map/To Art Workshop - Lively - Ye
 import artWorkshopScenicImg from '../hp_assets/map/To Art Workshop - Scenic - Purple.png'
 // Usual walk (single image, not route-specific)
 import usualWalkImg from '../hp_assets/map/Your usual Walk - Plaza de Cesar Chavez - 12 mins.png'
+import confettiSvg from '../hp_assets/welcome/confetti.svg'
 
 const C = {
   bg: '#FAF8FF',
@@ -725,7 +727,7 @@ export default function SafeMapView({ customPath, onSaveRoute }) {
               cursor: 'pointer',
               fontSize: 14,
               fontWeight: 600,
-              color: '#FF3B30',
+              color: colors.error,
               transition: 'all 0.2s',
             }}
             onMouseEnter={(e) => {

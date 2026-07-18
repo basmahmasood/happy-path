@@ -2913,16 +2913,56 @@ function PlanCard({ p }) {
 function EnhancedEventRow({ e, onPlanEvent, savedEvents, setSavedEvents }) {
   const isSaved = savedEvents.some(ev => ev.title === e.title)
   const isFreeEvent = e.price === 'Free'
+  const primaryTag = e.tags[0]
 
   return (
-    <div style={{
-      background: colors.white,
-      borderRadius: 12,
-      padding: `${spacing.lg}px`,
-      border: `1px solid ${colors.border}`,
-      boxShadow: shadows.sm,
-    }}>
-      <div style={{ display: 'flex', gap: spacing.md, alignItems: 'flex-start' }}>
+    <div
+      className="hp-card"
+      style={{
+        background: colors.white,
+        borderRadius: 20,
+        padding: `${spacing.lg}px`,
+        border: `1px solid ${colors.border}`,
+        boxShadow: '0 4px 14px rgba(0, 0, 0, 0.08)',
+      }}
+    >
+      <div style={{ display: 'flex', gap: spacing.md, alignItems: 'stretch' }}>
+        {/* Thumbnail — small and rectangular; text stays the priority.
+            TODO: swap in a real photo per event via e.image when available. */}
+        <div style={{
+          position: 'relative',
+          width: 64,
+          minHeight: 96,
+          borderRadius: 14,
+          overflow: 'hidden',
+          flexShrink: 0,
+          background: `linear-gradient(150deg, ${e.color}33 0%, rgba(255, 77, 158, 0.35) 100%)`,
+        }}>
+          {e.image && (
+            <img src={e.image} alt="" aria-hidden="true"
+              style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
+          )}
+          {primaryTag && (
+            <div style={{
+              position: 'absolute',
+              top: 6,
+              left: 6,
+              right: 6,
+              background: 'rgba(255,255,255,0.92)',
+              borderRadius: 6,
+              padding: '2px 5px',
+              fontSize: 8,
+              fontWeight: 700,
+              color: e.color,
+              textAlign: 'center',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              whiteSpace: 'nowrap',
+            }}>
+              {primaryTag}
+            </div>
+          )}
+        </div>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{
             ...typography.subheading,

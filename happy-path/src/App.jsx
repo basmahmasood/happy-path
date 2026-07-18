@@ -2921,10 +2921,7 @@ function EnhancedEventRow({ e, onPlanEvent, savedEvents, setSavedEvents }) {
         background: colors.white,
         borderRadius: 20,
         padding: `${spacing.lg}px`,
-        borderTop: `1px solid ${colors.border}`,
-        borderRight: `1px solid ${colors.border}`,
-        borderBottom: `1px solid ${colors.border}`,
-        borderLeft: `4px solid ${e.color}`,
+        border: `1px solid ${colors.border}`,
         boxShadow: '0 4px 14px rgba(0, 0, 0, 0.08)',
       }}
     >

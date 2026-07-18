@@ -44,6 +44,8 @@
         border-radius: 0;
         box-shadow: none;
         outline: none;
+        transform: scale(var(--frame-scale, 1));
+        transform-origin: center center;
       }
 
       .iphone-frame {
@@ -137,6 +139,34 @@
         <nav class="bottom-nav"></nav>
       </div>
     </div>
+    <script>
+      // Auto-fit the fixed 390x844 phone frame to whatever viewport it's
+      // previewed in (desktop browser windows are often shorter than
+      // 844px), so content never gets clipped by the body's overflow:hidden.
+      // Real mobile devices (<=480px wide) use 100vw/100vh instead, so
+      // this is skipped there.
+      (function () {
+        var FRAME_W = 390;
+        var FRAME_H = 844;
+        var PADDING = 24;
+
+        function fitFrame() {
+          if (window.innerWidth <= 480) {
+            document.documentElement.style.removeProperty('--frame-scale');
+            return;
+          }
+          var scale = Math.min(
+            1,
+            (window.innerWidth - PADDING) / FRAME_W,
+            (window.innerHeight - PADDING) / FRAME_H
+          );
+          document.documentElement.style.setProperty('--frame-scale', scale);
+        }
+
+        fitFrame();
+        window.addEventListener('resize', fitFrame);
+      })();
+    </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

@@ -82,15 +82,24 @@
         overflow-x: hidden;
       }
 
+      /* Floating pill nav overlays the content instead of reserving its own
+         full-width band — that reserved band showed .phone-screen's white
+         background as a hard-edged box behind the pill. pointer-events:none
+         here lets clicks pass through to content beside the pill; the pill
+         itself (rendered inside) re-enables pointer-events. */
       .bottom-nav {
-        flex-shrink: 0;
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
         height: 78px;
-        background: white;
+        background: transparent;
         z-index: 10;
         border-top: none;
         width: 100%;
         box-sizing: border-box;
-        overflow: hidden;
+        overflow: visible;
+        pointer-events: none;
       }
 
       /* Mobile viewport - show full screen on actual mobile devices */

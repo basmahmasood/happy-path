@@ -1,4 +1,4 @@
-import { colors, spacing, transitions } from '../styles/designTokens'
+import { colors, spacing, transitions, buttons } from '../styles/designTokens'
 
 export function FilterPill({
   isActive = false,
@@ -8,15 +8,18 @@ export function FilterPill({
 }) {
   const style = {
     padding: `${spacing.sm}px ${spacing.md}px`,
+    minHeight: 44,           // WCAG 2.1 touch target minimum
+    display: 'inline-flex',
+    alignItems: 'center',
+    justifyContent: 'center',
     borderRadius: 24,
     border: isActive ? 'none' : `1px solid ${colors.border}`,
-    background: isActive ? colors.primary : colors.white,
-    color: isActive ? colors.white : colors.darkText,
+    background: disabled ? buttons.disabled.background : isActive ? colors.primary : colors.white,
+    color: disabled ? buttons.disabled.color : colors.darkText,
     fontSize: 14,
     fontWeight: isActive ? 600 : 500,
     transition: transitions.standard,
     cursor: disabled ? 'default' : 'pointer',
-    opacity: disabled ? 0.5 : 1,
     whiteSpace: 'nowrap',
   }
 

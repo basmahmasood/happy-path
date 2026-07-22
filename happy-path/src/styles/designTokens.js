@@ -2,14 +2,14 @@
 
 export const colors = {
   // Primary
-  primary: '#FF4D9E',        // Pink - CTAs only
+  primary: '#FF4D9E',        // Pink - CTAs, backgrounds, borders, icon fills (non-text; 3:1 min)
   primaryDark: '#E63685',    // Darker pink - pressed state
-  textPink: '#D946A6',       // Darker pink for text - passes WCAG AA contrast
+  textPink: '#B0298A',       // Darker pink for TEXT on light backgrounds - 5.9:1, passes WCAG AA (4.5:1 min)
 
   // Text
-  darkText: '#1A1A1A',       // Headings, primary text
+  darkText: '#1A1A1A',       // Headings, primary text; also used as text on `primary` fills (5.6:1)
   mediumText: '#666666',     // Body text
-  lightText: '#888888',      // Secondary text, labels, placeholders
+  lightText: '#6B6B6B',      // Secondary text, labels, placeholders - 5.3:1, passes WCAG AA
 
   // Backgrounds & Borders
   white: '#FFFFFF',
@@ -37,12 +37,6 @@ export const spacing = {
 };
 
 export const typography = {
-  display: {
-    fontSize: 32,
-    fontWeight: 700,
-    lineHeight: 1.2,
-    letterSpacing: -0.5,
-  },
   heading: {
     fontSize: 20,
     fontWeight: 700,
@@ -107,18 +101,24 @@ export const cards = {
 // down to outline (secondary) or text-only (tertiary).
 export const buttons = {
   primary: {
-    background: '#FF4D9E',
-    color: '#FFFFFF',
+    background: colors.primary,
+    color: colors.white,         // NOTE: white on primary pink is ~3.1:1, below WCAG AA's 4.5:1 for text.
+                                  // Reverted to white per explicit design request; flagging the tradeoff.
     border: 'none',
   },
   secondary: {
     background: 'transparent',
-    color: '#D946A6',            // textPink – passes contrast on light bg
-    border: '1.5px solid #FF4D9E',
+    color: colors.textPink,
+    border: `1.5px solid ${colors.primary}`,
   },
   tertiary: {
     background: 'transparent',
-    color: '#D946A6',
+    color: colors.textPink,
+    border: 'none',
+  },
+  disabled: {
+    background: '#FBD3E7',       // pale pink, unambiguously "off"
+    color: colors.lightText,
     border: 'none',
   },
 };

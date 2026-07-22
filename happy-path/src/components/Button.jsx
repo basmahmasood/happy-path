@@ -33,9 +33,7 @@ export function Button({
   }
 
   const variantStyles = {
-    primary: disabled
-      ? { background: colors.lightGray, color: colors.lightText, border: 'none' }
-      : buttons.primary,
+    primary: disabled ? buttons.disabled : buttons.primary,
     // Outline pink — clear step down from the solid primary action
     secondary: buttons.secondary,
     // Text-only — lowest-emphasis action

@@ -7,7 +7,6 @@ import SafeMapView from './SafeMapView'
 import PrivatePublicToggle from './PrivatePublicToggle'
 import ScrollableTimePicker from './ScrollableTimePicker'
 import RouteSelector from './RouteSelector'
-import logo from './assets/logo.png'
 import { sanJoseLandmarks, generateWaypointsBetween, calculateDistance, calculateSafetyScore, generatePOIAlongPath } from './locationData'
 import iconHome from './assets/home.svg'
 import iconNeighbors from './assets/neighbors.png'
@@ -31,7 +30,6 @@ import profilepic9 from '../hp_assets/profiles/profile picture 9.svg'
 import profilepic11 from '../hp_assets/profiles/profile picture 11.svg'
 import profilepic12 from '../hp_assets/profiles/profile picture 12.svg'
 import profilePictureIcon from '../hp_assets/icons/profilepicture.svg'
-import yourwalk from '../hp_assets/yourwalk.svg'
 import whereIcon from '../hp_assets/icons/where.svg'
 import destinationIcon from '../hp_assets/icons/destination.svg'
 // Predefined route map assets
@@ -49,7 +47,9 @@ import farmersMarketLoopMorningPhoto from '../hp_assets/home/farmers-market-loop
 import farmersMarketLoopWeekendPhoto from '../hp_assets/home/farmers-market-loop-weekend.jpg'
 import muralHuntMorningPhoto from '../hp_assets/home/mural-hunt-morning.jpg'
 import muralHuntWeekendPhoto from '../hp_assets/home/mural-hunt-weekend.jpg'
-import harborSunsetWalkPhoto from '../hp_assets/home/harbor-sunset-walk.jpg'
+import harborSunsetWalkPhoto from '../hp_assets/Harbor Sunset walk.jpg'
+import downtownLightsEveningPhoto from '../hp_assets/Downtown Lights Evening Stroll.jpg'
+import yourwalkMascot from '../hp_assets/yourwalk.svg'
 // UI icons (replacing emoji across Plans, Events, Neighbors)
 import iconEdit from '../hp_assets/icons/Edit.svg'
 import iconHeart from '../hp_assets/icons/Heart.svg'
@@ -175,7 +175,7 @@ function EmptyState({ icon, title, subtitle, actionLabel, onAction }) {
 // Opal-style block: full-bleed artwork with a title overlaid at the
 // bottom, a short description, and a subtle action pill. Used in the
 // home "Popular routes" and "Nearby right now" carousels.
-function BlockCard({ image, icon, title, subtitle, badge, actionLabel, onClick }) {
+function BlockCard({ image, icon, title, subtitle, badge, actionLabel, onClick, solidAction = false }) {
   return (
     <div
       className="hp-card"
@@ -263,8 +263,8 @@ function BlockCard({ image, icon, title, subtitle, badge, actionLabel, onClick }
           width: '100%',
           borderRadius: 14,
           padding: '9px 0',
-          background: 'rgba(255, 77, 158, 0.10)',
-          color: colors.textPink,
+          background: solidAction ? colors.primary : 'rgba(255, 77, 158, 0.10)',
+          color: solidAction ? colors.lightGray : colors.textPink,
           fontSize: 13,
           fontWeight: 700,
           textAlign: 'center',
@@ -353,6 +353,20 @@ const walks = [
     image: harborSunsetWalkPhoto,
     tags: ['Scenic', 'Evening'],
     desc: 'Golden hour along the harbor. Perfect for winding down the week.',
+  },
+  {
+    host: 'alex_twilight',
+    avatar: profilePictures[1],
+    handle: '@alex_twilight',
+    title: 'Downtown Lights Evening Stroll',
+    time: 'Thu 7:00pm',
+    dur: '45 min',
+    joined: 6,
+    emoji: '',
+    color: C.purple,
+    image: downtownLightsEveningPhoto,
+    tags: ['Evening', 'Urban', 'Social'],
+    desc: 'Explore downtown as the city lights come alive. Great for photos and conversation.',
   },
 ]
 
@@ -490,7 +504,7 @@ const events = [
   },
   {
     emoji: '',
-    title: 'The Bay ❤️\'s R & B - San Jose',
+    title: "The Bay Loves R & B - San Jose",
     date: 'Sat Jul 4',
     time: '1:30pm',
     location: 'Downtown San Jose',
@@ -1065,7 +1079,6 @@ function MapView({ style, minimal = false }) {
 }
 
 function ExploreView({ onCustomPathCreate, onNavigateToMap, onNavigateToPlan }) {
-  const [started, setStarted] = useState(false)
 
   const StartingPointPinIcon = () => (
     <img src={whereIcon} alt="Where" width="20" height="24" style={{ verticalAlign: 'middle', filter: `brightness(0) saturate(100%) invert(35%) sepia(59%) saturate(1149%) hue-rotate(306deg) brightness(103%) contrast(101%)` }} />
@@ -1084,10 +1097,10 @@ function ExploreView({ onCustomPathCreate, onNavigateToMap, onNavigateToPlan }) 
   );
 
   return (
-    <div style={{ padding: `${spacing.lg}px ${spacing.lg}px`, display: 'flex', flexDirection: 'column', gap: spacing.xl, overflow: 'auto', flex: 1, background: 'linear-gradient(180deg, rgba(255, 223, 241, 0.5) 0%, rgba(255, 184, 224, 0.5) 100%)' }}>
-      {/* Welcome Header */}
-      <div style={{ fontSize: 20, fontWeight: 800, color: C.text }}>
-        Welcome Sarah
+    <div style={{ padding: `200px ${spacing.lg}px ${spacing.lg}px`, display: 'flex', flexDirection: 'column', gap: spacing.xl, overflow: 'auto', flex: 1 }}>
+      {/* Welcome Header — sits below the curved pink hero rendered behind this view */}
+      <div style={{ fontSize: 24, fontWeight: 800, color: '#000' }}>
+        Good Morning Sarah
       </div>
 
       {/* Where? Field with Plan Button - HERO SECTION */}
@@ -1099,19 +1112,19 @@ function ExploreView({ onCustomPathCreate, onNavigateToMap, onNavigateToPlan }) 
             flex: 1,
             background: colors.white,
             borderRadius: 24,
-            padding: `${spacing.md}px ${spacing.lg}px`,
-            border: `1px solid ${colors.border}`,
+            padding: `${spacing.lg}px ${spacing.lg}px`,
+            border: 'none',
             cursor: 'pointer',
             transition: 'all 0.2s',
             display: 'flex',
             alignItems: 'center',
             gap: spacing.md,
-            boxShadow: '0 4px 12px rgba(0, 0, 0, 0.1), 0 0 24px rgba(255, 77, 158, 0.4)',
+            boxShadow: '0 6px 20px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(255, 77, 158, 0.15)',
           }}
         >
-          <img src={whereIcon} alt="Where" width="16" height="20" style={{ flexShrink: 0, verticalAlign: 'middle', filter: `brightness(0) saturate(100%) invert(35%) sepia(59%) saturate(1149%) hue-rotate(306deg) brightness(103%) contrast(101%)` }} />
-          <div style={{ fontSize: 15, color: colors.darkText, fontWeight: 500, flex: 1 }}>
-            Where?
+          <img src={whereIcon} alt="Where" width="18" height="22" style={{ flexShrink: 0, verticalAlign: 'middle', filter: `brightness(0) saturate(100%) invert(35%) sepia(59%) saturate(1149%) hue-rotate(306deg) brightness(103%) contrast(101%)` }} />
+          <div style={{ fontSize: 17, color: colors.darkText, fontWeight: 700, flex: 1 }}>
+            Where to?
           </div>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" style={{ flexShrink: 0 }} aria-hidden="true">
             <path d="M6 9l6 6 6-6" stroke={colors.lightText} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
@@ -1136,151 +1149,157 @@ function ExploreView({ onCustomPathCreate, onNavigateToMap, onNavigateToPlan }) 
         </button>
       </div>
 
-      {/* Your Usual Walk */}
-      <div className="hp-card" style={{
-        background: C.card,
-        borderRadius: 12,
-        padding: 14,
-        border: `1px solid ${colors.gray}`,
-        display: 'flex',
-        alignItems: 'center',
-        gap: 14,
-        boxShadow: '0 4px 12px rgba(0, 0, 0, 0.1)',
-        marginBottom: spacing.lg,
-      }}>
-        <img
-          src={yourwalk}
-          alt="Your usual walk: Plaza de Cesar Chavez, 12 minutes"
-          style={{
-            width: 48,
-            height: 48,
-            borderRadius: 14,
-            flexShrink: 0,
-            objectFit: 'cover',
-          }}
-        />
-        <div style={{ flex: 1 }}>
-          <div style={{ fontSize: 13, fontWeight: 700, color: C.text }}>My Usual Stroll</div>
-          <div style={{ fontSize: 11, color: C.muted, marginTop: 2 }}>Plaza de Cesar Chavez · 12 mins</div>
-          <div style={{ fontSize: 10, color: C.teal, fontWeight: 600, marginTop: 3 }}>
-            Walked this 5× this month
+      {/* Nearby right now / Popular routes — carousel with infinite scroll effect */}
+      <div
+        className="scroll-carousel"
+        role="region"
+        aria-label="Routes and nearby activity, swipe to switch sections"
+        style={{
+          display: 'flex',
+          overflowX: 'auto',
+          scrollSnapType: 'x mandatory',
+          WebkitOverflowScrolling: 'touch',
+        }}
+      >
+        {/* Section 1: Nearby right now */}
+        <div style={{ flexShrink: 0, width: '100%', scrollSnapAlign: 'start' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
+            <div style={{ fontSize: 13, fontWeight: 600, color: '#A18896' }}>
+              Nearby right now
+            </div>
+            <div style={{ display: 'flex', gap: 6 }}>
+              <div style={{ width: 8, height: 8, borderRadius: '50%', background: colors.primary }} />
+              <div style={{ width: 8, height: 8, borderRadius: '50%', background: colors.border }} />
+            </div>
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+            {[
+              { title: 'Farmers Market', sub: 'Open now · 0.3 mi', image: farmersMarketPhoto, badge: 15 },
+              { title: 'Comedy Night', sub: 'Tonight 8pm · 0.5 mi', image: comedyNightPhoto, badge: 8 },
+              { title: 'Art Workshop', sub: 'Sat 2pm · Free', image: artWorkshopPhoto, badge: 12 },
+            ].map((item, i) => (
+              <RouteListRow
+                key={i}
+                image={item.image}
+                title={item.title}
+                subtitle={item.sub}
+                badge={item.badge}
+                onClick={() => onCustomPathCreate?.({ startLocation: 'Your Location', endLocation: item.title })}
+              />
+            ))}
           </div>
         </div>
-        <div
-          onClick={() => {
-            setStarted(!started)
-            // Navigate to Map page showing the usual walk route image
-            onCustomPathCreate?.({ startLocation: 'Your Location', endLocation: 'Plaza de Cesar Chavez' })
-          }}
-          style={{
-            fontSize: 18,
-            background: 'transparent',
-            border: 'none',
-            width: 32,
-            height: 32,
+
+        {/* Section 2: Popular routes right now */}
+        <div style={{ flexShrink: 0, width: '100%', scrollSnapAlign: 'start' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
+            <div style={{ fontSize: 13, fontWeight: 600, color: '#A18896' }}>
+              Popular routes right now
+            </div>
+            <div style={{ display: 'flex', gap: 6 }}>
+              <div style={{ width: 8, height: 8, borderRadius: '50%', background: colors.border }} />
+              <div style={{ width: 8, height: 8, borderRadius: '50%', background: colors.primary }} />
+            </div>
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+            {[
+              { start: 'San Jose State University', end: 'Tech Museum', neighbors: 12, photo: techMuseumPhoto },
+              { start: 'MLK Library', end: 'Little Italy', neighbors: 18, photo: littleItalyPhoto },
+            ].map((route, i) => (
+              <RouteListRow
+                key={i}
+                image={route.photo}
+                title={route.end}
+                subtitle={`From ${route.start}`}
+                badge={route.neighbors}
+                onClick={() => {
+                  const mapImage = getRouteMap(route.start, route.end)
+                  onCustomPathCreate?.({
+                    name: `${route.start} to ${route.end}`,
+                    startLocation: route.start,
+                    endLocation: route.end,
+                    mapImage,
+                    color: colors.primary,
+                    isPredefined: true,
+                  })
+                  onNavigateToMap?.()
+                }}
+              />
+            ))}
+          </div>
+        </div>
+      </div>
+
+    </div>
+  )
+}
+
+// Vertical list row for Home's "Popular routes right now" — square
+// thumbnail with a people-count badge, title + "From X" meta line, and a
+// standalone favorite toggle that doesn't trigger the row's own onClick.
+function RouteListRow({ image, title, subtitle, badge, onClick }) {
+  const [favorited, setFavorited] = useState(false)
+  return (
+    <div
+      onClick={onClick}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick?.() } }}
+      style={{ display: 'flex', alignItems: 'center', gap: 16, cursor: 'pointer' }}
+    >
+      <div style={{ position: 'relative', width: 100, height: 100, borderRadius: 24, overflow: 'hidden', flexShrink: 0 }}>
+        <img src={image} alt="" aria-hidden="true" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+        {badge != null && (
+          <div style={{
+            position: 'absolute',
+            top: 8,
+            right: 8,
+            background: 'rgba(255,255,255,0.92)',
+            borderRadius: 20,
+            padding: '3px 8px',
+            fontSize: 10,
+            fontWeight: 700,
+            color: colors.darkText,
             display: 'flex',
             alignItems: 'center',
-            justifyContent: 'center',
-            color: colors.primary,
-            fontWeight: 700,
-            lineHeight: 1,
-            cursor: 'pointer',
-          }}
-        >
-          →
+            gap: 4,
+          }}>
+            <AppIcon src={iconGoing} alt="" size={12} />
+            {badge}
+          </div>
+        )}
+      </div>
+      <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
+        <div style={{ fontSize: 16, fontWeight: 700, color: colors.darkText }}>{title}</div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill={colors.lightText} aria-hidden="true" style={{ flexShrink: 0 }}>
+            <path d="M8 5v14l11-7z" />
+          </svg>
+          <div style={{ fontSize: 12, color: colors.lightText, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            {subtitle}
+          </div>
         </div>
       </div>
-
-      {/* Popular routes right now — Opal-style block cards */}
-      <div>
-        <div style={{ fontSize: 13, fontWeight: 600, color: '#A18896', marginBottom: 10 }}>
-          Popular routes right now
-        </div>
-        <div
-          className="scroll-carousel"
-          role="region"
-          aria-label="Popular routes"
-          style={{
-            display: 'flex',
-            gap: 12,
-            overflowX: 'auto',
-            paddingBottom: 4,
-            scrollSnapType: 'x mandatory',
-            WebkitOverflowScrolling: 'touch',
-            marginLeft: -spacing.lg,
-            marginRight: -spacing.lg,
-            paddingLeft: spacing.lg,
-            paddingRight: spacing.lg,
-          }}
-        >
-          {[
-            { start: 'San Jose State University', end: 'Tech Museum', neighbors: 12, photo: techMuseumPhoto },
-            { start: 'MLK Library', end: 'Little Italy', neighbors: 18, photo: littleItalyPhoto },
-          ].map((route, i) => (
-            <BlockCard
-              key={i}
-              image={route.photo}
-              icon={destinationIcon}
-              title={route.end}
-              subtitle={`From ${route.start}`}
-              badge={route.neighbors}
-              actionLabel="View route"
-              onClick={() => {
-                const mapImage = getRouteMap(route.start, route.end)
-                onCustomPathCreate?.({
-                  name: `${route.start} to ${route.end}`,
-                  startLocation: route.start,
-                  endLocation: route.end,
-                  mapImage,
-                  color: colors.primary,
-                  isPredefined: true,
-                })
-                onNavigateToMap?.()
-              }}
-            />
-          ))}
-        </div>
-      </div>
-
-      {/* Nearby right now — Opal-style block cards */}
-      <div>
-        <div style={{ fontSize: 13, fontWeight: 600, color: '#A18896', marginBottom: 10 }}>
-          Nearby right now
-        </div>
-        <div
-          className="scroll-carousel"
-          role="region"
-          aria-label="Nearby right now"
-          style={{
-            display: 'flex',
-            gap: 12,
-            overflowX: 'auto',
-            paddingBottom: 4,
-            scrollSnapType: 'x mandatory',
-            WebkitOverflowScrolling: 'touch',
-            marginLeft: -spacing.lg,
-            marginRight: -spacing.lg,
-            paddingLeft: spacing.lg,
-            paddingRight: spacing.lg,
-          }}
-        >
-          {[
-            { title: 'Farmers Market', sub: 'Open now · 0.3 mi', image: farmersMarketPhoto },
-            { title: 'Comedy Night', sub: 'Tonight 8pm · 0.5 mi', image: comedyNightPhoto },
-            { title: 'Art Workshop', sub: 'Sat 2pm · Free', image: artWorkshopPhoto },
-          ].map((item, i) => (
-            <BlockCard
-              key={i}
-              image={item.image}
-              title={item.title}
-              subtitle={item.sub}
-              actionLabel="Go"
-              onClick={() => onCustomPathCreate?.({ startLocation: 'Your Location', endLocation: item.title })}
-            />
-          ))}
-        </div>
-      </div>
-
+      <button
+        onClick={(e) => { e.stopPropagation(); setFavorited(!favorited) }}
+        aria-label={favorited ? `Remove ${title} from favorites` : `Add ${title} to favorites`}
+        aria-pressed={favorited}
+        style={{
+          width: 40,
+          height: 40,
+          borderRadius: 20,
+          border: 'none',
+          background: colors.white,
+          boxShadow: '0px 4px 5px rgba(92, 94, 242, 0.08)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          cursor: 'pointer',
+          flexShrink: 0,
+        }}
+      >
+        <AppIcon src={favorited ? iconFilledHeart : iconHeart} alt="" size={18} color={favorited ? undefined : 'gray'} />
+      </button>
     </div>
   )
 }
@@ -1350,13 +1369,14 @@ function NeighborsView({ onJoinWalk, onPlanWalk }) {
             key={f}
             onClick={() => setWalkFilter(f)}
             style={{
+              minHeight: 44,
               borderRadius: 20,
-              padding: `${spacing.sm}px ${spacing.md}px`,
+              padding: `10px ${spacing.md}px`,
               fontSize: 12,
               fontWeight: 700,
               cursor: 'pointer',
               background: walkFilter === f ? 'transparent' : colors.gray,
-              color: walkFilter === f ? colors.primary : C.muted,
+              color: walkFilter === f ? colors.textPink : C.muted,
               border: `${walkFilter === f ? '2' : '1'}px solid ${walkFilter === f ? colors.primary : C.border}`,
               whiteSpace: 'nowrap',
               transition: transitions.standard,
@@ -1370,8 +1390,9 @@ function NeighborsView({ onJoinWalk, onPlanWalk }) {
             onClick={() => setShowMoreFilters(true)}
             aria-label="Show more filters"
             style={{
+              minHeight: 44,
               borderRadius: 20,
-              padding: `${spacing.sm}px ${spacing.md}px`,
+              padding: `10px ${spacing.md}px`,
               fontSize: 12,
               fontWeight: 600,
               cursor: 'pointer',
@@ -1396,7 +1417,7 @@ function NeighborsView({ onJoinWalk, onPlanWalk }) {
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: spacing.md }}>
             {filteredWalks.filter(w => w.tags.includes('Morning')).map((w, i) => (
-              <NeighborBlockCard key={i} w={w} onJoinWalk={onJoinWalk} />
+              <NeighborBlockCard key={i} w={w} onJoinWalk={onJoinWalk} sectionTag="Morning" />
             ))}
           </div>
         </div>
@@ -1411,7 +1432,7 @@ function NeighborsView({ onJoinWalk, onPlanWalk }) {
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: spacing.md }}>
             {filteredWalks.filter(w => w.tags.includes('Evening')).map((w, i) => (
-              <NeighborBlockCard key={i} w={w} onJoinWalk={onJoinWalk} />
+              <NeighborBlockCard key={i} w={w} onJoinWalk={onJoinWalk} sectionTag="Evening" />
             ))}
           </div>
         </div>
@@ -1426,7 +1447,7 @@ function NeighborsView({ onJoinWalk, onPlanWalk }) {
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: spacing.md }}>
             {filteredWalks.filter(w => w.tags.includes('Weekend')).map((w, i) => (
-              <NeighborBlockCard key={i} w={w} onJoinWalk={onJoinWalk} useWeekendImage />
+              <NeighborBlockCard key={i} w={w} onJoinWalk={onJoinWalk} useWeekendImage sectionTag="Weekend" />
             ))}
           </div>
         </div>
@@ -1441,9 +1462,14 @@ function NeighborsView({ onJoinWalk, onPlanWalk }) {
 // the top, a circular join button overlaid at the bottom, and a compact
 // meta caption below. Falls back to a themed gradient when w.image is
 // not yet set (see the `walks` array TODOs).
-function NeighborBlockCard({ w, onJoinWalk, useWeekendImage = false }) {
+function NeighborBlockCard({ w, onJoinWalk, useWeekendImage = false, sectionTag = null }) {
   const [joined, setJoined] = useState(false)
-  const primaryTag = w.tags[0]
+  // A walk can carry multiple tags (e.g. ['Scenic', 'Evening']) and appear in
+  // more than one section. The chip must reflect whichever section this card
+  // instance is actually rendered under, not just whatever tag happens to be
+  // first in the data — otherwise a card under "Evening Walks" can end up
+  // showing an unrelated "Scenic" chip.
+  const primaryTag = sectionTag || w.tags[0]
   const tagColor = primaryTag === 'Morning' ? '#6B1BA3' : primaryTag === 'Evening' ? '#5B95FE' : primaryTag === 'Weekend' ? '#FFB833' : '#D946A6'
   const image = (useWeekendImage && w.imageWeekend) ? w.imageWeekend : w.image
 
@@ -1457,6 +1483,11 @@ function NeighborBlockCard({ w, onJoinWalk, useWeekendImage = false }) {
   return (
     <div
       className="hp-card"
+      onClick={handleJoin}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleJoin() } }}
+      aria-label={joined ? `Added ${w.title} to your plans` : `Add ${w.title} to your plans`}
       style={{
         borderRadius: 20,
         overflow: 'hidden',
@@ -1499,12 +1530,13 @@ function NeighborBlockCard({ w, onJoinWalk, useWeekendImage = false }) {
           {primaryTag}
         </div>
 
-        {/* Title */}
+        {/* Title — sits below the tag chip, full card width, so it isn't
+            squeezed into a ~100px column that clips even short titles */}
         <div style={{
           position: 'absolute',
-          top: 10,
+          top: 36,
           left: 10,
-          right: 68,
+          right: 10,
           color: '#fff',
           fontSize: 14,
           fontWeight: 800,
@@ -1518,11 +1550,13 @@ function NeighborBlockCard({ w, onJoinWalk, useWeekendImage = false }) {
           {w.title}
         </div>
 
-        {/* Join action */}
+        {/* Join action — visual affordance only; the whole card (onClick
+            above) triggers the same handler, so stop this click from
+            bubbling and firing it a second time */}
         <button
-          onClick={handleJoin}
-          aria-label={joined ? `Leave ${w.title}` : `Join ${w.title}`}
-          aria-pressed={joined}
+          onClick={(e) => { e.stopPropagation(); handleJoin() }}
+          aria-hidden="true"
+          tabIndex={-1}
           style={{
             position: 'absolute',
             bottom: 10,
@@ -1586,6 +1620,7 @@ const primaryButtonStyle = {
   cursor: 'pointer',
   transition: 'all 0.2s',
 }
+
 
 function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPlans = [], setSavedPlans = () => {}, favoritedPlans = [], setFavoritedPlans = () => {}, initialTab = 'create', onInitialTabUsed = () => {}, planningFromEvent = false, setPlanningFromEvent = () => {}, pendingWalkProp = null, onClearPendingWalk = () => {}, convertWalkToPlan = () => {} }) {
   const [step, setStep] = useState('form')
@@ -2232,11 +2267,11 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
                 style={{
                   ...primaryButtonStyle,
                   ...typography.subheading,
+                  ...((!startLocation || !endLocation || !selectedTime || !selectedDate) ? buttons.disabled : {}),
+                  color: 'white',
                   width: '100%',
                   height: '32px',
-                  background: startLocation && endLocation && selectedTime && selectedDate ? primaryButtonStyle.background : '#FFD4E8',
                   cursor: startLocation && endLocation && selectedTime && selectedDate ? 'pointer' : 'not-allowed',
-                  opacity: startLocation && endLocation && selectedTime && selectedDate ? 1 : 0.6,
                   borderRadius: 20,
                   display: 'flex',
                   alignItems: 'center',
@@ -2537,7 +2572,7 @@ function TomorrowView({ endLocationProp = null, onNavigateToMap = null, savedPla
             textAlign: 'center',
             fontSize: 12,
             fontWeight: 700,
-            color: colors.primary,
+            color: colors.textPink,
           }}>
             ✓ Plan saved to your collection
           </div>
@@ -2662,173 +2697,136 @@ function PlanCard({ p }) {
 }
 
 // ── Enhanced Event Row ──────────────────────────────────────────
+// Lean thumbnail + details row (events have no photos, so the thumbnail is
+// a gradient in the event's own accent color with a bottom scrim + status
+// chip, same visual language as BlockCard/NeighborBlockCard elsewhere).
 function EnhancedEventRow({ e, onPlanEvent, savedEvents, setSavedEvents }) {
   const isSaved = savedEvents.some(ev => ev.title === e.title)
-  const isFreeEvent = e.price === 'Free'
 
   return (
-    <div
-      className="hp-card"
-      style={{
-        background: colors.white,
-        borderRadius: 20,
-        padding: `${spacing.lg}px`,
-        border: `1px solid ${colors.border}`,
-        boxShadow: '0 4px 14px rgba(0, 0, 0, 0.08)',
-      }}
-    >
-      <div style={{ display: 'flex', gap: spacing.md, alignItems: 'stretch' }}>
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{
-            ...typography.subheading,
-            color: C.text,
-            marginBottom: 2,
-          }}>
-            {e.title}
-          </div>
-          <div style={{
+    <div style={{
+      background: colors.white,
+      borderRadius: 16,
+      padding: spacing.lg,
+      border: `1px solid ${colors.border}`,
+      boxShadow: '0 2px 8px rgba(0, 0, 0, 0.06)',
+    }}>
+      <div style={{
+        display: 'flex',
+        flexDirection: 'column',
+        gap: spacing.md,
+      }}>
+        {/* Header: Price & Source */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          <span style={{
             fontSize: 10,
-            color: C.muted,
-            marginBottom: 4,
-            display: 'flex',
-            alignItems: 'center',
-            gap: 4,
+            fontWeight: 700,
+            color: e.price === 'Free' ? '#9C27B0' : '#42A5F5',
+            background: e.price === 'Free' ? '#E8D5F2' : '#E3F2FD',
+            borderRadius: 6,
+            padding: '2px 7px',
           }}>
-            <AppIcon src={destinationIcon} alt="" size={12} />
-            {e.address}
-          </div>
-          <div style={{
-            fontSize: 10,
-            color: C.muted,
-            marginBottom: 8,
-            display: 'flex',
-            alignItems: 'center',
-            gap: 4,
+            {e.price}
+          </span>
+          <span style={{ fontSize: 11, color: C.accent, fontWeight: 600 }}>
+            {e.source}
+          </span>
+        </div>
+        <div style={{
+          ...typography.subheading,
+          color: C.text,
+          marginBottom: 6,
+        }}>
+          {e.title}
+        </div>
+        <div style={{
+          fontSize: 12,
+          color: C.muted,
+          marginBottom: 3,
+          display: 'flex',
+          alignItems: 'center',
+          gap: 5,
+        }}>
+          <AppIcon src={iconTime} alt="" size={13} />
+          {e.date} · {e.time}
+        </div>
+        <div style={{
+          fontSize: 12,
+          color: C.muted,
+          marginBottom: 8,
+          display: 'flex',
+          alignItems: 'center',
+          gap: 5,
+        }}>
+          <AppIcon src={destinationIcon} alt="" size={13} />
+          <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{e.address}</span>
+        </div>
+        <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+          <button onClick={() => onPlanEvent?.(e.location)} style={{
+            height: 32,
+            padding: '0 16px',
+            background: colors.primary,
+            color: colors.white,
+            border: 'none',
+            borderRadius: 24,
+            fontSize: 12,
+            fontWeight: 700,
+            cursor: 'pointer',
+            transition: transitions.standard,
           }}>
-            <AppIcon src={iconTime} alt="" size={12} />
-            {e.date} · {e.time}
-            {e.recurring && <span style={{ background: C.bg, borderRadius: 6, padding: '2px 6px' }}>Recurring</span>}
-          </div>
-          <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginBottom: 10 }}>
-            <span style={{
-              background: isFreeEvent ? '#E8D5F2' : '#E3F2FD',
-              borderRadius: 6,
-              padding: '2px 7px',
-              fontSize: 9,
-              fontWeight: 700,
-              color: isFreeEvent ? '#9C27B0' : '#42A5F5',
-            }}>
-              {e.price}
-            </span>
-            {e.tags.slice(0, 2).map((t) => (
-              <span
-                key={t}
-                style={{
-                  background: C.bg,
-                  borderRadius: 6,
-                  padding: '2px 7px',
-                  fontSize: 9,
-                  fontWeight: 600,
-                  color: C.muted,
-                }}
-              >
-                {t}
-              </span>
-            ))}
-            <span
-              style={{
-                background: C.bg,
-                borderRadius: 6,
-                padding: '2px 7px',
-                fontSize: 8,
-                fontWeight: 600,
-                color: C.accent,
-                marginLeft: 'auto',
-              }}
-            >
-              {e.source}
-            </span>
-          </div>
-          <div style={{
-            fontSize: 11,
-            color: C.text,
-            lineHeight: 1.4,
-            marginBottom: 10,
-            maxHeight: 40,
-            overflow: 'hidden',
-          }}>
-            {e.desc}
-          </div>
-          <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-            <button onClick={() => onPlanEvent?.(e.location)} style={{
-              width: 277,
-              height: 32,
-              background: colors.primary,
-              color: colors.white,
+            Plan path
+          </button>
+          <button
+            onClick={() => {
+              if (isSaved) {
+                setSavedEvents(savedEvents.filter(ev => ev.title !== e.title))
+              } else {
+                setSavedEvents([...savedEvents, e])
+              }
+            }}
+            style={{
+              width: 44,
+              height: 44,
+              background: 'none',
               border: 'none',
-              borderRadius: 24,
-              fontSize: 14,
-              fontWeight: 600,
               cursor: 'pointer',
-              transition: transitions.standard,
+              padding: 0,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-            }}>
-              Plan path
-            </button>
-            <button
-              onClick={() => {
-                if (isSaved) {
-                  setSavedEvents(savedEvents.filter(ev => ev.title !== e.title))
-                } else {
-                  setSavedEvents([...savedEvents, e])
-                }
-              }}
+              borderRadius: 8,
+              transition: transitions.standard,
+            }}
+            aria-label={isSaved ? 'Unsave event' : 'Save event'}
+            title={isSaved ? 'Unsave event' : 'Save event'}
+          >
+            <AppIcon src={isSaved ? iconFilledHeart : iconHeart} alt="" size={18} color={isSaved ? undefined : "gray"} />
+          </button>
+          {e.sourceUrl && (
+            <a
+              href={e.sourceUrl}
+              target="_blank"
+              rel="noopener noreferrer"
               style={{
-                width: 48,
-                height: 48,
+                width: 44,
+                height: 44,
                 background: 'none',
                 border: 'none',
-                cursor: 'pointer',
-                padding: 0,
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
+                cursor: 'pointer',
+                textDecoration: 'none',
+                padding: 0,
                 borderRadius: 8,
                 transition: transitions.standard,
               }}
-              aria-label={isSaved ? 'Unsave event' : 'Save event'}
-              title={isSaved ? 'Unsave event' : 'Save event'}
+              aria-label="Open event link"
+              title="Open event link"
             >
-              <AppIcon src={isSaved ? iconFilledHeart : iconHeart} alt="" size={20} color={isSaved ? undefined : "gray"} />
-            </button>
-            {e.sourceUrl && (
-              <a
-                href={e.sourceUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                style={{
-                  width: 48,
-                  height: 48,
-                  background: 'none',
-                  border: 'none',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  cursor: 'pointer',
-                  textDecoration: 'none',
-                  padding: 0,
-                  borderRadius: 8,
-                  transition: transitions.standard,
-                }}
-                aria-label="Open event link"
-                title="Open event link"
-              >
-                <AppIcon src={iconLink} alt="" size={20} color="gray" />
-              </a>
-            )}
-          </div>
+              <AppIcon src={iconLink} alt="" size={18} color="gray" />
+            </a>
+          )}
         </div>
       </div>
     </div>
@@ -3023,57 +3021,63 @@ function EventsView({ onPlanEvent, savedEvents, setSavedEvents }) {
         </button>
       </div>
 
-      {/* Floating Time Filters */}
+      {/* Filters — split into two groups by kind: "when" (time, multi-select
+          via single active value) vs "what" (free/paid, a boolean toggle).
+          Mixing them in one row made two different decisions look identical. */}
       <div style={{
         position: 'sticky',
         top: 0,
         zIndex: 50,
         background: C.bg,
         paddingTop: 12,
-        paddingBottom: 12,
-        marginBottom: spacing.md,
+        paddingBottom: 8,
         display: 'flex',
+        flexDirection: 'column',
         gap: 8,
-        flexWrap: 'wrap',
-        justifyContent: 'flex-start',
       }}>
-        {timeFilters.map((f) => (
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-start' }}>
+          {timeFilters.map((f) => (
+            <button
+              key={f}
+              onClick={() => setTimeFilter(f)}
+              style={{
+                minHeight: 44,
+                borderRadius: 20,
+                padding: '10px 16px',
+                fontSize: 12,
+                fontWeight: 700,
+                cursor: 'pointer',
+                background: timeFilter === f ? 'transparent' : C.card,
+                color: timeFilter === f ? colors.textPink : C.muted,
+                border: `${timeFilter === f ? '2' : '1'}px solid ${timeFilter === f ? colors.primary : C.border}`,
+                whiteSpace: 'nowrap',
+                transition: 'all 0.2s',
+              }}
+            >
+              {f}
+            </button>
+          ))}
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <button
-            key={f}
-            onClick={() => setTimeFilter(f)}
+            onClick={() => setPriceFilter(priceFilter === 'Free' ? 'Paid' : 'Free')}
             style={{
+              minHeight: 44,
               borderRadius: 20,
-              padding: '8px 16px',
+              padding: '10px 16px',
               fontSize: 12,
               fontWeight: 700,
               cursor: 'pointer',
-              background: timeFilter === f ? 'transparent' : C.card,
-              color: timeFilter === f ? colors.primary : C.muted,
-              border: `${timeFilter === f ? '2' : '1'}px solid ${timeFilter === f ? colors.primary : C.border}`,
+              background: 'transparent',
+              color: colors.textPink,
+              border: `2px solid ${colors.primary}`,
               whiteSpace: 'nowrap',
               transition: 'all 0.2s',
             }}
           >
-            {f}
+            {priceFilter === 'Free' ? 'Free' : 'Paid'}
           </button>
-        ))}
-        <button
-          onClick={() => setPriceFilter(priceFilter === 'Free' ? 'Paid' : 'Free')}
-          style={{
-            borderRadius: 20,
-            padding: '8px 16px',
-            fontSize: 12,
-            fontWeight: 700,
-            cursor: 'pointer',
-            background: 'transparent',
-            color: colors.primary,
-            border: `2px solid ${colors.primary}`,
-            whiteSpace: 'nowrap',
-            transition: 'all 0.2s',
-          }}
-        >
-          {priceFilter === 'Free' ? 'Free' : 'Paid'}
-        </button>
+        </div>
       </div>
 
       {/* Event Rows */}
@@ -3340,7 +3344,7 @@ function ProfileView({ savedRoutes, savedEvents, savedPlans = [], favoritedPlans
           </div>
         </div>
         <div>
-          <div style={{ fontSize: 16, fontWeight: 700, color: colors.primary }}>7 day streak! 🔥</div>
+          <div style={{ fontSize: 16, fontWeight: 700, color: colors.textPink }}>7 day streak! 🔥</div>
           <div style={{ fontSize: 11, color: C.muted, marginTop: 4 }}>Keep walking to maintain your streak</div>
         </div>
       </div>
@@ -3869,6 +3873,7 @@ export default function App() {
       display: 'flex',
       flexDirection: 'column',
       position: 'relative',
+      overflow: 'hidden',
       background: C.bg,
       color: C.text,
       fontFamily: 'Plus Jakarta Sans, -apple-system, BlinkMacSystemFont, sans-serif',
@@ -3879,17 +3884,64 @@ export default function App() {
           document.querySelector('.phone-screen')
         )}
 
-      {/* Header */}
+      {/* Curved pink hero — Home only. Two layers: a full-frame pink wash
+          behind everything, and a large near-white circle on top of it,
+          offset below/left so only its curved top edge is visible — that
+          edge is what reveals the pink sliver at the very top of the
+          screen. Clipped by the root's overflow:hidden. */}
+      {activeTab === 'home' && (
+        <>
+          <div style={{
+            position: 'absolute',
+            inset: 0,
+            background: 'linear-gradient(180deg, #FFEDF5 0%, #F3036E 100%)',
+            pointerEvents: 'none',
+            zIndex: 0,
+          }} />
+          {/* Mascot character positioned over the hero area */}
+          <img
+            src={yourwalkMascot}
+            alt="YourWalk Mascot"
+            style={{
+              position: 'absolute',
+              left: '50%',
+              top: 50,
+              transform: 'translateX(-50%)',
+              width: 180,
+              height: 180,
+              pointerEvents: 'none',
+              zIndex: 1,
+            }}
+          />
+          <div style={{
+            position: 'absolute',
+            left: -280,
+            top: 189,
+            width: 968,
+            height: 866,
+            borderRadius: '50%',
+            background: '#FFFAF9',
+            pointerEvents: 'none',
+            zIndex: 0,
+          }} />
+        </>
+      )}
+
+      {/* Header — no bar/border, just the profile avatar, left-aligned, on
+          every screen. No logo/wordmark anywhere (matches the Figma spec).
+          On Home it floats over the curved hero above; elsewhere its own
+          background matches the screen's own starting color so there's no
+          seam (Plan/Events/Neighbors/Profile already match the app root). */}
       <div style={{
         padding: '14px 18px',
-        background: C.bg,
-        borderBottom: `1px solid ${C.border}`,
         display: 'flex',
         alignItems: 'center',
-        justifyContent: 'space-between',
+        justifyContent: 'flex-start',
         flexShrink: 0,
+        position: 'relative',
+        zIndex: 1,
+        background: activeTab === 'map' ? '#FAF8FF' : 'transparent',
       }}>
-        <img src={logo} alt="Happy Path" style={{ width: 67, height: 38, objectFit: 'contain' }} />
         <button
           onClick={() => setActiveTab('profile')}
           style={{
@@ -3897,7 +3949,7 @@ export default function App() {
             border: 'none',
             cursor: 'pointer',
             padding: '4px',
-            display: 'flex',
+            display: activeTab === 'today' ? 'flex' : 'none',
             alignItems: 'center',
             justifyContent: 'center',
             borderRadius: '50%',
@@ -3914,6 +3966,7 @@ export default function App() {
         display: 'flex',
         overflow: 'hidden',
         position: 'relative',
+        zIndex: 1,
         flexDirection: 'column',
       }}>
         <div style={{ display: 'flex', flexDirection: 'column', flex: 1, overflow: 'hidden' }}>
@@ -4265,19 +4318,23 @@ export default function App() {
         )}
       </div>
 
-      {/* Bottom Tab Navigation - Rendered into .bottom-nav via Portal */}
+      {/* Bottom Tab Navigation - Rendered into .bottom-nav via Portal.
+          Floating inset pill: translucent white, fully rounded, inset with
+          margin on all sides rather than a full-bleed bar. Exactly one
+          signal per state change (icon fill + label color — no extra box). */}
       {createPortal(
         <div style={{
           display: 'flex',
           gap: 0,
-          background: '#FFFFFF',
-          borderTop: 'none',
-          boxShadow: '0 -4px 16px rgba(0,0,0,0.06)',
-          padding: '8px 0 0 0',
+          background: 'rgba(255, 255, 255, 0.92)',
+          boxShadow: '0px 4px 4px rgba(0, 0, 0, 0.25)',
+          margin: '6px 16px',
+          padding: '7px 18px',
           zIndex: 999,
-          borderRadius: '0',
-          width: '100%',
-          height: '100%',
+          borderRadius: '86px',
+          height: '66px',
+          boxSizing: 'border-box',
+          pointerEvents: 'auto',
         }}>
           {tabs.map((tab) => (
             <button
@@ -4287,54 +4344,39 @@ export default function App() {
               aria-pressed={activeTab === tab.id}
               style={{
                 flex: 1,
-                padding: '8px 8px',
+                padding: '4px 4px',
                 background: 'transparent',
                 border: 'none',
                 cursor: 'pointer',
-                transition: 'all 0.2s ease',
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',
                 justifyContent: 'center',
-                minHeight: '56px',
-                gap: '4px',
-                borderRadius: '12px',
-                margin: '0 4px',
+                minHeight: '44px',
+                gap: '2px',
+                borderRadius: '10px',
+                margin: 0,
                 position: 'relative',
               }}
               onMouseDown={(e) => {
                 if (navigator.vibrate) navigator.vibrate(10)
               }}
             >
-              {activeTab === tab.id && (
-                <div style={{
-                  position: 'absolute',
-                  top: '50%',
-                  left: '50%',
-                  transform: 'translate(-50%, -50%)',
-                  width: '44px',
-                  height: '44px',
-                  background: 'rgba(255, 77, 158, 0.12)',
-                  borderRadius: '12px',
-                  zIndex: -1,
-                  transition: 'all 0.2s ease',
-                }} />
-              )}
               <img
                 src={activeTab === tab.id ? tab.activeIcon : tab.icon}
                 alt={tab.label}
                 style={{
                   width: '24px',
                   height: '24px',
-                  filter: activeTab === tab.id ? 'none' : `opacity(0.5)`,
-                  transition: 'filter 0.2s ease',
+                  filter: activeTab === tab.id ? 'none' : 'grayscale(1) opacity(0.45)',
+                  transition: 'filter 150ms ease',
                 }}
               />
               <span style={{
                 fontSize: '10px',
-                fontWeight: activeTab === tab.id ? 500 : 400,
-                color: activeTab === tab.id ? colors.primary : 'rgba(29, 29, 29, 0.6)',
-                transition: 'all 0.2s ease',
+                fontWeight: 500,
+                color: activeTab === tab.id ? colors.textPink : 'rgba(26, 26, 26, 0.68)',
+                transition: 'color 150ms ease',
                 whiteSpace: 'nowrap',
               }}>
                 {tab.label}

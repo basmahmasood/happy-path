@@ -503,11 +503,11 @@ export default function Onboarding({ onComplete }) {
   }
 
   const completeOnboarding = () => {
-    localStorage.setItem('onboardingComplete', 'true')
     if (selectedAvatar) {
       localStorage.setItem('userAvatar', JSON.stringify(selectedAvatar))
       localStorage.setItem('userName', userName)
     }
+    localStorage.setItem('hp_onboarded', 'true')
     onComplete()
   }
 

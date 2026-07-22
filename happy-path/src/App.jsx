@@ -3629,9 +3629,7 @@ export default function App() {
   const [planTabToOpen, setPlanTabToOpen] = useState('create') // Which Plan tab to show ('create' or 'myplans')
   const [joinWalkModalOpen, setJoinWalkModalOpen] = useState(false) // For modal on Neighbors page
   const [joinWalkIsPublicModal, setJoinWalkIsPublicModal] = useState(false) // Track private/public selection
-  const [showOnboarding, setShowOnboarding] = useState(() => {
-    try { return !localStorage.getItem('hp_onboarded') } catch { return true }
-  })
+  const [showOnboarding, setShowOnboarding] = useState(true)
   const [userName, setUserName] = useState(() => {
     try { return localStorage.getItem('userName') || 'Friend' } catch { return 'Friend' }
   })

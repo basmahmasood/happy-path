@@ -3799,11 +3799,11 @@ export default function App() {
       color: C.text,
       fontFamily: 'Plus Jakarta Sans, -apple-system, BlinkMacSystemFont, sans-serif',
     }}>
-      {showOnboarding && document.querySelector('.phone-screen') &&
-        createPortal(
-          <Onboarding onComplete={completeOnboarding} />,
-          document.querySelector('.phone-screen')
-        )}
+      {showOnboarding ? (
+        <Onboarding onComplete={completeOnboarding} />
+      ) : (
+        <>
+          {/* Main app content - only shown after onboarding */}
 
       {/* Curved pink hero — Home only. Two layers: a full-frame pink wash
           behind everything, and a large near-white circle on top of it,
@@ -4308,6 +4308,8 @@ export default function App() {
           ))}
         </div>,
         document.querySelector('.bottom-nav')
+      )}
+        </>
       )}
     </div>
   )

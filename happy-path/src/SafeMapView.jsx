@@ -313,7 +313,7 @@ export default function SafeMapView({ customPath, onSaveRoute }) {
     return pinsByRoute[key] || pinsByRoute['sjsu-shortest']
   }
 
-  // Auto-progress the route every 4 seconds
+  // Auto-progress the route every 1.5 seconds, with click to skip 15%
   useEffect(() => {
     if (!isRouting || routingProgress >= 100) return
 
@@ -325,10 +325,23 @@ export default function SafeMapView({ customPath, onSaveRoute }) {
         }
         return newProgress
       })
-    }, 4000)
+    }, 1500)
 
     return () => clearInterval(interval)
   }, [isRouting, routingProgress])
+
+  // Handle click to advance route by 15%
+  const handleRouteClick = () => {
+    if (isRouting && routingProgress < 100) {
+      setRoutingProgress(prev => {
+        const newProgress = Math.min(100, prev + 15)
+        if (newProgress === 100) {
+          setShowCompletion(true)
+        }
+        return newProgress
+      })
+    }
+  }
 
   // Handle modal dragging
   useEffect(() => {
@@ -505,7 +518,7 @@ export default function SafeMapView({ customPath, onSaveRoute }) {
     return (
       <div style={{ display: 'flex', flexDirection: 'column', height: '100%', width: '100%', position: 'relative', overflow: 'hidden' }}>
         {/* Map with overlay */}
-        <div style={{ flex: 1, width: '100%', position: 'relative', overflow: 'hidden' }}>
+        <div style={{ flex: 1, width: '100%', position: 'relative', overflow: 'hidden', cursor: 'pointer' }} onClick={handleRouteClick}>
           <img
             src={currentMapImage}
             alt="Route map"
@@ -515,6 +528,7 @@ export default function SafeMapView({ customPath, onSaveRoute }) {
               objectFit: 'cover',
               backgroundColor: '#F5F5F5',
               filter: 'brightness(1.1) contrast(1.05)',
+              pointerEvents: 'none',
             }}
           />
           {/* Progress overlay */}
@@ -704,7 +718,7 @@ export default function SafeMapView({ customPath, onSaveRoute }) {
 
         {/* Controls */}
         <div style={{
-          padding: '12px 16px 60px 16px',
+          padding: '12px 16px 90px 16px',
           background: C.card,
           borderTop: `1px solid ${C.border}`,
           display: 'flex',

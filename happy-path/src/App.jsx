@@ -7,6 +7,7 @@ import SafeMapView from './SafeMapView'
 import PrivatePublicToggle from './PrivatePublicToggle'
 import ScrollableTimePicker from './ScrollableTimePicker'
 import RouteSelector from './RouteSelector'
+import Onboarding from './Onboarding'
 import { sanJoseLandmarks, generateWaypointsBetween, calculateDistance, calculateSafetyScore, generatePOIAlongPath } from './locationData'
 import iconHome from './assets/home.svg'
 import iconNeighbors from './assets/neighbors.png'
@@ -1078,7 +1079,7 @@ function MapView({ style, minimal = false }) {
   )
 }
 
-function ExploreView({ onCustomPathCreate, onNavigateToMap, onNavigateToPlan }) {
+function ExploreView({ onCustomPathCreate, onNavigateToMap, onNavigateToPlan, onNavigateToProfile, userName }) {
 
   const StartingPointPinIcon = () => (
     <img src={whereIcon} alt="Where" width="20" height="24" style={{ verticalAlign: 'middle', filter: `brightness(0) saturate(100%) invert(35%) sepia(59%) saturate(1149%) hue-rotate(306deg) brightness(103%) contrast(101%)` }} />
@@ -1097,10 +1098,42 @@ function ExploreView({ onCustomPathCreate, onNavigateToMap, onNavigateToPlan }) 
   );
 
   return (
-    <div style={{ padding: `200px ${spacing.lg}px ${spacing.lg}px`, display: 'flex', flexDirection: 'column', gap: spacing.xl, overflow: 'auto', flex: 1 }}>
+    <div style={{ padding: `200px ${spacing.lg}px ${spacing.lg}px`, display: 'flex', flexDirection: 'column', gap: spacing.xl, overflow: 'auto', flex: 1, position: 'relative' }}>
+      {/* Profile icon top left */}
+      <button
+        onClick={onNavigateToProfile}
+        style={{
+          position: 'absolute',
+          top: 12,
+          left: 12,
+          width: 52,
+          height: 52,
+          borderRadius: '50%',
+          background: 'rgba(255, 255, 255, 0.9)',
+          border: `2px solid ${colors.border}`,
+          cursor: 'pointer',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          transition: 'background 0.2s, box-shadow 0.2s',
+          zIndex: 10,
+          padding: 0,
+        }}
+        onMouseEnter={(e) => {
+          e.currentTarget.style.background = 'white'
+          e.currentTarget.style.boxShadow = '0 4px 12px rgba(0, 0, 0, 0.12)'
+        }}
+        onMouseLeave={(e) => {
+          e.currentTarget.style.background = 'rgba(255, 255, 255, 0.9)'
+          e.currentTarget.style.boxShadow = 'none'
+        }}
+      >
+        <AppIcon src={profilePictureIcon} alt="Profile" size={28} />
+      </button>
+
       {/* Welcome Header — sits below the curved pink hero rendered behind this view */}
       <div style={{ fontSize: 24, fontWeight: 800, color: '#000' }}>
-        Good Morning Sarah
+        Good Morning, {userName}
       </div>
 
       {/* Where? Field with Plan Button - HERO SECTION */}
@@ -3576,130 +3609,6 @@ function ProfileView({ savedRoutes, savedEvents, savedPlans = [], favoritedPlans
 // ── Onboarding Flow ──────────────────────────────────────────────
 // First-run 3-slide intro. Shown once (persisted in localStorage),
 // with skip, swipeable dots, and a Next / Get started button.
-const onboardingSlides = [
-  {
-    icon: iconHomeActive,
-    title: 'Welcome to Happy Path',
-    body: 'Discover safe, friendly walks around your neighborhood — every day.',
-  },
-  {
-    icon: iconNeighborsActive,
-    title: 'Walk with neighbors',
-    body: 'Join group walks and meet people nearby who love to explore on foot.',
-  },
-  {
-    icon: iconMapActive,
-    title: 'Plan with confidence',
-    body: 'Choose routes by safety, distance, and who’s walking right now.',
-  },
-]
-
-function Onboarding({ onComplete }) {
-  const [slide, setSlide] = useState(0)
-  const isLast = slide === onboardingSlides.length - 1
-  const current = onboardingSlides[slide]
-
-  return (
-    <div style={{
-      position: 'absolute',
-      inset: 0,
-      zIndex: 2000,
-      display: 'flex',
-      flexDirection: 'column',
-      background: 'linear-gradient(180deg, #FFF5FA 0%, #FFE3F1 100%)',
-      padding: '24px 24px 28px',
-      fontFamily: 'Plus Jakarta Sans, -apple-system, BlinkMacSystemFont, sans-serif',
-    }}>
-      {/* Skip */}
-      <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-        <button
-          onClick={onComplete}
-          style={{
-            background: 'transparent',
-            border: 'none',
-            color: colors.lightText,
-            fontSize: 14,
-            fontWeight: 600,
-            cursor: 'pointer',
-            padding: 4,
-          }}
-        >
-          Skip
-        </button>
-      </div>
-
-      {/* Slide content */}
-      <div style={{
-        flex: 1,
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        textAlign: 'center',
-        gap: 18,
-      }}>
-        <div style={{
-          width: 108,
-          height: 108,
-          borderRadius: '50%',
-          background: 'rgba(255, 77, 158, 0.10)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}>
-          <img src={current.icon} alt="" aria-hidden="true" style={{ width: 52, height: 52 }} />
-        </div>
-        <div style={{ fontSize: 24, fontWeight: 800, color: colors.darkText, maxWidth: 280 }}>
-          {current.title}
-        </div>
-        <div style={{ fontSize: 15, color: colors.mediumText, lineHeight: 1.5, maxWidth: 300 }}>
-          {current.body}
-        </div>
-      </div>
-
-      {/* Dots */}
-      <div style={{ display: 'flex', justifyContent: 'center', gap: 8, marginBottom: 20 }}>
-        {onboardingSlides.map((_, i) => (
-          <button
-            key={i}
-            onClick={() => setSlide(i)}
-            aria-label={`Go to slide ${i + 1}`}
-            aria-current={slide === i}
-            style={{
-              width: slide === i ? 24 : 8,
-              height: 8,
-              borderRadius: 4,
-              border: 'none',
-              padding: 0,
-              background: slide === i ? colors.primary : 'rgba(255, 77, 158, 0.25)',
-              cursor: 'pointer',
-              transition: 'all 0.25s ease',
-            }}
-          />
-        ))}
-      </div>
-
-      {/* Primary action */}
-      <button
-        onClick={() => (isLast ? onComplete() : setSlide(slide + 1))}
-        style={{
-          width: '100%',
-          background: colors.primary,
-          color: '#fff',
-          border: 'none',
-          borderRadius: 24,
-          padding: '15px',
-          fontSize: 16,
-          fontWeight: 700,
-          cursor: 'pointer',
-        }}
-      >
-        {isLast ? 'Get started' : 'Next'}
-      </button>
-    </div>
-  )
-}
-
 // ── Main App Component ───────────────────────────────────────────
 export default function App() {
   const [activeTab, setActiveTab] = useState('home')
@@ -3723,9 +3632,21 @@ export default function App() {
   const [showOnboarding, setShowOnboarding] = useState(() => {
     try { return !localStorage.getItem('hp_onboarded') } catch { return true }
   })
+  const [userName, setUserName] = useState(() => {
+    try { return localStorage.getItem('userName') || 'Friend' } catch { return 'Friend' }
+  })
+  const [userAvatar, setUserAvatar] = useState(() => {
+    try { const avatar = localStorage.getItem('userAvatar'); return avatar ? JSON.parse(avatar) : null } catch { return null }
+  })
 
   const completeOnboarding = () => {
-    try { localStorage.setItem('hp_onboarded', 'true') } catch {}
+    try {
+      localStorage.setItem('hp_onboarded', 'true')
+      const savedName = localStorage.getItem('userName')
+      const savedAvatar = localStorage.getItem('userAvatar')
+      if (savedName) setUserName(savedName)
+      if (savedAvatar) setUserAvatar(JSON.parse(savedAvatar))
+    } catch {}
     setShowOnboarding(false)
   }
 
@@ -3894,7 +3815,7 @@ export default function App() {
           <div style={{
             position: 'absolute',
             inset: 0,
-            background: 'linear-gradient(180deg, #FFEDF5 0%, #F3036E 100%)',
+            background: 'linear-gradient(135deg, #FFD4E8 0%, #E8F4FF 100%)',
             pointerEvents: 'none',
             zIndex: 0,
           }} />
@@ -4074,7 +3995,9 @@ export default function App() {
               onCustomPathCreate={(path) => { setCustomPath(path); setActiveTab('map') }}
               onNavigateToMap={() => setActiveTab('map')}
               onNavigateToPlan={() => setActiveTab('plan')}
+              onNavigateToProfile={() => setActiveTab('profile')}
               savedSafeWalk={savedSafeWalk}
+              userName={userName}
             />
           ) : null}
         </div>
@@ -4322,7 +4245,7 @@ export default function App() {
           Floating inset pill: translucent white, fully rounded, inset with
           margin on all sides rather than a full-bleed bar. Exactly one
           signal per state change (icon fill + label color — no extra box). */}
-      {createPortal(
+      {!showOnboarding && createPortal(
         <div style={{
           display: 'flex',
           gap: 0,

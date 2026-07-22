@@ -123,10 +123,10 @@ function DiscoverScreen({ onNext }) {
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: spacing.xl }}>
         <div style={{ textAlign: 'center' }}>
           <h1 style={{ fontSize: 28, fontWeight: 800, color: 'white', marginBottom: spacing.md }}>
-            Discover More Along the Way
+            Discover Along the Way
           </h1>
           <p style={{ fontSize: 14, color: 'rgba(255, 255, 255, 0.9)', lineHeight: 1.6, maxWidth: 320, margin: '0 auto' }}>
-            Find local events, cafés, and hidden gems while you walk.
+            Find local cafés, events and hidden gems.
           </p>
         </div>
       </div>

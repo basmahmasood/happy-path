@@ -37,18 +37,18 @@
             left: 0;
             width: 100%;
             height: 100%;
-            z-index: 1;
+            z-index: 3;
+            pointer-events: none;
         }
 
         .app-screen {
             position: absolute;
-            top: 116.12px;
-            left: 61.4px;
-            right: 61.4px;
-            bottom: 116.12px;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
             overflow: hidden;
-            z-index: 2;
-            border-radius: 45px;
+            z-index: 1;
         }
 
         iframe {
@@ -86,7 +86,7 @@
     <div class="iphone-frame">
         <img class="mockup-image" src="/iphone-mockup.svg" alt="iPhone Mockup">
         <div class="app-screen">
-            <iframe src="/" title="Happy Path App"></iframe>
+            <iframe src="https://happy-path-smoky.vercel.app" title="Happy Path App"></iframe>
         </div>
     </div>
 </body>

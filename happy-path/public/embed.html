@@ -25,20 +25,29 @@
             position: relative;
             width: 390px;
             height: 800px;
-            background-image: url('/iphone-mockup.svg');
-            background-size: contain;
-            background-repeat: no-repeat;
-            background-position: center;
             flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
 
-        .app-screen {
+        .mockup-image {
             position: absolute;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
+            z-index: 1;
+        }
+
+        .app-screen {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            bottom: 10px;
             overflow: hidden;
+            z-index: 2;
         }
 
         iframe {
@@ -74,6 +83,7 @@
 </head>
 <body>
     <div class="iphone-frame">
+        <img class="mockup-image" src="/iphone-mockup.svg" alt="iPhone Mockup">
         <div class="app-screen">
             <iframe src="/" title="Happy Path App"></iframe>
         </div>

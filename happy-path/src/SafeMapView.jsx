@@ -718,7 +718,7 @@ export default function SafeMapView({ customPath, onSaveRoute }) {
 
         {/* Controls */}
         <div style={{
-          padding: '12px 16px 90px 16px',
+          padding: '12px 16px 120px 16px',
           background: C.card,
           borderTop: `1px solid ${C.border}`,
           display: 'flex',

@@ -491,6 +491,16 @@ function TransitionScreen({ onComplete }) {
       position: 'relative',
       overflow: 'hidden'
     }}>
+      <style>{`
+        @keyframes nudge {
+          0%, 100% { transform: translateY(0); }
+          50% { transform: translateY(-8px); }
+        }
+        .nudge-button {
+          animation: nudge 2s ease-in-out infinite;
+        }
+      `}</style>
+
       <img src={transitionGif} alt="Welcome" style={{ width: '100%', height: '100%', objectFit: 'cover', position: 'absolute', top: 0, left: 0 }} />
 
       <div style={{
@@ -518,6 +528,7 @@ function TransitionScreen({ onComplete }) {
 
       <button
         onClick={onComplete}
+        className="nudge-button"
         style={{
           position: 'absolute',
           bottom: spacing.lg,
@@ -535,8 +546,14 @@ function TransitionScreen({ onComplete }) {
           zIndex: 10,
           pointerEvents: 'all'
         }}
-        onMouseEnter={(e) => e.currentTarget.style.opacity = '0.9'}
-        onMouseLeave={(e) => e.currentTarget.style.opacity = '1'}
+        onMouseEnter={(e) => {
+          e.currentTarget.style.opacity = '0.9'
+          e.currentTarget.classList.remove('nudge-button')
+        }}
+        onMouseLeave={(e) => {
+          e.currentTarget.style.opacity = '1'
+          e.currentTarget.classList.add('nudge-button')
+        }}
       >
         Let's Go
       </button>

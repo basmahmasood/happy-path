@@ -78,7 +78,7 @@ export default function RouteSelector({
     flex: 1,
     fontSize: 14,
     color: value ? C.text : C.muted,
-    fontWeight: value ? 600 : 400,
+    fontWeight: value ? 600 : 300,
   });
 
   const dividerStyle = {

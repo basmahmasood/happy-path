@@ -75,3 +75,13 @@ button, a {
     transform: none;
   }
 }
+
+/* Hide scrollbar while keeping content scrollable */
+.scroll-carousel {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.scroll-carousel::-webkit-scrollbar {
+  display: none;
+}

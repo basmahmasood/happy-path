@@ -532,14 +532,18 @@ export default function Onboarding({ onComplete }) {
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
       style={{
+        position: 'fixed',
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
         width: '100%',
-        height: 'calc(100% + 20px)',
+        height: '100%',
         display: 'flex',
         flexDirection: 'column',
         background: 'transparent',
         overflow: 'hidden',
-        position: 'relative',
-        marginBottom: '-20px',
+        zIndex: 1000,
       }}
     >
       {/* Content Area - Full Screen */}

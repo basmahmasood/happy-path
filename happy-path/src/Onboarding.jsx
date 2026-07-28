@@ -14,6 +14,9 @@ import eventsBg from '../hp_assets/events.jpg'
 import downtownLightsBg from '../hp_assets/Downtown Lights Evening Stroll.jpg'
 import muralHuntBg from '../hp_assets/Mural Hunt .jpg'
 
+// Import transition GIF
+import transitionGif from '../hp_assets/gif.gif'
+
 // Import avatar images
 import avatar2 from '../hp_assets/profiles/profile picture 2.svg'
 import avatar3 from '../hp_assets/profiles/profile picture 3.svg'
@@ -473,6 +476,55 @@ function NotificationsScreen({ onComplete }) {
   )
 }
 
+// Transition Screen with GIF
+function TransitionScreen({ onComplete }) {
+  return (
+    <div style={{
+      display: 'flex',
+      flexDirection: 'column',
+      height: '100%',
+      padding: `${spacing.xl}px ${spacing.lg}px`,
+      gap: spacing.xl,
+      background: 'white',
+      alignItems: 'center',
+      justifyContent: 'center'
+    }}>
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', gap: spacing.xl }}>
+        <img src={transitionGif} alt="Welcome" style={{ maxWidth: '200px', height: 'auto' }} />
+        <div style={{ textAlign: 'center' }}>
+          <h1 style={{ fontSize: 28, fontWeight: 800, color: C.text, marginBottom: spacing.md }}>
+            Welcome to Stroll
+          </h1>
+          <p style={{ fontSize: 14, color: C.muted, lineHeight: 1.6, maxWidth: 300 }}>
+            You're all set! Let's start exploring safe, personalized walks.
+          </p>
+        </div>
+      </div>
+
+      <button
+        onClick={onComplete}
+        style={{
+          width: '100%',
+          padding: `${spacing.lg}px`,
+          background: C.accent,
+          color: 'white',
+          border: 'none',
+          borderRadius: 20,
+          fontSize: 16,
+          fontWeight: 700,
+          cursor: 'pointer',
+          transition: 'all 0.2s',
+          marginTop: 'auto',
+        }}
+        onMouseEnter={(e) => e.currentTarget.style.opacity = '0.9'}
+        onMouseLeave={(e) => e.currentTarget.style.opacity = '1'}
+      >
+        Let's Go
+      </button>
+    </div>
+  )
+}
+
 // Main Onboarding Component
 export default function Onboarding({ onComplete }) {
   const [currentScreen, setCurrentScreen] = useState(0)
@@ -488,6 +540,7 @@ export default function Onboarding({ onComplete }) {
     { component: AvatarScreen },
     { component: LocationScreen },
     { component: NotificationsScreen },
+    { component: TransitionScreen },
   ]
 
   const handleNext = () => {

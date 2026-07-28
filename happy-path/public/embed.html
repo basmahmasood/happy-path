@@ -23,8 +23,8 @@
 
         .iphone-frame {
             position: relative;
-            width: 390px;
-            height: 800px;
+            width: 500px;
+            height: 1050px;
             flex-shrink: 0;
             display: flex;
             align-items: center;
@@ -42,10 +42,10 @@
 
         .app-screen {
             position: absolute;
-            top: 10px;
-            left: 10px;
-            right: 10px;
-            bottom: 10px;
+            top: 35px;
+            left: 35px;
+            right: 35px;
+            bottom: 35px;
             overflow: hidden;
             z-index: 2;
         }
@@ -73,9 +73,9 @@
         @media (max-width: 480px) {
             .iphone-frame {
                 width: 100%;
-                max-width: 390px;
+                max-width: 500px;
                 height: auto;
-                aspect-ratio: 390 / 800;
+                aspect-ratio: 500 / 1050;
                 transform: scale(1);
             }
         }

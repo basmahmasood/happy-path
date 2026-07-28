@@ -495,7 +495,7 @@ function TransitionScreen({ onComplete }) {
 
       <div style={{
         position: 'absolute',
-        bottom: spacing.lg,
+        bottom: 120,
         left: spacing.lg,
         right: spacing.lg,
         display: 'flex',
@@ -503,7 +503,7 @@ function TransitionScreen({ onComplete }) {
         justifyContent: 'center',
         alignItems: 'center',
         gap: spacing.md,
-        zIndex: 9,
+        zIndex: 11,
         pointerEvents: 'none'
       }}>
         <div style={{ textAlign: 'center' }}>

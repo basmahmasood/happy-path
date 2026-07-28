@@ -1177,7 +1177,7 @@ function ExploreView({ onCustomPathCreate, onNavigateToMap, onNavigateToPlan, on
           }}
         >
           <img src={whereIcon} alt="Where" width="18" height="22" style={{ flexShrink: 0, verticalAlign: 'middle', filter: `brightness(0) saturate(100%) invert(35%) sepia(59%) saturate(1149%) hue-rotate(306deg) brightness(103%) contrast(101%)` }} />
-          <div style={{ fontSize: 17, color: colors.darkText, fontWeight: 700, flex: 1 }}>
+          <div style={{ fontSize: 17, color: colors.darkText, fontWeight: 300, flex: 1 }}>
             Where to?
           </div>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" style={{ flexShrink: 0 }} aria-hidden="true">

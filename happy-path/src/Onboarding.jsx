@@ -506,11 +506,11 @@ function TransitionScreen({ onComplete }) {
         zIndex: 11,
         pointerEvents: 'none'
       }}>
-        <div style={{ textAlign: 'center' }}>
+        <div style={{ textAlign: 'center', maxWidth: 280 }}>
           <h1 style={{ fontSize: 28, fontWeight: 800, color: C.text, marginBottom: spacing.sm }}>
             Welcome to Stroll
           </h1>
-          <p style={{ fontSize: 14, color: C.text, lineHeight: 1.6 }}>
+          <p style={{ fontSize: 14, color: C.text, lineHeight: 1.6, margin: 0 }}>
             You're all set! Let's start exploring safe, personalized walks.
           </p>
         </div>

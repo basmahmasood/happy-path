@@ -483,28 +483,23 @@ function TransitionScreen({ onComplete }) {
       display: 'flex',
       flexDirection: 'column',
       height: '100%',
-      padding: `${spacing.xl}px ${spacing.lg}px`,
-      gap: spacing.xl,
+      padding: 0,
+      gap: 0,
       background: 'white',
       alignItems: 'center',
-      justifyContent: 'center'
+      justifyContent: 'center',
+      position: 'relative',
+      overflow: 'hidden'
     }}>
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', gap: spacing.xl }}>
-        <img src={transitionGif} alt="Welcome" style={{ maxWidth: '200px', height: 'auto' }} />
-        <div style={{ textAlign: 'center' }}>
-          <h1 style={{ fontSize: 28, fontWeight: 800, color: C.text, marginBottom: spacing.md }}>
-            Welcome to Stroll
-          </h1>
-          <p style={{ fontSize: 14, color: C.muted, lineHeight: 1.6, maxWidth: 300 }}>
-            You're all set! Let's start exploring safe, personalized walks.
-          </p>
-        </div>
-      </div>
+      <img src={transitionGif} alt="Welcome" style={{ width: '100%', height: '100%', objectFit: 'cover', position: 'absolute', top: 0, left: 0 }} />
 
       <button
         onClick={onComplete}
         style={{
-          width: '100%',
+          position: 'absolute',
+          bottom: spacing.lg,
+          left: spacing.lg,
+          right: spacing.lg,
           padding: `${spacing.lg}px`,
           background: C.accent,
           color: 'white',
@@ -514,7 +509,7 @@ function TransitionScreen({ onComplete }) {
           fontWeight: 700,
           cursor: 'pointer',
           transition: 'all 0.2s',
-          marginTop: 'auto',
+          zIndex: 10,
         }}
         onMouseEnter={(e) => e.currentTarget.style.opacity = '0.9'}
         onMouseLeave={(e) => e.currentTarget.style.opacity = '1'}

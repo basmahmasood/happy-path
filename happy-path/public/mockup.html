@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Path - iPhone Mockup</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            padding: 20px;
+        }
+
+        .mockup-wrapper {
+            position: relative;
+            width: 390px;
+            height: 844px;
+            flex-shrink: 0;
+        }
+
+        .mockup-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        .app-container {
+            position: absolute;
+            top: 60px;
+            left: 24px;
+            right: 24px;
+            bottom: 90px;
+            z-index: 2;
+            border-radius: 40px;
+            overflow: hidden;
+            background: #fff;
+        }
+
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        /* Responsive sizing */
+        @media (max-width: 1024px) {
+            .mockup-wrapper {
+                transform: scale(0.85);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .mockup-wrapper {
+                transform: scale(0.7);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .mockup-wrapper {
+                width: 100%;
+                max-width: 390px;
+                height: auto;
+                aspect-ratio: 390 / 844;
+                transform: scale(1);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="mockup-wrapper">
+        <img class="mockup-background" src="/iphone-mockup.svg" alt="iPhone 15 Pro Mockup">
+        <div class="app-container">
+            <iframe src="/" title="Happy Path App"></iframe>
+        </div>
+    </div>
+</body>
+</html>

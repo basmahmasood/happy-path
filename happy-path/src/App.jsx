@@ -1080,6 +1080,15 @@ function MapView({ style, minimal = false }) {
 }
 
 function ExploreView({ onCustomPathCreate, onNavigateToMap, onNavigateToPlan, onNavigateToProfile, userName }) {
+  const [hasSeenProfileHint, setHasSeenProfileHint] = useState(() => {
+    return localStorage.getItem('hp_seen_profile_hint') === 'true'
+  })
+
+  const handleProfileClick = () => {
+    localStorage.setItem('hp_seen_profile_hint', 'true')
+    setHasSeenProfileHint(true)
+    onNavigateToProfile()
+  }
 
   const StartingPointPinIcon = () => (
     <img src={whereIcon} alt="Where" width="20" height="24" style={{ verticalAlign: 'middle', filter: `brightness(0) saturate(100%) invert(35%) sepia(59%) saturate(1149%) hue-rotate(306deg) brightness(103%) contrast(101%)` }} />
@@ -1099,9 +1108,19 @@ function ExploreView({ onCustomPathCreate, onNavigateToMap, onNavigateToPlan, on
 
   return (
     <div style={{ padding: `200px ${spacing.lg}px ${spacing.lg}px`, display: 'flex', flexDirection: 'column', gap: spacing.xl, overflow: 'auto', flex: 1, position: 'relative' }}>
+      <style>{`
+        @keyframes profilePulse {
+          0%, 100% { box-shadow: 0 0 0 0 rgba(255, 77, 158, 0.4); }
+          50% { box-shadow: 0 0 0 12px rgba(255, 77, 158, 0); }
+        }
+        .profile-hint {
+          animation: profilePulse 2.5s infinite;
+        }
+      `}</style>
       {/* Profile icon top left */}
       <button
-        onClick={onNavigateToProfile}
+        onClick={handleProfileClick}
+        className={!hasSeenProfileHint ? 'profile-hint' : ''}
         style={{
           position: 'absolute',
           top: 12,
@@ -1125,7 +1144,9 @@ function ExploreView({ onCustomPathCreate, onNavigateToMap, onNavigateToPlan, on
         }}
         onMouseLeave={(e) => {
           e.currentTarget.style.background = 'rgba(255, 255, 255, 0.9)'
-          e.currentTarget.style.boxShadow = 'none'
+          if (!e.currentTarget.classList.contains('profile-hint')) {
+            e.currentTarget.style.boxShadow = 'none'
+          }
         }}
       >
         <AppIcon src={profilePictureIcon} alt="Profile" size={28} />

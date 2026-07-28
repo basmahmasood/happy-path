@@ -410,12 +410,12 @@ function LocationScreen({ onNext, onSkip }) {
 }
 
 // Notifications Screen
-function NotificationsScreen({ onComplete }) {
+function NotificationsScreen({ onNext }) {
   const handleEnable = () => {
     if ('Notification' in window && Notification.permission === 'default') {
-      Notification.requestPermission().finally(() => onComplete())
+      Notification.requestPermission().finally(() => onNext())
     } else {
-      onComplete()
+      onNext()
     }
   }
 
@@ -453,7 +453,7 @@ function NotificationsScreen({ onComplete }) {
           Enable Notifications
         </button>
         <button
-          onClick={onComplete}
+          onClick={onNext}
           style={{
             width: '100%',
             padding: `${spacing.lg}px`,

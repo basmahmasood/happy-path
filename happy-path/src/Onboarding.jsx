@@ -73,7 +73,7 @@ function WalkingPathIndicator({ currentScreen, totalScreens }) {
 function WelcomeScreen({ onNext }) {
   return (
     <div style={{
-      display: 'flex', flexDirection: 'column', height: '100%', padding: `${spacing.xl}px ${spacing.lg}px 0 ${spacing.lg}px`, gap: spacing.xl,
+      display: 'flex', flexDirection: 'column', height: '100%', padding: `${spacing.xl}px ${spacing.lg}px ${spacing.lg}px ${spacing.lg}px`, gap: spacing.xl,
       backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url('${farmersMarketBg}')`,
       backgroundSize: 'cover', backgroundPosition: 'center', backgroundAttachment: 'scroll', backgroundClip: 'border-box'
     }}>
@@ -116,7 +116,7 @@ function WelcomeScreen({ onNext }) {
 function DiscoverScreen({ onNext }) {
   return (
     <div style={{
-      display: 'flex', flexDirection: 'column', height: '100%', padding: `${spacing.xl}px ${spacing.lg}px 0 ${spacing.lg}px`, gap: spacing.xl,
+      display: 'flex', flexDirection: 'column', height: '100%', padding: `${spacing.xl}px ${spacing.lg}px ${spacing.lg}px ${spacing.lg}px`, gap: spacing.xl,
       backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url('${eventsBg}')`,
       backgroundSize: 'cover', backgroundPosition: 'center', backgroundAttachment: 'scroll'
     }}>
@@ -159,7 +159,7 @@ function DiscoverScreen({ onNext }) {
 function CommunityScreen({ onNext }) {
   return (
     <div style={{
-      display: 'flex', flexDirection: 'column', height: '100%', padding: `${spacing.xl}px ${spacing.lg}px 0 ${spacing.lg}px`, gap: spacing.xl,
+      display: 'flex', flexDirection: 'column', height: '100%', padding: `${spacing.xl}px ${spacing.lg}px ${spacing.lg}px ${spacing.lg}px`, gap: spacing.xl,
       backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url('${downtownLightsBg}')`,
       backgroundSize: 'cover', backgroundPosition: 'center', backgroundAttachment: 'scroll'
     }}>
@@ -347,7 +347,7 @@ function LocationScreen({ onNext, onSkip }) {
 
   return (
     <div style={{
-      display: 'flex', flexDirection: 'column', height: '100%', padding: `${spacing.xl}px ${spacing.lg}px 0 ${spacing.lg}px`, gap: spacing.xl,
+      display: 'flex', flexDirection: 'column', height: '100%', padding: `${spacing.xl}px ${spacing.lg}px ${spacing.lg}px ${spacing.lg}px`, gap: spacing.xl,
       backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url('${muralHuntBg}')`,
       backgroundSize: 'cover', backgroundPosition: 'center', backgroundAttachment: 'scroll'
     }}>
@@ -417,7 +417,7 @@ function NotificationsScreen({ onComplete }) {
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', padding: `${spacing.xl}px ${spacing.lg}px 0 ${spacing.lg}px`, gap: spacing.xl, backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url('${eventsBg}')`, backgroundSize: 'cover', backgroundPosition: 'center', backgroundAttachment: 'scroll' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', padding: `${spacing.xl}px ${spacing.lg}px ${spacing.lg}px ${spacing.lg}px`, gap: spacing.xl, backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url('${eventsBg}')`, backgroundSize: 'cover', backgroundPosition: 'center', backgroundAttachment: 'scroll' }}>
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: spacing.xl }}>
         <div style={{ textAlign: 'center' }}>
           <h1 style={{ fontSize: 28, fontWeight: 800, color: 'white', marginBottom: spacing.md }}>

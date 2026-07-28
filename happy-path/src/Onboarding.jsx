@@ -495,23 +495,22 @@ function TransitionScreen({ onComplete }) {
 
       <div style={{
         position: 'absolute',
-        top: 0,
-        left: 0,
-        right: 0,
-        bottom: 0,
+        bottom: spacing.lg,
+        left: spacing.lg,
+        right: spacing.lg,
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'center',
         alignItems: 'center',
-        gap: spacing.xl,
-        zIndex: 5,
+        gap: spacing.md,
+        zIndex: 9,
         pointerEvents: 'none'
       }}>
         <div style={{ textAlign: 'center' }}>
-          <h1 style={{ fontSize: 28, fontWeight: 800, color: 'white', marginBottom: spacing.md, textShadow: '0 2px 8px rgba(0,0,0,0.3)' }}>
+          <h1 style={{ fontSize: 28, fontWeight: 800, color: C.text, marginBottom: spacing.sm }}>
             Welcome to Stroll
           </h1>
-          <p style={{ fontSize: 14, color: 'white', lineHeight: 1.6, maxWidth: 300, textShadow: '0 1px 4px rgba(0,0,0,0.3)' }}>
+          <p style={{ fontSize: 14, color: C.text, lineHeight: 1.6 }}>
             You're all set! Let's start exploring safe, personalized walks.
           </p>
         </div>

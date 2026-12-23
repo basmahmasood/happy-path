@@ -373,6 +373,7 @@ export default function YouScreen({
         <Row leading="trash" leadingColor="#FF3B30" title="Reset my data" danger last onClick={() => setResetOpen(true)} />
       </Group>
       <div style={{ fontSize: 13, color: LABEL2, margin: '6px 16px 0', lineHeight: 1.35 }}>Everything is stored on this phone only. Nothing is sent anywhere.</div>
+      <div className="credit-you" style={{ textAlign: 'center', marginTop: 20 }}><bm-credit /></div>
 
       {/* ---------- sheets ---------- */}
       <EditProfileSheet open={editing} onClose={() => setEditing(false)} name={userName} avatarId={avatarId} onSave={onSaveProfile} />

@@ -133,7 +133,13 @@
           width: 100%;
         }
       }
+
+      /* Designer credit: in the empty window beside the app. On phones it sits at the end of You. */
+      .credit-window, .credit-you { color: var(--label, #000); opacity: 0.7; }
+      .credit-window { display: none; }
+      @media (min-width: 1000px) { .credit-window { display: inline-flex; } .credit-you { display: none; } }
     </style>
+    <script src="/bm-credit.js" defer></script>
   </head>
   <body>
     <div class="phone-frame">
@@ -148,6 +154,7 @@
         <nav class="bottom-nav"></nav>
       </div>
     </div>
+    <bm-credit class="credit-window" corner="right"></bm-credit>
     <script>
       // Auto-fit the fixed 390x844 phone frame to whatever viewport it's
       // previewed in (desktop browser windows are often shorter than

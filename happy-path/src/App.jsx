@@ -103,6 +103,8 @@ export default function App() {
       startLocation: plan.from?.isMe ? 'My location' : plan.from?.name,
       startCoord: plan.from?.isMe ? undefined : plan.from?.coord,
       endLocation: plan.to?.name, endCoord: plan.to?.coord, endKind: plan.to?.kind,
+      // A neighbor walk you joined: the group walks with you on the map
+      group: plan.walkId ? { title: plan.walkTitle || 'Neighbor walk' } : null,
     })
   }
   // ---------- tokens, walk log, profile ----------
@@ -145,7 +147,7 @@ export default function App() {
               onSeeAllPlans={() => go('you')}
               customPath={customPath}
               userName={profile.name}
-              avatarSrc={avatarSrc}
+              avatarId={profile.avatar?.id}
               tokenBalance={balance}
               contact={settings.contact}
               onEarn={earn}

@@ -243,3 +243,78 @@ body.hp-walking .bottom-nav * { pointer-events: none !important; }
 /* Small pills keep their look but get a 44px-tall tap area (iOS minimum) */
 .hp-hit { position: relative; }
 .hp-hit::after { content: ''; position: absolute; inset: -6px -3px; }
+
+/* Crew on the map: neighbors walking a route, and you while walking. A soft shadow under the feet. */
+.hp-pin-buddy, .hp-me-buddy { position: relative; filter: drop-shadow(0 2px 3px rgba(0,0,0,.25)); pointer-events: none; }
+.hp-pin-buddy::after, .hp-me-buddy::after { content: ''; position: absolute; left: 50%; bottom: -2px; width: 70%; height: 6px; transform: translateX(-50%); border-radius: 50%; background: rgba(0,0,0,.18); z-index: -1; }
+img.hp-pin-buddy { display: block; transition: transform .2s; transform-origin: 50% 100%; }
+img.hp-pin-buddy.is-sel { transform: scale(1.3); }
+.hp-me-buddy::before { content: ''; position: absolute; left: 50%; bottom: -5px; width: 22px; height: 10px; transform: translateX(-50%); border-radius: 50%; border: 2.5px solid #0A84FF; background: rgba(10,132,255,.2); }
+
+/* ---- Stroll crew (src/crew): idle, walk, wave, cheer, peek. Every pose blinks. ---- */
+.hp-buddy { overflow: visible; display: block; }
+.hp-buddy .bd-leg { transform-box: view-box; }
+.hp-buddy .bd-leg-near { transform-origin: 82px 176px; }
+.hp-buddy .bd-leg-far { transform-origin: 120px 176px; }
+.hp-buddy .bd-torso, .hp-buddy .bd-all { transform-box: fill-box; transform-origin: 50% 100%; }
+.hp-buddy .bd-eyes, .hp-buddy .bd-mouth { transform-box: fill-box; transform-origin: 50% 50%; }
+.hp-buddy .bd-arm { transform-box: fill-box; transform-origin: 50% 100%; transform: scale(0); }
+.hp-buddy:not([data-pose=still]) .bd-eyes { animation: bd-blink var(--bd-blink, 4s) var(--bd-delay, 0s) infinite; }
+@keyframes bd-blink { 0%, 93%, 100% { transform: scaleY(1) } 96% { transform: scaleY(.1) } }
+
+/* idle: a slow breath, standing with feet a little apart */
+.hp-buddy[data-pose=idle] .bd-torso { animation: bd-breathe 2.8s ease-in-out infinite; }
+.hp-buddy[data-pose=idle] .bd-leg-near, .hp-buddy[data-pose=peek] .bd-leg-near { transform: rotate(-6deg); }
+.hp-buddy[data-pose=idle] .bd-leg-far, .hp-buddy[data-pose=peek] .bd-leg-far { transform: rotate(6deg); }
+@keyframes bd-breathe { 0%, 100% { transform: scale(1, 1) } 50% { transform: scale(1.02, .97) } }
+
+/* walk: a real step cycle. One foot plants in front and pushes back along the ground while the other
+   lifts and steps forward, then they switch (the far leg runs half a cycle behind). Forward is the way
+   the face looks (left unless facing right). The body is lowest when a foot lands, highest mid-step. */
+.hp-buddy[data-pose=walk] .bd-leg { animation: bd-step .72s linear infinite; }
+.hp-buddy[data-pose=walk] .bd-leg-far { animation-delay: -.36s; }
+.hp-buddy[data-pose=walk] .bd-torso { animation: bd-bob .36s ease-in-out infinite; }
+@keyframes bd-step {
+  0%   { transform: translate(-16px, 0) rotate(7deg) }      /* foot lands in front */
+  50%  { transform: translate(16px, 0) rotate(-5deg) }      /* pushed back along the ground */
+  62%  { transform: translate(10px, -20px) rotate(-12deg) } /* lifts off, knee up */
+  80%  { transform: translate(-6px, -22px) rotate(2deg) }   /* swings forward in the air */
+  92%  { transform: translate(-15px, -7px) rotate(7deg) }   /* reaches out */
+  100% { transform: translate(-16px, 0) rotate(7deg) }
+}
+@keyframes bd-bob { 0%, 100% { transform: translateY(1%) rotate(-3deg) } 50% { transform: translateY(-3%) rotate(-3deg) } }
+
+/* wave: a little arm pops out, waves three times, tucks away; the smile grows */
+.hp-buddy[data-pose=wave] .bd-arm { animation: bd-wave 2.4s ease-in-out infinite; }
+.hp-buddy[data-pose=wave] .bd-mouth { animation: bd-grin 2.4s ease-in-out infinite; }
+.hp-buddy[data-pose=wave] .bd-torso { animation: bd-sway 2.4s ease-in-out infinite; }
+.hp-buddy[data-pose=wave] .bd-leg-near { transform: rotate(-6deg); }
+.hp-buddy[data-pose=wave] .bd-leg-far { transform: rotate(6deg); }
+@keyframes bd-wave {
+  0%, 8% { transform: scale(0) rotate(0) }
+  16% { transform: scale(1) rotate(48deg) }
+  26% { transform: scale(1) rotate(18deg) } 36% { transform: scale(1) rotate(52deg) }
+  46% { transform: scale(1) rotate(18deg) } 56% { transform: scale(1) rotate(52deg) }
+  66% { transform: scale(1) rotate(34deg) } 76%, 100% { transform: scale(0) rotate(0) }
+}
+@keyframes bd-grin { 0%, 8%, 76%, 100% { transform: scale(1) } 16%, 66% { transform: scale(1.25, 1.35) } }
+@keyframes bd-sway { 0%, 8%, 76%, 100% { transform: rotate(0) } 30% { transform: rotate(3deg) } 50% { transform: rotate(-2deg) } }
+
+/* cheer: a happy hop with a squash on landing, eyes squeeze shut */
+.hp-buddy[data-pose=cheer] .bd-all { animation: bd-hop .9s cubic-bezier(.3,.7,.4,1) infinite; }
+.hp-buddy[data-pose=cheer] .bd-leg-near { animation: bd-kick .9s ease-in-out infinite; }
+.hp-buddy[data-pose=cheer] .bd-leg-far { animation: bd-kick .9s ease-in-out infinite reverse; }
+.hp-buddy[data-pose=cheer] .bd-eyes { animation: bd-squint .9s ease-in-out infinite; }
+.hp-buddy[data-pose=cheer] .bd-mouth { transform: scale(1.3, 1.4); }
+@keyframes bd-hop { 0%, 100% { transform: translateY(0) scale(1.06, .92) } 15% { transform: translateY(0) scale(.96, 1.05) } 45% { transform: translateY(-22%) scale(1, 1) } 80% { transform: translateY(0) scale(1, 1) } }
+@keyframes bd-kick { 0%, 100% { transform: rotate(-8deg) } 45% { transform: rotate(-30deg) } }
+@keyframes bd-squint { 0%, 100% { transform: scaleY(1) } 30%, 60% { transform: scaleY(.35) } }
+
+/* peek: rises a touch and tilts the head, like looking over the edge */
+.hp-buddy[data-pose=peek] .bd-torso { animation: bd-peek 4.5s ease-in-out infinite; }
+@keyframes bd-peek { 0%, 100% { transform: translateY(0) rotate(0) } 20%, 40% { transform: translateY(-4%) rotate(-6deg) } 60% { transform: translateY(-2%) rotate(3deg) } }
+
+@media (prefers-reduced-motion: reduce) {
+  .hp-buddy .bd-torso, .hp-buddy .bd-all, .hp-buddy .bd-leg, .hp-buddy .bd-mouth { animation: none !important; }
+  .hp-buddy[data-pose=wave] .bd-arm { animation: none; transform: scale(1) rotate(40deg); }
+}

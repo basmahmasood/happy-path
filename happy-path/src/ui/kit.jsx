@@ -122,7 +122,7 @@ export function Facepile({ faces, count, label = 'going' }) {
   return (
     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, color: LABEL2, whiteSpace: 'nowrap', minWidth: 0 }}>
       <span style={{ display: 'flex', flexShrink: 0 }}>
-        {faces.slice(0, 3).map((f, i) => <img key={i} src={f} alt="" style={{ width: 24, height: 24, flexShrink: 0, borderRadius: 999, border: '2px solid var(--card)', marginLeft: i ? -8 : 0, background: 'var(--bg)' }} />)}
+        {faces.slice(0, 3).map((f, i) => <img key={i} src={f} alt="" style={{ width: 21, height: 26, flexShrink: 0, marginLeft: i ? -5 : 0, position: 'relative', zIndex: 3 - i }} />)}
       </span>
       {count} {label}
     </span>

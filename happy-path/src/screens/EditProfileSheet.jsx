@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import ModalSheet from '../ui/ModalSheet'
 import { AVATARS } from '../data/avatars'
+import Buddy from '../crew/Buddy'
 import { Button, FILL, LABEL2, TINT, TINT_TEXT } from '../ui/kit'
 
 export default function EditProfileSheet({ open, onClose, name, avatarId, onSave }) {
@@ -34,12 +35,12 @@ export default function EditProfileSheet({ open, onClose, name, avatarId, onSave
           return (
             <button key={a.id} role="radio" aria-checked={on} aria-label={a.name} onClick={() => setPick(a.id)} className="hp-press"
               style={{ width: '100%', minWidth: 0, aspectRatio: '1', borderRadius: 18, border: 'none', background: on ? 'rgba(255,77,158,0.12)' : FILL, boxShadow: on ? `inset 0 0 0 2.5px ${TINT}` : 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 6, cursor: 'pointer' }}>
-              <img src={a.src} alt="" style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }} />
+              <Buddy id={a.id} size={52} pose={on ? 'wave' : 'idle'} />
             </button>
           )
         })}
       </div>
-      <div style={{ fontSize: 13, color: LABEL2, margin: '8px 16px 0' }}>Your character peeks over the map on Explore and shows on walks you host.</div>
+      <div style={{ fontSize: 13, color: LABEL2, margin: '8px 16px 0' }}>Your character stands on the Explore sheet, walks with you on the map, and shows on walks you host.</div>
     </ModalSheet>
   )
 }

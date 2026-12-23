@@ -19,6 +19,7 @@ export const CURATED = [
   { id: 'improv', name: 'San Jose Improv', subtitle: 'Comedy club · 62 S 2nd St', coord: [-121.8888, 37.3349], kind: 'theater', aliases: ['comedy night'] },
   { id: 'cityhall', name: 'City Hall', subtitle: 'Civic Center · E Santa Clara St', coord: [-121.8855, 37.3375], kind: 'landmark', aliases: ['civic center'] },
   { id: 'rose', name: 'Heritage Rose Garden', subtitle: 'Guadalupe Gardens', coord: [-121.9076, 37.3459], kind: 'park', aliases: ['botanical garden'] },
+  { id: 'diridon', name: 'Diridon Station', subtitle: 'Caltrain · VTA · 65 Cahill St', coord: [-121.9026, 37.3297], kind: 'landmark', aliases: ['diridon', 'san jose diridon', 'caltrain station', '65 cahill st'] },
   { id: 'sofa', name: 'SoFA District', subtitle: 'S 1st St arts district', coord: [-121.8860, 37.3290], kind: 'art', aliases: ['young-hoff', 'young hoff'] },
 ]
 

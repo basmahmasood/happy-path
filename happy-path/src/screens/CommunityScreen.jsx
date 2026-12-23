@@ -145,7 +145,7 @@ function FeedMap({ items, onOpen, isGoing }) {
   const markers = useMemo(() => placed.map((it, i) => ({
     id: it.id, coord: it.pin, label: it.title, z: sel === i ? 3 : it.kind === 'walk' ? 2 : 1,
     html: it.kind === 'walk'
-      ? `<img class="hp-avatar" src="${it.data.avatar || FACES[0]}" alt="" style="width:34px;height:34px;${sel === i ? 'border-color:#FF4D9E' : ''}">`
+      ? `<img class="hp-pin-buddy${sel === i ? ' is-sel' : ''}" src="${it.data.avatar || FACES[0]}" alt="" style="width:30px;height:38px">`
       : `<div class="hp-stop${sel === i ? ' is-added' : ''}" style="--c:${TINT}">${iconSvg(kindFor(it.data), sel === i ? '#fff' : TINT, 18, 2)}</div>`,
     onClick: () => setSel(i),
   })), [placed, sel])
@@ -200,9 +200,14 @@ export default function CommunityScreen({ saved, onToggleSave, plans, onWalkTo, 
     })
     walks.forEach((w, i) => {
       const place = findKnown(w.place)
+      const start = w.from ? findKnown(w.from) : null
       const slot = nextWalkSlot(w.time)
-      all.push({ id: w.id, kind: 'walk', title: w.title, data: w, image: w.image, date: new Date(`${slot.date}T00:00`), slot, when: w.time, where: place?.name || w.place,
-        coord: place?.coord || DOWNTOWN, place, free: true, faces: [w.avatar, FACES[(i + 3) % 7], FACES[(i + 5) % 7]] })
+      // Once you've joined, you're one of the walkers: your character leads the facepile
+      const going = plans.some((p) => p.walkId === w.id)
+      const faces = [w.avatar, FACES[(i + 3) % 7], FACES[(i + 5) % 7]]
+      all.push({ id: w.id, kind: 'walk', title: w.title, data: going ? { ...w, joined: w.joined + 1 } : w, image: w.image, date: new Date(`${slot.date}T00:00`), slot, when: w.time,
+        where: start ? `${start.name} to ${place?.name || w.place}` : place?.name || w.place, start,
+        coord: place?.coord || DOWNTOWN, place, free: true, faces: going ? [myAvatar || FACES[0], ...faces] : faces })
     })
     // Your own public plans show up for neighbors too
     plans.filter((p) => p.isPublic && !p.walkId && p.to).forEach((p) => {
@@ -239,7 +244,8 @@ export default function CommunityScreen({ saved, onToggleSave, plans, onWalkTo, 
     if (it.kind === 'walk') {
       const existing = joinedPlan(it.data)
       if (existing) return onEditPlan(existing)
-      return onPlan({ to: { name: it.where, coord: it.coord, kind: it.place?.kind || 'pin' }, date: it.slot.date, time: it.slot.time, isPublic: true, walkId: it.data.id, walkTitle: it.data.title })
+      return onPlan({ ...(it.start ? { from: { name: it.start.name, coord: it.start.coord, kind: it.start.kind } } : {}),
+        to: { name: it.place?.name || it.where, coord: it.coord, kind: it.place?.kind || 'pin' }, date: it.slot.date, time: it.slot.time, isPublic: true, walkId: it.data.id, walkTitle: it.data.title })
     }
     const to = { name: it.data.location, subtitle: it.data.address, coord: it.coord, kind: it.place?.kind || kindFor(it.data) }
     if (action === 'walk') return onWalkTo({ endLocation: to.name, endCoord: to.coord, endKind: to.kind })

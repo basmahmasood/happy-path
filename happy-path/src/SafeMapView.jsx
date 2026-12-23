@@ -1,7 +1,7 @@
 // Explore tab (home): one live map with a sheet that moves through
 // home → search → route preview → walking → arrived, like Apple Maps' walking mode.
 // Free services only: OpenFreeMap tiles, Photon search, FOSSGIS OSRM foot routing.
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { colors } from './styles/designTokens'
 import Sheet, { DETENTS } from './map/Sheet'
 import { Icon, iconSvg, stepIcon } from './map/icons'
@@ -11,12 +11,11 @@ import { distance, formatDistance, formatMinutes, nearestOnLine, offsetFrom, poi
 import useWalk from './map/useWalk'
 import HomeSheet from './map/HomeSheet'
 import StopMoment from './map/StopMoment'
-import { MASCOT } from './data/avatars'
+import { DEFAULT_BUDDY } from './data/avatars'
+import Buddy from './crew/Buddy'
+import { buddySvg, buddyDataUrl } from './crew/buddySvg'
 import { localISO } from './data/walks'
 import confettiSvg from '../hp_assets/welcome/confetti.svg'
-import avatar1 from '../hp_assets/profiles/profile picture 1.svg'
-import avatar2 from '../hp_assets/profiles/profile picture 3.svg'
-import avatar3 from '../hp_assets/profiles/profile picture 5.svg'
 
 // The map library is big, so it loads only when the Map tab opens
 const MapCanvas = lazy(() => import('./map/MapCanvas'))
@@ -24,7 +23,18 @@ const MapCanvas = lazy(() => import('./map/MapCanvas'))
 const TINT = colors.primary
 const LABEL2 = 'var(--label-2)'
 const SEP = 'var(--sep)'
-const AVATARS = [avatar1, avatar2, avatar3]
+// Neighbors walking the same route: crew members, full body
+const NEIGHBORS = [9, 3, 5]
+const NEIGHBOR_PICS = NEIGHBORS.map(buddyDataUrl)
+// On a neighbor walk you joined, the group walks right beside you: [meters behind/ahead, meters to the side]
+const GROUP = [[9, -12, 5], [3, -20, -4], [5, 7, -6]]
+const groupPin = (id, pose, facing) => `<div class="hp-pin-buddy">${buddySvg(id, { size: 34, pose, facing })}</div>`
+const GROUP_PINS = {
+  walk: { left: GROUP.map(([id]) => groupPin(id, 'walk', 'left')), right: GROUP.map(([id]) => groupPin(id, 'walk', 'right')) },
+  idle: GROUP.map(([id]) => groupPin(id, 'idle', 'left')),
+  wave: GROUP.map(([id]) => groupPin(id, 'wave', 'left')),
+}
+const NEIGHBOR_PINS = NEIGHBORS.map((id, i) => `<div class="hp-pin-buddy">${buddySvg(id, { size: 30, pose: 'walk', facing: i % 2 ? 'left' : 'right' })}</div>`)
 // Night map after dark, or whenever the phone is in dark mode
 const isNight = () => { const h = new Date().getHours(); return h >= 18 || h < 6 || Boolean(window.matchMedia?.('(prefers-color-scheme: dark)').matches) }
 const nearSanJose = (c) => distance(c, DOWNTOWN) < 15000
@@ -34,7 +44,6 @@ const dotHtml = (heading) => `<div class="hp-me">${heading ? '<div class="hp-me-
 const pinHtml = (color, kind) => `<div class="hp-pin" style="--c:${color}">${iconSvg(kind || 'flag', '#fff', 16, 2.2)}</div>`
 const startHtml = (color) => `<div class="hp-start" style="--c:${color}"></div>`
 const stopHtml = (kind, color, added) => `<div class="hp-stop ${added ? 'is-added' : ''}" style="--c:${color}">${iconSvg(kind, added ? '#fff' : color, 18, 2)}</div>`
-const avatarHtml = (src) => `<img class="hp-avatar" src="${src}" alt="">`
 
 // ---------- small UI pieces ----------
 function GlassButton({ icon, label, onClick, active, size = 44 }) {
@@ -78,9 +87,23 @@ function PrimaryButton({ children, onClick, disabled, color = TINT, style }) {
 const clock = (secondsFromNow) => new Date(Date.now() + secondsFromNow * 1000).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
 
 // =====================================================================
-export default function SafeMapView({ onSeeAllPlans, customPath, onSaveRoute, userName, avatarSrc, upcoming, upcomingCount = 0, onPlan, onWalkPlan, onEditPlan, onEarn, onWalkComplete, tokenBalance = 0, contact }) {
+export default function SafeMapView({ onSeeAllPlans, customPath, onSaveRoute, userName, avatarId = DEFAULT_BUDDY, upcoming, upcomingCount = 0, onPlan, onWalkPlan, onEditPlan, onEarn, onWalkComplete, tokenBalance = 0, contact }) {
   const [phase, setPhase] = useState('explore') // explore | search | preview | walking | arrived
   const [detent, setDetent] = useState('medium')
+  // The character standing on the sheet waves hello, then looks around; tap it to wave again
+  const [mascotPose, setMascotPose] = useState('wave')
+  const [group, setGroup] = useState(null) // { title } when this is a neighbor walk you joined
+  const mascotTimer = useRef(null)
+  useEffect(() => { mascotTimer.current = setTimeout(() => setMascotPose('peek'), 2400); return () => clearTimeout(mascotTimer.current) }, [])
+  const meWalkHtml = useMemo(() => ({
+    left: `<div class="hp-me-buddy">${buddySvg(avatarId, { size: 40, pose: 'walk', facing: 'left' })}</div>`,
+    right: `<div class="hp-me-buddy">${buddySvg(avatarId, { size: 40, pose: 'walk', facing: 'right' })}</div>`,
+  }), [avatarId])
+  // Before and after the walk: standing at the start, waving at the end
+  const meStillHtml = useMemo(() => ({
+    preview: `<div class="hp-me-buddy">${buddySvg(avatarId, { size: 40, pose: 'idle' })}</div>`,
+    arrived: `<div class="hp-me-buddy">${buddySvg(avatarId, { size: 40, pose: 'wave' })}</div>`,
+  }), [avatarId])
   const [theme, setTheme] = useState(isNight() ? 'night' : 'day')
   const [camNonce, setCamNonce] = useState(0)
 
@@ -136,6 +159,7 @@ export default function SafeMapView({ onSeeAllPlans, customPath, onSaveRoute, us
       if (cancelled || !dest) return
       setFrom(start)
       setTo(dest)
+      setGroup(customPath.group || null)
       setAdded([])
       setSelected('shortest')
       setPhase('preview')
@@ -263,7 +287,7 @@ export default function SafeMapView({ onSeeAllPlans, customPath, onSaveRoute, us
   }
 
   const closeTrip = () => {
-    setTo(null); setFrom(null); setRoutes(null); setAdded([]); setOpenStop(null); setVisited([]); setSaved(false); setStopMoment(null)
+    setTo(null); setFrom(null); setGroup(null); setRoutes(null); setAdded([]); setOpenStop(null); setVisited([]); setSaved(false); setStopMoment(null)
     setPhase('explore'); setDetent('medium'); setCamNonce((n) => n + 1)
   }
 
@@ -322,7 +346,23 @@ export default function SafeMapView({ onSeeAllPlans, customPath, onSaveRoute, us
   const markers = useMemo(() => {
     const list = []
     const walkingNow = phase === 'walking' && walk
-    list.push({ id: 'me', coord: walkingNow ? walk.position : me.coord, html: dotHtml(walkingNow), rotate: walkingNow ? walk.bearing : null, z: 5, label: 'You' })
+    // Walking: your character walks along the route, facing the way you're heading
+    list.push(walkingNow
+      ? { id: 'me', coord: walk.position, html: meWalkHtml[((walk.bearing % 360) + 360) % 360 < 180 ? 'right' : 'left'], anchor: 'bottom', z: 5, label: 'You' }
+      : phase === 'preview' || phase === 'arrived'
+        ? { id: 'me', coord: phase === 'arrived' && to ? to.coord : (from?.coord || me.coord), html: meStillHtml[phase], anchor: 'bottom', z: 5, label: 'You' }
+        : { id: 'me', coord: me.coord, html: dotHtml(false), z: 5, label: 'You' })
+    // Group walk: neighbors gather with you at the start, walk close beside you, and wave at the end
+    if (group && route && (phase === 'preview' || walkingNow || phase === 'arrived')) {
+      const facing = walkingNow && ((walk.bearing % 360) + 360) % 360 < 180 ? 'right' : 'left'
+      const base = walkingNow ? walk.along : phase === 'arrived' ? route.meters : 0
+      GROUP.forEach(([, back, side], i) => {
+        // Walking: a few meters around you. Standing at the start or finish (map zoomed out): a small huddle beside you
+        const at = Math.max(0, Math.min(route.meters, base + (walkingNow ? back : phase === 'arrived' ? -25 - i * 20 : 25 + i * 20)))
+        const coord = offsetFrom(route.coords, route.cum, at, walkingNow ? side : [30, -30, 0][i])
+        list.push({ id: `grp-${i}`, coord, html: walkingNow ? GROUP_PINS.walk[facing][i] : GROUP_PINS[phase === 'arrived' ? 'wave' : 'idle'][i], anchor: 'bottom', z: 4, label: 'Neighbor in your group' })
+      })
+    }
     if (to && (phase === 'preview' || phase === 'walking' || phase === 'arrived')) {
       list.push({ id: 'to', coord: to.coord, html: pinHtml(TINT, !to.kind || to.kind === 'pin' ? 'flag' : to.kind), anchor: 'bottom', z: 4, label: to.name })
       if (from && !walkingNow) list.push({ id: 'from', coord: from.coord, html: startHtml(style.color), z: 3, label: from.name })
@@ -332,15 +372,15 @@ export default function SafeMapView({ onSeeAllPlans, customPath, onSaveRoute, us
         const isAdded = added.some((a) => a.id === s.id)
         list.push({ id: `stop-${s.id}`, coord: s.coord, html: stopHtml(s.kind, style.color, isAdded), z: 2, label: `${s.label}${isAdded ? ', added' : ''}`, onClick: () => setOpenStop(s) })
       })
-      ;[0.3, 0.56, 0.8].forEach((f, i) => {
-        list.push({ id: `nb-${i}`, coord: pointAt(route.coords, route.cum, route.meters * f).point, html: avatarHtml(AVATARS[i]), z: 1, label: 'Neighbor walking' })
+      ;(group ? [] : [0.3, 0.56, 0.8]).forEach((f, i) => {
+        list.push({ id: `nb-${i}`, coord: pointAt(route.coords, route.cum, route.meters * f).point, html: NEIGHBOR_PINS[i], anchor: 'bottom', z: 1, label: 'Neighbor walking' })
       })
     }
     if ((phase === 'walking' || phase === 'arrived') && route) {
       added.forEach((s) => list.push({ id: `stop-${s.id}`, coord: s.coord, html: stopHtml(s.kind, style.color, true), z: 2, label: s.label }))
     }
     return list
-  }, [phase, walk?.position?.[0], walk?.position?.[1], walk?.bearing, me, from, to, route, ideas, added, style.color]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [phase, walk?.position?.[0], walk?.position?.[1], walk?.bearing, me, from, to, route, ideas, added, style.color, meWalkHtml, meStillHtml, group, walk?.along]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const camera = useMemo(() => {
     if (phase === 'walking' && walk && following) {
@@ -458,7 +498,7 @@ export default function SafeMapView({ onSeeAllPlans, customPath, onSaveRoute, us
               style={{ height: 50, padding: '0 22px', borderRadius: 999, border: 'none', background: '#FF3B30', color: '#fff', fontSize: 17, fontWeight: 600, cursor: 'pointer' }}>End</button>
           </div>
           {stopMoment && (
-            <StopMoment key={stopMoment.id} stop={stopMoment} color={style.color} destination={to?.name} balance={tokenBalance}
+            <StopMoment key={stopMoment.id} stop={stopMoment} color={style.color} destination={to?.name} balance={tokenBalance} buddyId={avatarId}
               onContinue={() => setStopMoment(null)} />
           )}
         </>
@@ -499,8 +539,10 @@ export default function SafeMapView({ onSeeAllPlans, customPath, onSaveRoute, us
 
       {/* ---------- sheet ---------- */}
       {phase === 'explore' && detent !== 'tall' && (
-        <img src={avatarSrc || MASCOT} alt="" aria-hidden="true" className="hp-mascot"
-          style={{ position: 'absolute', right: 14, bottom: DETENTS[detent] - 30, height: 104, width: 'auto', zIndex: 31, pointerEvents: 'none', transition: 'bottom 420ms cubic-bezier(.2,.9,.25,1.08)' }} />
+        <Buddy id={avatarId} pose={mascotPose} size={78} className="hp-mascot"
+          label={mascotPose === 'wave' ? 'Your walking buddy waves hello' : ''}
+          onClick={() => { setMascotPose('wave'); clearTimeout(mascotTimer.current); mascotTimer.current = setTimeout(() => setMascotPose('peek'), 2400) }}
+          style={{ position: 'absolute', right: 18, bottom: DETENTS[detent] - 6, zIndex: 31, cursor: 'pointer', transition: 'bottom 420ms cubic-bezier(.2,.9,.25,1.08)' }} />
       )}
 
       {phase !== 'walking' && (
@@ -598,9 +640,9 @@ export default function SafeMapView({ onSeeAllPlans, customPath, onSaveRoute, us
 
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 12, fontSize: 15, color: LABEL2 }}>
                 <span style={{ display: 'flex', flexShrink: 0 }}>
-                  {AVATARS.map((a, i) => <img key={i} src={a} alt="" style={{ width: 22, height: 22, borderRadius: 999, border: '2px solid var(--card)', marginLeft: i ? -7 : 0, background: 'var(--bg)' }} />)}
+                  {NEIGHBOR_PICS.map((a, i) => <img key={i} src={a} alt="" style={{ width: 20, height: 25, marginLeft: i ? -5 : 0, position: 'relative', zIndex: 3 - i }} />)}
                 </span>
-                <span>{8 + ROUTE_ORDER.indexOf(selected) * 3} neighbors walking · {style.blurb}</span>
+                <span>{group ? `Group walk · you’ll stay close together the whole way` : `${8 + ROUTE_ORDER.indexOf(selected) * 3} neighbors walking · ${style.blurb}`}</span>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 6, fontSize: 15, color: 'var(--label-strong)' }}>
                 <Icon name="shield" size={18} color="#34C759" /> {style.safety}
@@ -646,7 +688,11 @@ export default function SafeMapView({ onSeeAllPlans, customPath, onSaveRoute, us
 
           {phase === 'arrived' && route && (
             <div style={{ textAlign: 'center' }}>
-              <img src={confettiSvg} alt="" style={{ width: 110, height: 110, margin: '-6px auto 0', display: 'block', animation: 'hpPop .6s cubic-bezier(.2,.9,.25,1.3)' }} />
+              {/* Your character waves from the middle of the confetti */}
+              <div style={{ position: 'relative', width: 130, height: 110, margin: '-6px auto 0' }}>
+                <img src={confettiSvg} alt="" style={{ position: 'absolute', inset: 0, width: 130, height: 110, animation: 'hpPop .6s cubic-bezier(.2,.9,.25,1.3)' }} />
+                <Buddy id={avatarId} pose="wave" size={70} style={{ position: 'absolute', left: 30, top: 14 }} />
+              </div>
               <h2 style={{ margin: '2px 0 2px', fontSize: 28, fontWeight: 700, letterSpacing: -0.3 }}>You made it!</h2>
               <div style={{ fontSize: 15, color: LABEL2 }}>{originName} to {to?.name}</div>
               <div style={{ display: 'flex', background: 'var(--card)', borderRadius: 18, marginTop: 14, boxShadow: '0 0 0 0.5px rgba(0,0,0,0.08)' }}>

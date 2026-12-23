@@ -17,6 +17,8 @@ import downtownLightsBg from '../hp_assets/Downtown Lights Evening Stroll.jpg'
 import transitionGif from '../hp_assets/gif.gif'
 
 import { AVATARS } from './data/avatars'
+import Buddy from './crew/Buddy'
+import { LOGO_CREW } from './crew/shapes'
 
 const C = {
   bg: colors.lightGray,
@@ -52,36 +54,34 @@ function WalkingPathIndicator({ currentScreen, totalScreens }) {
   )
 }
 
-// Splash: the Stroll logo (four of the characters) hops in, then the wordmark, then the intro fades in.
-// Tap to skip. Reduced motion shows it still, briefly.
-const LOGO_CREW = [9, 2, 3, 4] // pink square, purple ghost, blue triangle, yellow circle, as in the logo
+// Splash, "welcome to Stroll": the logo crew walks in together from the left, stops, the front one
+// waves, then the wordmark. Tap to skip. Reduced motion shows them standing, briefly.
 function Splash({ onDone }) {
   const [leaving, setLeaving] = useState(false)
+  const [arrived, setArrived] = useState(false)
   useEffect(() => {
     const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-    const t1 = setTimeout(() => setLeaving(true), still ? 900 : 2300)
-    const t2 = setTimeout(onDone, still ? 1100 : 2750)
-    return () => { clearTimeout(t1); clearTimeout(t2) }
+    const t0 = setTimeout(() => setArrived(true), still ? 0 : 1500)
+    const t1 = setTimeout(() => setLeaving(true), still ? 900 : 3500)
+    const t2 = setTimeout(onDone, still ? 1100 : 3950)
+    return () => { clearTimeout(t0); clearTimeout(t1); clearTimeout(t2) }
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
-  const crew = LOGO_CREW.map((id) => AVATARS.find((a) => a.id === id)).filter(Boolean)
   return (
-    <div onClick={onDone} role="img" aria-label="Stroll"
-      style={{ position: 'absolute', inset: 0, zIndex: 20, background: 'var(--bg)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', opacity: leaving ? 0 : 1, transition: 'opacity .45s ease', cursor: 'pointer' }}>
+    <div onClick={onDone} role="img" aria-label="Welcome to Stroll"
+      style={{ position: 'absolute', inset: 0, zIndex: 20, background: 'var(--bg)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', opacity: leaving ? 0 : 1, transition: 'opacity .45s ease', cursor: 'pointer', overflow: 'hidden' }}>
       <style>{`
-        @keyframes hpCrewIn { 0% { opacity: 0; transform: translateY(26px) scale(.6) } 60% { opacity: 1; transform: translateY(-8px) scale(1.06) } 100% { opacity: 1; transform: none } }
-        @keyframes hpCrewBob { 0%, 100% { transform: none } 50% { transform: translateY(-4px) } }
+        @keyframes hpCrewWalkIn { from { transform: translateX(-360px) } to { transform: none } }
         @keyframes hpWordIn { from { opacity: 0; transform: translateY(10px) } to { opacity: 1; transform: none } }
-        @media (prefers-reduced-motion: reduce) { .hp-crew, .hp-crew img, .hp-word { animation: none !important; opacity: 1 !important } }
+        @media (prefers-reduced-motion: reduce) { .hp-crew-row, .hp-word { animation: none !important; opacity: 1 !important } }
       `}</style>
-      <div style={{ display: 'flex', alignItems: 'flex-end' }}>
-        {crew.map((a, i) => (
-          <span key={a.id} className="hp-crew" style={{ display: 'block', marginLeft: i ? -14 : 0, opacity: 0, animation: `hpCrewIn .55s cubic-bezier(.2,.9,.25,1.2) ${0.12 + i * 0.13}s forwards` }}>
-            <img src={a.src} alt="" style={{ display: 'block', height: 76 - i * 4, width: 'auto', animation: `hpCrewBob 1.4s ease-in-out ${1 + i * 0.15}s infinite` }} />
-          </span>
+      <div className="hp-crew-row" style={{ display: 'flex', alignItems: 'flex-end', animation: 'hpCrewWalkIn 1.5s cubic-bezier(.25,.6,.35,1) both' }}>
+        {LOGO_CREW.map((id, i) => (
+          <Buddy key={id} id={id} size={[62, 66, 62, 56][i]} facing="right" style={{ marginLeft: i ? -10 : 0 }}
+            pose={!arrived ? 'walk' : i === LOGO_CREW.length - 1 ? 'wave' : 'idle'} />
         ))}
       </div>
-      <div className="hp-word" style={{ marginTop: 18, fontSize: 44, fontWeight: 800, letterSpacing: -1.2, color: 'var(--label)', opacity: 0, animation: 'hpWordIn .5s ease-out .8s forwards' }}>Stroll</div>
-      <div className="hp-word" style={{ marginTop: 4, fontSize: 17, color: 'var(--label-2)', opacity: 0, animation: 'hpWordIn .5s ease-out 1.05s forwards' }}>Walk your city, together.</div>
+      <div className="hp-word" style={{ marginTop: 18, fontSize: 44, fontWeight: 800, letterSpacing: -1.2, color: 'var(--label)', opacity: 0, animation: 'hpWordIn .5s ease-out 1.3s forwards' }}>Stroll</div>
+      <div className="hp-word" style={{ marginTop: 4, fontSize: 17, color: 'var(--label-2)', opacity: 0, animation: 'hpWordIn .5s ease-out 1.55s forwards' }}>Walk your city, together.</div>
     </div>
   )
 }
@@ -151,6 +151,7 @@ function AvatarScreen({ onNext, onAvatarSelect, onNameChange, selectedAvatar, us
           <button
             key={avatar.id}
             onClick={() => onAvatarSelect(avatar)}
+            aria-label={avatar.name} aria-pressed={selectedAvatar?.id === avatar.id}
             style={{
               width: '100%',
               aspectRatio: '1',
@@ -187,7 +188,8 @@ function AvatarScreen({ onNext, onAvatarSelect, onNameChange, selectedAvatar, us
               e.currentTarget.style.transform = 'scale(1.08)'
             }}
           >
-            <img src={avatar.src} alt={avatar.name} style={{ width: '80%', height: '80%', objectFit: 'contain', transition: 'transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)' }} />
+            {/* Everyone idles and blinks; the one you pick waves at you */}
+            <Buddy id={avatar.id} size={62} pose={selectedAvatar?.id === avatar.id ? 'wave' : 'idle'} />
           </button>
         ))}
       </div>

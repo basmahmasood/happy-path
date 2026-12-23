@@ -2,6 +2,7 @@
 // then the walk carries on by itself after a 5-second countdown (or when they're ready).
 import { useEffect, useState } from 'react'
 import { Icon } from './icons'
+import Buddy from '../crew/Buddy'
 import confettiSvg from '../../hp_assets/welcome/confetti.svg'
 
 const SECONDS = 5
@@ -24,7 +25,7 @@ function useCountUp(to, ms = 700) {
   return n
 }
 
-export default function StopMoment({ stop, color, destination, balance, onContinue }) {
+export default function StopMoment({ stop, color, destination, balance, onContinue, buddyId = 7 }) {
   const [left, setLeft] = useState(SECONDS)
   const [held, setHeld] = useState(false)
   const earned = useCountUp(stop.tokens)
@@ -43,9 +44,13 @@ export default function StopMoment({ stop, color, destination, balance, onContin
       style={{ position: 'absolute', left: 12, right: 12, bottom: 22, zIndex: 40, borderRadius: 30, padding: '18px 18px 16px', textAlign: 'center', animation: 'hpUp .45s cubic-bezier(.2,.9,.25,1.15)' }}>
       <img src={confettiSvg} alt="" aria-hidden="true"
         style={{ position: 'absolute', left: '50%', top: -58, width: 150, marginLeft: -75, pointerEvents: 'none', animation: 'hpPop .6s cubic-bezier(.2,.9,.25,1.3)' }} />
-      <span style={{ width: 60, height: 60, margin: '0 auto', borderRadius: 999, background: color, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: `0 6px 18px ${color}55`, animation: 'hpPop .5s cubic-bezier(.2,.9,.25,1.4)' }}>
-        <Icon name={stop.kind} size={30} />
-      </span>
+      {/* Your character hops for joy next to the stop */}
+      <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'center', gap: 10 }}>
+        <Buddy id={buddyId} pose="cheer" size={50} />
+        <span style={{ width: 60, height: 60, borderRadius: 999, background: color, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: `0 6px 18px ${color}55`, animation: 'hpPop .5s cubic-bezier(.2,.9,.25,1.4)' }}>
+          <Icon name={stop.kind} size={30} />
+        </span>
+      </div>
       <div style={{ fontSize: 22, fontWeight: 700, letterSpacing: -0.2, marginTop: 10 }}>You made it to {stop.label}!</div>
       <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, marginTop: 6 }}>
         <span style={{ fontSize: 17, fontWeight: 700, color: 'var(--tint-text)', background: 'rgba(255,77,158,0.12)', borderRadius: 999, padding: '4px 12px' }} aria-live="polite">+{earned} tokens</span>

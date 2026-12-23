@@ -2,6 +2,8 @@
 // rewards, walk history, saved things and settings. iOS inset grouped lists.
 import { useMemo, useRef, useState } from 'react'
 import { Icon } from '../map/icons'
+import Buddy from '../crew/Buddy'
+import { DEFAULT_BUDDY } from '../data/avatars'
 import { localISO } from '../data/walks'
 import { BADGES, REWARDS } from '../data/rewards'
 import { savedItems } from './CommunityScreen'
@@ -188,7 +190,7 @@ export default function YouScreen({
         <button onClick={() => setEditing(true)} aria-label="Edit your name and character"
           style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 14, padding: '16px 16px 14px', background: 'none', border: 'none', textAlign: 'left', cursor: 'pointer', transform: 'none' }}>
           <span style={{ width: 68, height: 68, borderRadius: 999, background: 'linear-gradient(180deg, var(--sheet-tint), var(--tint-soft))', display: 'flex', alignItems: 'flex-end', justifyContent: 'center', overflow: 'hidden', flexShrink: 0 }}>
-            <img src={avatarSrc} alt="" style={{ height: 62, width: 'auto', marginBottom: -2 }} />
+            <Buddy id={avatarId || DEFAULT_BUDDY} size={46} pose="idle" style={{ marginBottom: 3 }} />
           </span>
           <span style={{ flex: 1, minWidth: 0 }}>
             <span style={{ display: 'block', fontSize: 22, fontWeight: 700, letterSpacing: -0.2, color: 'var(--label)' }}>{userName || 'Friend'}</span>

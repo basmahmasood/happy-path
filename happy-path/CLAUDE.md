@@ -42,6 +42,18 @@ Happy Path is a mobile-first React + Vite application that helps community membe
 > Community photos carry no overlays; source + price sit under the photo. Route cards show a safety line (`safety` in `ROUTE_STYLES`).
 > Tap targets are ≥44px (`.hp-hit` adds an invisible tap area to small pills).
 
+> **Dec 23 2026, the Stroll crew.** Every character has legs, like Basmah's originals (`hp_assets/profiles/profilepic-1..4.svg`,
+> `hp_assets/gif.gif`). One drawing for all: `src/crew/shapes.js` (9 ids: her body shapes and colours, legs a deeper shade),
+> `src/crew/buddySvg.js` (SVG string, for map markers too; `buddyDataUrl(id)` for `<img>`), `src/crew/Buddy.jsx`
+> (`<Buddy id pose size facing />`). Poses are CSS in `global.css` (`.hp-buddy[data-pose=idle|walk|wave|cheer|peek]`), all blink;
+> wave pops out a small arm. Where they show: splash (logo crew `LOGO_CREW` walks in, front one waves), onboarding picker,
+> standing on the Explore sheet (waves, tap to wave again), your character walking on the map during a walk (replaces the dot),
+> neighbors walking on routes, cheering at a stop, waving on arrival, facepiles and Community pins (full body), You and Edit profile.
+> Keep marker HTML stable (memoize) or the walk animation restarts on every position update.
+> Neighbor walks can have a start (`from` in `data/walks.js`, e.g. Diridon Station → SJSU). Joining one puts your character
+> in its facepile (+1 going), and walking it from the plan passes `group` to Explore: the group (`GROUP` in SafeMapView)
+> huddles with you at the start, walks a few meters beside you, and waves at the end.
+
 ### Viewport & Layout
 - **Fixed size:** 430×932px (CSS-constrained via `index.html`)
 - **Navigation bar:** Always visible at bottom (78px height with labels)

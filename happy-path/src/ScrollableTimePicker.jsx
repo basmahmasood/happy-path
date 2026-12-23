@@ -1,3 +1,4 @@
+const localISO = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 import React, { useRef, useEffect } from 'react';
 
 export default function ScrollableTimePicker({ selectedDate, selectedTime, onDateChange, onTimeChange }) {
@@ -8,7 +9,8 @@ export default function ScrollableTimePicker({ selectedDate, selectedTime, onDat
   // Generate days for the next 14 days
   const generateDays = () => {
     const days = [];
-    const startDate = new Date(2026, 4, 8); // May 8, 2026
+    const startDate = new Date(); // today
+    startDate.setHours(0, 0, 0, 0);
     for (let i = 0; i < 14; i++) {
       const d = new Date(startDate);
       d.setDate(d.getDate() + i);
@@ -33,7 +35,7 @@ export default function ScrollableTimePicker({ selectedDate, selectedTime, onDat
 
   // Parse selectedDate and selectedTime to get indices
   const getDayIndex = () => {
-    return days.findIndex(d => d.toISOString().split('T')[0] === selectedDate);
+    return days.findIndex(d => localISO(d) === selectedDate);
   };
 
   const getTimeIndices = () => {
@@ -94,7 +96,7 @@ export default function ScrollableTimePicker({ selectedDate, selectedTime, onDat
   }, [periodIdx]);
 
   const handleDaySelect = (index) => {
-    onDateChange(days[index].toISOString().split('T')[0]);
+    onDateChange(localISO(days[index]));
     scrollToCenter(dayScrollRef, index);
   };
 
@@ -116,9 +118,12 @@ export default function ScrollableTimePicker({ selectedDate, selectedTime, onDat
     display: 'flex',
     height: `${CONTAINER_HEIGHT}px`,
     gap: '0px',
-    fontFamily: "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif",
+    fontFamily: '-apple-system, "SF Pro Text", "SF Pro Display", system-ui, "Helvetica Neue", sans-serif',
     padding: '0',
     overflow: 'hidden',
+    // iOS wheel: rows fade out toward the top and bottom edges
+    WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, #000 28%, #000 72%, transparent 100%)',
+    maskImage: 'linear-gradient(to bottom, transparent 0%, #000 28%, #000 72%, transparent 100%)',
   };
 
   const columnStyle = {
@@ -158,12 +163,12 @@ export default function ScrollableTimePicker({ selectedDate, selectedTime, onDat
 
     return {
       padding: padding,
-      fontSize: isSelected ? 18 : 14,
-      fontWeight: isSelected ? 700 : 500,
-      color: isSelected ? 'rgb(255, 77, 158)' : '#CCCCCC',
+      fontSize: isSelected ? 20 : 17,
+      fontWeight: isSelected ? 500 : 400,
+      color: isSelected ? 'var(--label)' : '#AEAEB2',
       textAlign: 'center',
       border: 'none',
-      background: isSelected ? 'rgba(255, 77, 158, 0.24)' : 'transparent',
+      background: isSelected ? 'var(--fill)' : 'transparent',
       borderRadius: '0px',
       cursor: 'pointer',
       transition: 'all 0.2s ease',

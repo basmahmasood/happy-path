@@ -4,12 +4,43 @@
 Happy Path is a mobile-first React + Vite application that helps community members discover, plan, and share safe neighborhood walks together. The app emphasizes safety, social connection, and urban exploration.
 
 **Live site:** https://happy-path-{deployment}.vercel.app  
-**Tech stack:** React 18, Vite, Leaflet (maps), CSS-in-JS  
+**Tech stack:** React 18, Vite, MapLibre GL + free OpenFreeMap tiles, Photon search, FOSSGIS OSRM foot routing (no keys, no paid maps), CSS-in-JS  
 **Mobile-first design:** 430×932px viewport (iPhone 14 Pro). All screens must fit without scrolling to navigation bar.
 
 ---
 
 ## Key Design Decisions
+
+> **Dec 21 2026: moving to Apple's iOS design system (Liquid Glass) with Stroll pink as the tint.**
+> Tokens in `src/styles/designTokens.js` are the source of truth and override older notes below:
+> SF system font (Plus Jakarta Sans removed), `#F2F2F7` grouped background with white cards, iOS label grays,
+> iOS type ramp (`largeTitle`…`caption2`), capsule controls, and the glass tab bar (`.glass` in `global.css`).
+> Glass only on floating controls, never on content. Shared pieces live in `src/ui/kit.jsx` (Group/Row inset lists,
+> Button, SegmentedControl, Chip, Facepile, HeartButton, usePersisted) and `src/ui/ModalSheet.jsx`; `.chip-row` in global.css.
+>
+> **Dec 21 2026, round 2: three tabs, Explore · Community · You.** Home and Map merged into Explore (the map is home;
+> its sheet holds the greeting, mascot, Upcoming, Nearby, Popular). Events and Neighbors merged into Community
+> (one date-sorted feed, List/Map). Plan is no longer a tab: it's a swipe-up sheet (`src/plan/PlanSheet.jsx`)
+> opened from Explore's Plan button, route preview, Community (Plan/Join), and Edit. Plans, saved walks and hearts
+> persist in localStorage (`hp_plans`, `hp_saved_routes`, `hp_saved_items`).
+
+> **Dec 22 2026, round 3.** Stops along a walk: a "coming up" banner within 120 m, then `map/StopMoment.jsx`
+> (confetti, +tokens, 5 s countdown, Keep going / Stay a bit; the demo walk pauses via `useWalk({ paused })`).
+> Tokens are a ledger (`hp_ledger`), finished walks a log (`hp_walk_log`), reward codes `hp_redeemed`, settings
+> `hp_settings` (default who-can-join, trusted contact for the SOS "Text … my route" sms: link). You shows real stats,
+> a this-week chart, badges (`data/rewards.js`), token wallet + rewards, history with route sketches, and settings.
+> The onboarding character (`data/avatars.js`, white box stripped, stored by id) peeks over Explore; Edit profile changes it.
+> Community events get one of her photos by type (`eventPhoto` in `data/events.js`) and a "Public event · source" /
+> "Neighbor walk · @host" badge. `usePersisted` syncs across tabs so a second open tab never writes stale data back.
+
+> **Dec 22 2026, UX audit round (7 → 9).** Dark mode follows the phone: colors are CSS variables in `styles/global.css`
+> (`--bg`, `--card`, `--label`, `--label-2/3`, `--sep`, `--fill`, `--tint-text`, `--green-text`, `--warn-text`), so use
+> `var(--…)` in inline styles, never `#fff`/`#000` for surfaces or text (MapLibre paint can't read CSS vars; keep hex there).
+> Onboarding is 3 steps (intro photos, character + name, transition); location is asked from the map, no notifications ask.
+> Explore's "Happening soon" comes from real event dates (`eventDate` in `data/events.js`). Upcoming drops plans 30 min after
+> their time. Plan sheet blocks same-spot and past-time plans. `Toast` in `ui/kit.jsx` gives Undo for deletes and unsaves.
+> Community photos carry no overlays; source + price sit under the photo. Route cards show a safety line (`safety` in `ROUTE_STYLES`).
+> Tap targets are ≥44px (`.hp-hit` adds an invisible tap area to small pills).
 
 ### Viewport & Layout
 - **Fixed size:** 430×932px (CSS-constrained via `index.html`)
@@ -35,7 +66,7 @@ Design tokens in `src/styles/designTokens.js`:
 - **Label:** 12px, regular (metadata, section headers)
 - **Caption:** 11px, regular (timestamps, helper text)
 
-Font: Plus Jakarta Sans (from Google Fonts) with fallback to system fonts.
+Font: SF system stack (`fonts.system` in tokens). Buttons and inputs inherit it via global.css.
 
 ### Navigation Bar
 - **Height:** 78px (56px content + 22px padding/gaps)
@@ -43,12 +74,12 @@ Font: Plus Jakarta Sans (from Google Fonts) with fallback to system fonts.
 - **Labels:** 10px, active state uses 500 weight + pink color, inactive uses regular weight + 60% opacity gray
 - **Active indicator:** Subtle light pink pill background `rgba(255, 77, 158, 0.12)` at 44×44px with 12px border-radius
 - **Transition:** 0.2s ease on all properties
-- **Tabs:** Home, Map, Plan, Events, Neighbors
+- **Tabs:** Explore, Community, You (3 items; SF-style SVG icons from `map/icons.jsx`, outline when inactive, filled when active)
+- Hidden while walking (`body.hp-walking`)
 
 ### Icons
-- **Inactive tab icons:** Imported from `./assets/` (e.g., `home.svg`, `map.svg`)
-- **Active tab icons:** Imported from `./assets/` with `-Active` suffix (e.g., `Home-Active.svg`, `map-Active.svg`)
-- **SVG icons within app:** Imported from `hp_assets/icons/` (where.svg, destination.svg, filledHeart.svg, etc.)
+- **UI icons:** SF Symbols–style inline SVGs in `src/map/icons.jsx` (`<Icon name="…" />`, or `iconSvg()` for map markers). Add new ones there.
+- **Older image icons:** `hp_assets/icons/` (still used by onboarding)
 - **Color filtering:** CSS filter applied for dynamic pink coloring when needed
 - **No resizing:** Keep all icon sizes consistent; adjust padding/layout, not icon dimensions
 
@@ -85,28 +116,22 @@ The app MUST fit within 430×932px without forcing the user to scroll to see the
 ### Frame Removal
 Do NOT add phone mockup frames, borders, or shadows to `.phone-frame` or `.phone-screen`. All frame styling has been stripped (`border-radius: 0`, `box-shadow: none`, etc.). The preview tool may render a frame visually, but it's not from the CSS.
 
-### Active Icon State
-Active tab icons are **separate image files** (e.g., `Home-Active.svg`), not colored versions of the inactive icon. Both versions are imported; the app switches between them based on `activeTab` state. Never try to color the inactive icon to look active — use the `activeIcon` instead.
+### Tab Icons
+Tab icons are inline SVGs in `src/map/icons.jsx` (`tabMap`/`tabMapFill`, `tabPeople`/`tabPeopleFill`, `tabPerson`/`tabPersonFill`). The old `assets/*.svg` + `-Active` image pairs are no longer used by the tab bar.
 
 ### Gradient Buttons
 All buttons use **solid pink** `rgb(255, 77, 158)`, never gradients. Past commits included gradient versions (`linear-gradient(135deg, #FF7EC8...)`); these have been removed from:
 - SafeMapView.jsx (progress bar, buttons)
-- LeafletMapView.jsx (buttons)
-- RouteSelector.jsx (buttons)
-- PrivatePublicToggle.jsx (toggle states)
 
 If you see gradients, replace with solid pink.
 
-### Horizontal Scroll Carousel
-Home page combines "Popular routes right now" and "Nearby right now" in a horizontal scroll carousel:
-- Each section is full-width (396px), snap-aligned
-- User scrolls horizontally; each section snaps to center
-- Heading shows arrows: `← Popular routes right now →` to indicate scrollability
-- No separate "scroll hint" text below
-- Scroll within the carousel area only; no page-level horizontal scroll
+### Explore Home Sheet
+`src/map/HomeSheet.jsx` replaces the old Home page and its carousel: greeting + Where to? + Plan, Upcoming (next plan),
+Nearby right now and Popular routes as photo rows with real walk times (lists in `src/data/walks.js`), then Recent.
+The mascot peeks over the sheet's top edge (rendered in SafeMapView, hidden at the tall height).
 
 ### Typography Consistency
-Events page and Neighbors page **must use matching typography hierarchy**:
+Community event cards and walk cards **must use matching typography hierarchy**:
 - Card titles: 14-16px, semibold
 - Descriptions: 13px, regular
 - Metadata: 11-12px, muted gray
@@ -123,12 +148,9 @@ All emojis have been replaced with SVG icons throughout:
 
 If you see new emoji in code, replace immediately with the appropriate SVG.
 
-### Walk Card Styling
-Neighbor walk cards:
-- **Borders:** 1px solid `#EDD7F0` (light pink), no thick accents
-- **Tags:** Use color system (Morning=purple, Evening=blue, Weekend=yellow, others=darker pink `#D946A6`)
-- **Typography:** Title 16px bold, description 13px regular, metadata 11px muted
-- **No top accent line:** Removed for cleaner aesthetic
+### Community Cards
+White 22px-radius cards on the grouped background, no borders. Pink (#D6247A) "when" line on top, 17 semibold title,
+15 secondary "where" line, facepile + count, actions on the right (Plan / Walk there for events, Join or Going for walks).
 
 ---
 
@@ -160,36 +182,35 @@ Auto-deploys to Vercel on main branch push. Check dashboard for build logs.
 ## File Structure
 
 ### Critical Files
-- `src/App.jsx` — Main app with all 5 tabs (TodayView, MapView, etc.) and navigation
+- `src/App.jsx` — Tab state, plans/saved state, Plan sheet wiring, the 3-item tab bar (~140 lines)
+- `src/SafeMapView.jsx` — Explore: live map + sheet (home → search → preview → walking → arrived)
+- `src/map/` — MapCanvas, Sheet, HomeSheet, RouteMiniMap, places (search), routing, geo, icons, useWalk
+- `src/plan/PlanSheet.jsx` — Plan a walk sheet (From/To search, time wheel, Just me / Neighbors)
+- `src/screens/CommunityScreen.jsx`, `src/screens/YouScreen.jsx`
+- `src/data/events.js`, `src/data/walks.js` — static content (events, neighbor walks, home lists)
+- `src/ui/kit.jsx`, `src/ui/ModalSheet.jsx` — shared iOS pieces
 - `index.html` — Viewport sizing, CSS constraints (430×932px, app-content height)
 - `src/styles/designTokens.js` — Centralized color, spacing, typography tokens
 - `src/styles/global.css` — Global resets, focus rings, transitions
 
 ### Component Files
 - `src/ScrollableTimePicker.jsx` — Date/time picker with snap scrolling
-- `src/RouteSelector.jsx` — Start/end location dropdowns
-- `src/SafeMapView.jsx` — Map view with route planning
-- `src/LeafletMapView.jsx` — Leaflet map rendering
-- `src/PrivatePublicToggle.jsx` — Privacy toggle (pink states)
-- `src/components/Button.jsx` — Reusable button component
-- `src/components/FilterPill.jsx` — Active/inactive filter pills
+- `src/components/Button.jsx`, `src/components/FilterPill.jsx` — older pieces, not used by the current screens (use `src/ui/kit.jsx`)
 
 ### Assets
 - `hp_assets/icons/` — SVG icons (where.svg, destination.svg, etc.)
 - `hp_assets/profiles/` — User profile pictures
-- `hp_assets/maps/` — Map screenshots for routes
-- `assets/` — Tab icons (home.svg, map.svg, etc.) + active versions (Home-Active.svg, etc.)
+- `assets/` — old tab icon images (no longer used by the tab bar)
 
 ---
 
 ## Common Tasks
 
 ### Add a New Navigation Tab
-1. Import icon pair in `App.jsx` (regular + `-Active` version)
-2. Add to `tabs` array with `id`, `label`, `icon`, `activeIcon`, `view`
-3. Create view component (e.g., `function MyView({ ... })`)
-4. Ensure view fits within 810px scrollable height
-5. Test that nav bar stays visible
+1. Add the icon pair (`name` + `nameFill`) to `src/map/icons.jsx`
+2. Add `{ id, label, icon }` to `TABS` in `App.jsx` and render the screen for that id
+3. Put the screen in `src/screens/`; leave ~120px bottom padding so the floating tab bar never covers content
+4. Keep it to 5 tabs at most (3 today)
 
 ### Update Card Styling
 Cards use consistent structure:
@@ -256,7 +277,7 @@ Global focus ring: `2px solid rgb(255, 77, 158)` with 4px offset (defined in `gl
 ## Deploy Checklist
 Before pushing to main:
 - [ ] App fits within 430×932px (no scroll to nav)
-- [ ] All pages tested (Home, Map, Plan, Events, Neighbors)
+- [ ] All screens tested (Explore, Community, You, Plan sheet, a demo walk to arrival)
 - [ ] No console errors
 - [ ] Navigation bar always visible
 - [ ] Icons are SVG, not emoji

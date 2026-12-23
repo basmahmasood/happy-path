@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { colors, spacing, typography } from './styles/designTokens'
 
 // Import icon assets for onboarding screens
@@ -12,21 +12,11 @@ import bellIcon from '../hp_assets/icons/Link.svg'
 import farmersMarketBg from '../hp_assets/Sunrise Famers market loop.jpg'
 import eventsBg from '../hp_assets/events.jpg'
 import downtownLightsBg from '../hp_assets/Downtown Lights Evening Stroll.jpg'
-import muralHuntBg from '../hp_assets/Mural Hunt .jpg'
 
 // Import transition GIF
 import transitionGif from '../hp_assets/gif.gif'
 
-// Import avatar images
-import avatar2 from '../hp_assets/profiles/profile picture 2.svg'
-import avatar3 from '../hp_assets/profiles/profile picture 3.svg'
-import avatar4 from '../hp_assets/profiles/profile picture 4.svg'
-import avatar5 from '../hp_assets/profiles/profile picture 5.svg'
-import avatar7 from '../hp_assets/profiles/profile picture 7.svg'
-import avatar8 from '../hp_assets/profiles/profile picture 8.svg'
-import avatar9 from '../hp_assets/profiles/profile picture 9.svg'
-import avatar11 from '../hp_assets/profiles/profile picture 11.svg'
-import avatar12 from '../hp_assets/profiles/profile picture 12.svg'
+import { AVATARS } from './data/avatars'
 
 const C = {
   bg: colors.lightGray,
@@ -37,17 +27,7 @@ const C = {
   border: colors.border,
 }
 
-const avatars = [
-  { id: 2, src: avatar2, name: 'Avatar 2' },
-  { id: 3, src: avatar3, name: 'Avatar 3' },
-  { id: 4, src: avatar4, name: 'Avatar 4' },
-  { id: 5, src: avatar5, name: 'Avatar 5' },
-  { id: 7, src: avatar7, name: 'Avatar 7' },
-  { id: 8, src: avatar8, name: 'Avatar 8' },
-  { id: 9, src: avatar9, name: 'Avatar 9' },
-  { id: 11, src: avatar11, name: 'Avatar 11' },
-  { id: 12, src: avatar12, name: 'Avatar 12' },
-]
+const avatars = AVATARS // same characters as the rest of the app, white boxes removed
 
 // Screen progress indicator
 function WalkingPathIndicator({ currentScreen, totalScreens }) {
@@ -72,130 +52,76 @@ function WalkingPathIndicator({ currentScreen, totalScreens }) {
   )
 }
 
-// Welcome Screen
-function WelcomeScreen({ onNext }) {
+// Splash: the Stroll logo (four of the characters) hops in, then the wordmark, then the intro fades in.
+// Tap to skip. Reduced motion shows it still, briefly.
+const LOGO_CREW = [9, 2, 3, 4] // pink square, purple ghost, blue triangle, yellow circle, as in the logo
+function Splash({ onDone }) {
+  const [leaving, setLeaving] = useState(false)
+  useEffect(() => {
+    const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    const t1 = setTimeout(() => setLeaving(true), still ? 900 : 2300)
+    const t2 = setTimeout(onDone, still ? 1100 : 2750)
+    return () => { clearTimeout(t1); clearTimeout(t2) }
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  const crew = LOGO_CREW.map((id) => AVATARS.find((a) => a.id === id)).filter(Boolean)
   return (
-    <div style={{
-      display: 'flex', flexDirection: 'column', height: '100%', padding: `${spacing.xl}px ${spacing.lg}px ${spacing.lg}px ${spacing.lg}px`, gap: spacing.xl,
-      backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url('${farmersMarketBg}')`,
-      backgroundSize: 'cover', backgroundPosition: 'center', backgroundAttachment: 'scroll', backgroundClip: 'border-box'
-    }}>
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: spacing.xl }}>
-        <div style={{ textAlign: 'center' }}>
-          <h1 style={{ fontSize: 28, fontWeight: 800, color: 'white', marginBottom: spacing.md }}>
-            Walk with Confidence
-          </h1>
-          <p style={{ fontSize: 14, color: 'rgba(255, 255, 255, 0.9)', lineHeight: 1.6, maxWidth: 320, margin: '0 auto' }}>
-            Discover safe, personalized walking routes for every mood and pace.
-          </p>
-        </div>
+    <div onClick={onDone} role="img" aria-label="Stroll"
+      style={{ position: 'absolute', inset: 0, zIndex: 20, background: 'var(--bg)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', opacity: leaving ? 0 : 1, transition: 'opacity .45s ease', cursor: 'pointer' }}>
+      <style>{`
+        @keyframes hpCrewIn { 0% { opacity: 0; transform: translateY(26px) scale(.6) } 60% { opacity: 1; transform: translateY(-8px) scale(1.06) } 100% { opacity: 1; transform: none } }
+        @keyframes hpCrewBob { 0%, 100% { transform: none } 50% { transform: translateY(-4px) } }
+        @keyframes hpWordIn { from { opacity: 0; transform: translateY(10px) } to { opacity: 1; transform: none } }
+        @media (prefers-reduced-motion: reduce) { .hp-crew, .hp-crew img, .hp-word { animation: none !important; opacity: 1 !important } }
+      `}</style>
+      <div style={{ display: 'flex', alignItems: 'flex-end' }}>
+        {crew.map((a, i) => (
+          <span key={a.id} className="hp-crew" style={{ display: 'block', marginLeft: i ? -14 : 0, opacity: 0, animation: `hpCrewIn .55s cubic-bezier(.2,.9,.25,1.2) ${0.12 + i * 0.13}s forwards` }}>
+            <img src={a.src} alt="" style={{ display: 'block', height: 76 - i * 4, width: 'auto', animation: `hpCrewBob 1.4s ease-in-out ${1 + i * 0.15}s infinite` }} />
+          </span>
+        ))}
       </div>
-
-      <button
-        onClick={onNext}
-        style={{
-          width: '100%',
-          padding: `${spacing.lg}px`,
-          background: C.accent,
-          color: 'white',
-          border: 'none',
-          borderRadius: 20,
-          fontSize: 16,
-          fontWeight: 700,
-          cursor: 'pointer',
-          transition: 'all 0.2s',
-          marginTop: 'auto',
-        }}
-        onMouseEnter={(e) => e.currentTarget.style.opacity = '0.9'}
-        onMouseLeave={(e) => e.currentTarget.style.opacity = '1'}
-      >
-        Continue
-      </button>
+      <div className="hp-word" style={{ marginTop: 18, fontSize: 44, fontWeight: 800, letterSpacing: -1.2, color: 'var(--label)', opacity: 0, animation: 'hpWordIn .5s ease-out .8s forwards' }}>Stroll</div>
+      <div className="hp-word" style={{ marginTop: 4, fontSize: 17, color: 'var(--label-2)', opacity: 0, animation: 'hpWordIn .5s ease-out 1.05s forwards' }}>Walk your city, together.</div>
     </div>
   )
 }
 
-// Discover Screen
-function DiscoverScreen({ onNext }) {
+// Intro: the three welcome photos in one screen. Continue steps through them; Skip goes straight to set-up.
+const SLIDES = [
+  { bg: farmersMarketBg, title: 'Walk with confidence', text: 'Routes for every mood and pace, with safety tools one tap away.' },
+  { bg: eventsBg, title: 'Discover along the way', text: 'Cafés, markets and events near you, with tokens for every stop.' },
+  { bg: downtownLightsBg, title: 'Walk together', text: 'Join neighbors on a walk, or share yours with someone you trust.' },
+]
+function IntroScreen({ onNext }) {
+  const [i, setI] = useState(0)
+  const last = i === SLIDES.length - 1
+  const startX = useRef(0)
   return (
-    <div style={{
-      display: 'flex', flexDirection: 'column', height: '100%', padding: `${spacing.xl}px ${spacing.lg}px ${spacing.lg}px ${spacing.lg}px`, gap: spacing.xl,
-      backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url('${eventsBg}')`,
-      backgroundSize: 'cover', backgroundPosition: 'center', backgroundAttachment: 'scroll'
-    }}>
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: spacing.xl }}>
-        <div style={{ textAlign: 'center' }}>
-          <h1 style={{ fontSize: 28, fontWeight: 800, color: 'white', marginBottom: spacing.md }}>
-            Discover Along the Way
-          </h1>
-          <p style={{ fontSize: 14, color: 'rgba(255, 255, 255, 0.9)', lineHeight: 1.6, maxWidth: 320, margin: '0 auto' }}>
-            Find local cafés, events and hidden gems.
-          </p>
+    <div onTouchStart={(e) => { e.stopPropagation(); startX.current = e.touches[0].clientX }}
+      onTouchEnd={(e) => {
+        e.stopPropagation()
+        const dx = e.changedTouches[0].clientX - startX.current
+        if (dx < -50) (last ? onNext() : setI(i + 1))
+        else if (dx > 50 && i > 0) setI(i - 1)
+      }}
+      style={{ position: 'relative', display: 'flex', flexDirection: 'column', height: '100%', padding: `${spacing.xl}px ${spacing.lg}px ${spacing.lg}px`, overflow: 'hidden', background: 'var(--label)' }}>
+      {SLIDES.map((sl, k) => (
+        <div key={k} aria-hidden="true" style={{ position: 'absolute', inset: 0, backgroundImage: `linear-gradient(rgba(0,0,0,0.25), rgba(0,0,0,0.65)), url('${sl.bg}')`, backgroundSize: 'cover', backgroundPosition: 'center', opacity: k === i ? 1 : 0, transition: 'opacity .5s ease' }} />
+      ))}
+      <button onClick={onNext} style={{ position: 'relative', zIndex: 2, alignSelf: 'flex-end', marginTop: 28, minHeight: 44, padding: '0 8px', border: 'none', background: 'none', color: '#fff', fontSize: 17, fontWeight: 500, cursor: 'pointer' }}>Skip</button>
+      <div style={{ position: 'relative', zIndex: 1, flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', paddingBottom: 24 }} aria-live="polite">
+        <h1 style={{ fontSize: 34, fontWeight: 700, letterSpacing: -0.4, color: '#fff', marginBottom: 10 }}>{SLIDES[i].title}</h1>
+        <p style={{ fontSize: 17, color: 'rgba(255,255,255,0.92)', lineHeight: 1.45, maxWidth: 340 }}>{SLIDES[i].text}</p>
+        <div style={{ display: 'flex', gap: 8, marginTop: 20 }}>
+          {SLIDES.map((_, k) => (
+            <button key={k} onClick={() => setI(k)} aria-label={`Slide ${k + 1} of ${SLIDES.length}`} aria-current={k === i}
+              style={{ width: k === i ? 22 : 8, height: 8, borderRadius: 4, border: 'none', padding: 0, background: k === i ? '#fff' : 'rgba(255,255,255,0.45)', transition: 'all .3s ease', cursor: 'pointer' }} />
+          ))}
         </div>
       </div>
-
-      <button
-        onClick={onNext}
-        style={{
-          width: '100%',
-          padding: `${spacing.lg}px`,
-          background: C.accent,
-          color: 'white',
-          border: 'none',
-          borderRadius: 20,
-          fontSize: 16,
-          fontWeight: 700,
-          cursor: 'pointer',
-          transition: 'all 0.2s',
-          marginTop: 'auto',
-        }}
-        onMouseEnter={(e) => e.currentTarget.style.opacity = '0.9'}
-        onMouseLeave={(e) => e.currentTarget.style.opacity = '1'}
-      >
-        Continue
-      </button>
-    </div>
-  )
-}
-
-// Community & Safety Screen
-function CommunityScreen({ onNext }) {
-  return (
-    <div style={{
-      display: 'flex', flexDirection: 'column', height: '100%', padding: `${spacing.xl}px ${spacing.lg}px ${spacing.lg}px ${spacing.lg}px`, gap: spacing.xl,
-      backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url('${downtownLightsBg}')`,
-      backgroundSize: 'cover', backgroundPosition: 'center', backgroundAttachment: 'scroll'
-    }}>
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: spacing.xl }}>
-        <div style={{ textAlign: 'center' }}>
-          <h1 style={{ fontSize: 28, fontWeight: 800, color: 'white', marginBottom: spacing.md }}>
-            Feel Comfortable Walking
-          </h1>
-          <p style={{ fontSize: 14, color: 'rgba(255, 255, 255, 0.9)', lineHeight: 1.6, maxWidth: 320, margin: '0 auto' }}>
-            Join community walks and get personalized safety features.
-          </p>
-        </div>
-      </div>
-
-      <button
-        onClick={onNext}
-        style={{
-          width: '100%',
-          padding: `${spacing.lg}px`,
-          background: C.accent,
-          color: 'white',
-          border: 'none',
-          borderRadius: 20,
-          fontSize: 16,
-          fontWeight: 700,
-          cursor: 'pointer',
-          transition: 'all 0.2s',
-          marginTop: 'auto',
-        }}
-        onMouseEnter={(e) => e.currentTarget.style.opacity = '0.9'}
-        onMouseLeave={(e) => e.currentTarget.style.opacity = '1'}
-      >
-        Continue
+      <button onClick={() => (last ? onNext() : setI(i + 1))}
+        style={{ position: 'relative', zIndex: 1, width: '100%', minHeight: 52, background: C.accent, color: 'white', border: 'none', borderRadius: 999, fontSize: 17, fontWeight: 600, cursor: 'pointer' }}>
+        {last ? 'Get started' : 'Continue'}
       </button>
     </div>
   )
@@ -206,11 +132,11 @@ function AvatarScreen({ onNext, onAvatarSelect, onNameChange, selectedAvatar, us
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', padding: `80px ${spacing.lg}px ${spacing.xl}px`, gap: spacing.lg, overflow: 'auto', background: C.bg }}>
       <div>
-        <h1 style={{ fontSize: 28, fontWeight: 800, color: C.text, marginBottom: spacing.md, textAlign: 'center' }}>
-          Let's Get to Know You
+        <h1 style={{ fontSize: 28, fontWeight: 700, letterSpacing: -0.3, color: C.text, marginBottom: spacing.sm, textAlign: 'center' }}>
+          Pick your walking buddy
         </h1>
-        <p style={{ fontSize: 13, color: C.muted, textAlign: 'center', lineHeight: 1.5 }}>
-          Pick an avatar and choose your name.
+        <p style={{ fontSize: 15, color: C.muted, textAlign: 'center', lineHeight: 1.4 }}>
+          They’ll walk with you on the map.
         </p>
       </div>
 
@@ -269,10 +195,17 @@ function AvatarScreen({ onNext, onAvatarSelect, onNameChange, selectedAvatar, us
       {/* Name Input */}
       <div>
         <label style={{ fontSize: 12, fontWeight: 700, color: C.text, display: 'block', marginBottom: spacing.sm }}>
-          Your Name
+          Call me
         </label>
         <input
-          type="text"
+          type="search"
+          autoComplete="off"
+          autoCorrect="off"
+          spellCheck={false}
+          data-1p-ignore
+          data-lpignore="true"
+          name="hp-call-me"
+          aria-label="What should we call you?"
           placeholder="What should we call you?"
           value={userName}
           onChange={(e) => onNameChange(e.target.value)}
@@ -285,7 +218,7 @@ function AvatarScreen({ onNext, onAvatarSelect, onNameChange, selectedAvatar, us
             fontSize: 14,
             color: C.text,
             boxSizing: 'border-box',
-            fontFamily: 'Plus Jakarta Sans, -apple-system, BlinkMacSystemFont, sans-serif',
+            fontFamily: '-apple-system, "SF Pro Text", "SF Pro Display", system-ui, "Helvetica Neue", sans-serif',
             transition: 'border-color 0.2s',
           }}
           onFocus={(e) => e.currentTarget.style.borderColor = C.accent}
@@ -330,152 +263,6 @@ function AvatarScreen({ onNext, onAvatarSelect, onNameChange, selectedAvatar, us
   )
 }
 
-// Location Permission Screen
-function LocationScreen({ onNext, onSkip }) {
-  const handleAllow = () => {
-    if ('geolocation' in navigator) {
-      navigator.geolocation.getCurrentPosition(
-        () => {
-          localStorage.setItem('locationPermissionGranted', 'true')
-          onNext()
-        },
-        () => {
-          onNext()
-        }
-      )
-    } else {
-      onNext()
-    }
-  }
-
-  return (
-    <div style={{
-      display: 'flex', flexDirection: 'column', height: '100%', padding: `${spacing.xl}px ${spacing.lg}px ${spacing.lg}px ${spacing.lg}px`, gap: spacing.xl,
-      backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url('${muralHuntBg}')`,
-      backgroundSize: 'cover', backgroundPosition: 'center', backgroundAttachment: 'scroll'
-    }}>
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: spacing.xl }}>
-        <div style={{ textAlign: 'center' }}>
-          <h1 style={{ fontSize: 28, fontWeight: 800, color: 'white', marginBottom: spacing.md }}>
-            Enable Location
-          </h1>
-          <p style={{ fontSize: 14, color: 'rgba(255, 255, 255, 0.9)', lineHeight: 1.6, maxWidth: 320, margin: '0 auto' }}>
-            We'll use your location to find nearby safe routes for you.
-          </p>
-        </div>
-      </div>
-
-      <div style={{ display: 'flex', flexDirection: 'column', gap: spacing.md }}>
-        <button
-          onClick={handleAllow}
-          style={{
-            width: '100%',
-            padding: `${spacing.lg}px`,
-            background: C.accent,
-            color: 'white',
-            border: 'none',
-            borderRadius: 20,
-            fontSize: 16,
-            fontWeight: 700,
-            cursor: 'pointer',
-            transition: 'all 0.2s',
-          }}
-          onMouseEnter={(e) => e.currentTarget.style.opacity = '0.9'}
-          onMouseLeave={(e) => e.currentTarget.style.opacity = '1'}
-        >
-          Allow Location
-        </button>
-        <button
-          onClick={onSkip}
-          style={{
-            width: '100%',
-            padding: `${spacing.lg}px`,
-            background: 'transparent',
-            color: 'white',
-            border: `2px solid rgba(255, 255, 255, 0.5)`,
-            borderRadius: 20,
-            fontSize: 16,
-            fontWeight: 700,
-            cursor: 'pointer',
-            transition: 'all 0.2s',
-          }}
-          onMouseEnter={(e) => e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.8)'}
-          onMouseLeave={(e) => e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.5)'}
-        >
-          Maybe Later
-        </button>
-      </div>
-    </div>
-  )
-}
-
-// Notifications Screen
-function NotificationsScreen({ onNext }) {
-  const handleEnable = () => {
-    if ('Notification' in window && Notification.permission === 'default') {
-      Notification.requestPermission().finally(() => onNext())
-    } else {
-      onNext()
-    }
-  }
-
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', padding: `${spacing.xl}px ${spacing.lg}px ${spacing.lg}px ${spacing.lg}px`, gap: spacing.xl, backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url('${eventsBg}')`, backgroundSize: 'cover', backgroundPosition: 'center', backgroundAttachment: 'scroll' }}>
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: spacing.xl }}>
-        <div style={{ textAlign: 'center' }}>
-          <h1 style={{ fontSize: 28, fontWeight: 800, color: 'white', marginBottom: spacing.md }}>
-            Stay in the Loop
-          </h1>
-          <p style={{ fontSize: 14, color: 'rgba(255, 255, 255, 0.9)', lineHeight: 1.6 }}>
-            Get reminders about community walks and local events.
-          </p>
-        </div>
-      </div>
-
-      <div style={{ display: 'flex', flexDirection: 'column', gap: spacing.md }}>
-        <button
-          onClick={handleEnable}
-          style={{
-            width: '100%',
-            padding: `${spacing.lg}px`,
-            background: C.accent,
-            color: 'white',
-            border: 'none',
-            borderRadius: 20,
-            fontSize: 16,
-            fontWeight: 700,
-            cursor: 'pointer',
-            transition: 'all 0.2s',
-          }}
-          onMouseEnter={(e) => e.currentTarget.style.opacity = '0.9'}
-          onMouseLeave={(e) => e.currentTarget.style.opacity = '1'}
-        >
-          Enable Notifications
-        </button>
-        <button
-          onClick={onNext}
-          style={{
-            width: '100%',
-            padding: `${spacing.lg}px`,
-            background: 'transparent',
-            color: 'white',
-            border: `2px solid rgba(255, 255, 255, 0.5)`,
-            borderRadius: 20,
-            fontSize: 16,
-            fontWeight: 700,
-            cursor: 'pointer',
-            transition: 'all 0.2s',
-          }}
-          onMouseEnter={(e) => e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.8)'}
-          onMouseLeave={(e) => e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.5)'}
-        >
-          Skip
-        </button>
-      </div>
-    </div>
-  )
-}
-
 // Transition Screen with GIF
 function TransitionScreen({ onComplete }) {
   return (
@@ -485,7 +272,7 @@ function TransitionScreen({ onComplete }) {
       height: '100%',
       padding: 0,
       gap: 0,
-      background: 'white',
+      background: 'var(--card)',
       alignItems: 'center',
       justifyContent: 'center',
       position: 'relative',
@@ -501,7 +288,7 @@ function TransitionScreen({ onComplete }) {
         }
       `}</style>
 
-      <img src={transitionGif} alt="Welcome" style={{ width: '100%', height: '100%', objectFit: 'cover', position: 'absolute', top: 0, left: 0 }} />
+      <img src={transitionGif} alt="Welcome" style={{ width: '100%', height: '100%', objectFit: 'contain', position: 'absolute', top: 0, left: 0 }} />
 
       <div style={{
         position: 'absolute',
@@ -564,18 +351,17 @@ function TransitionScreen({ onComplete }) {
 // Main Onboarding Component
 export default function Onboarding({ onComplete }) {
   const [currentScreen, setCurrentScreen] = useState(0)
+  const [splash, setSplash] = useState(true)
   const [selectedAvatar, setSelectedAvatar] = useState(null)
   const [userName, setUserName] = useState('')
   const containerRef = useRef(null)
   const [touchStart, setTouchStart] = useState(0)
 
+  // 3 steps: intro photos, your character + name, then the map. Location is asked when you tap
+  // "Use my location" on the map; notifications aren't asked for because the app doesn't send any.
   const screens = [
-    { component: WelcomeScreen },
-    { component: DiscoverScreen },
-    { component: CommunityScreen },
+    { component: IntroScreen },
     { component: AvatarScreen },
-    { component: LocationScreen },
-    { component: NotificationsScreen },
     { component: TransitionScreen },
   ]
 
@@ -593,7 +379,7 @@ export default function Onboarding({ onComplete }) {
 
   const completeOnboarding = () => {
     if (selectedAvatar) {
-      localStorage.setItem('userAvatar', JSON.stringify(selectedAvatar))
+      localStorage.setItem('userAvatar', JSON.stringify({ id: selectedAvatar.id }))
       localStorage.setItem('userName', userName)
     }
     localStorage.setItem('hp_onboarded', 'true')
@@ -637,6 +423,7 @@ export default function Onboarding({ onComplete }) {
         padding: 0,
       }}
     >
+      {splash && <Splash onDone={() => setSplash(false)} />}
       {/* Content Area - Full Screen */}
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', position: 'relative' }}>
         <CurrentComponent
@@ -651,7 +438,7 @@ export default function Onboarding({ onComplete }) {
 
         {/* Progress Indicator - Absolute positioned on top */}
         <div style={{ position: 'absolute', top: 0, left: 0, right: 0, padding: `${spacing.md}px ${spacing.lg}px`, background: 'transparent', zIndex: 10 }}>
-          <WalkingPathIndicator currentScreen={currentScreen} totalScreens={screens.length} />
+          {currentScreen > 0 && <WalkingPathIndicator currentScreen={currentScreen} totalScreens={screens.length} />}
         </div>
       </div>
     </div>

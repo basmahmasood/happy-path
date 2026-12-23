@@ -1,1192 +1,679 @@
-import { useState, useEffect } from 'react'
-import WalkView from './WalkView'
-import RouteSelector from './RouteSelector'
+// Explore tab (home): one live map with a sheet that moves through
+// home → search → route preview → walking → arrived, like Apple Maps' walking mode.
+// Free services only: OpenFreeMap tiles, Photon search, FOSSGIS OSRM foot routing.
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import { colors } from './styles/designTokens'
-import whereIcon from '../hp_assets/icons/where.svg'
-import destinationIcon from '../hp_assets/icons/destination.svg'
-import libraryLittleItalyShortestImg from '../hp_assets/map/library - little Italy - shortest - blue.png'
-import libraryLittleItalyLivelyImg from '../hp_assets/map/library - little Italy - lively - yellow.png'
-import libraryLittleItalyScenicImg from '../hp_assets/map/library - little Italy - scenic - purple.png.png'
-import sjsuTechShortestImg from '../hp_assets/map/sjsu - tech musem - shortest - blue.png'
-import sjsuTechLivelyImg from '../hp_assets/map/sjsu - tech musem - lively - yellow.png'
-import sjsuTechScenicImg from '../hp_assets/map/sjsu - tech musem - scenic - purple.png'
-import southMarketYoungHoffShortestImg from '../hp_assets/map/south market street -  Young Hoff  - shortest - blue.png'
-import southMarketYoungHoffLivelyImg from '../hp_assets/map/south market street -  Young Hoff - lively-yellow.png'
-import southMarketYoungHoffScenicImg from '../hp_assets/map/south market street -  Young Hoff - scenic-purple.png'
-import defaultMapImg from '../hp_assets/map/default map view.png'
-// Home page destination routes (Farmers Market, Comedy Night, Art Workshop)
-import farmersMarketShortestImg from '../hp_assets/map/To Farmers Market - Shortest - Blue.png'
-import farmersMarketLivelyImg from '../hp_assets/map/To Farmers Market - Lively - Yellow.png'
-import farmersMarketScenicImg from '../hp_assets/map/To Farmers Market - Scenic - Purple.png'
-import comedyNightShortestImg from '../hp_assets/map/To Comedy Night - Shortest - Blue.png'
-import comedyNightLivelyImg from '../hp_assets/map/To Comedy Night - Lively - Yellow.png'
-import comedyNightScenicImg from '../hp_assets/map/To Comedy Night - Scenic - Purple.png'
-import artWorkshopShortestImg from '../hp_assets/map/To Art Workshop - Shortest - Blue.png'
-import artWorkshopLivelyImg from '../hp_assets/map/To Art Workshop - Lively - Yellow.png'
-import artWorkshopScenicImg from '../hp_assets/map/To Art Workshop - Scenic - Purple.png'
-// Usual walk (single image, not route-specific)
-import usualWalkImg from '../hp_assets/map/Your usual Walk - Plaza de Cesar Chavez - 12 mins.png'
+import Sheet, { DETENTS } from './map/Sheet'
+import { Icon, iconSvg, stepIcon } from './map/icons'
+import { DEMO_LOCATION, DOWNTOWN, STOP_IDEAS, addRecent, curatedMatches, findKnown, getRecents, resolvePlace, searchPlaces } from './map/places'
+import { ROUTE_ORDER, ROUTE_STYLES, fetchRouteSet } from './map/routing'
+import { distance, formatDistance, formatMinutes, nearestOnLine, offsetFrom, pointAt } from './map/geo'
+import useWalk from './map/useWalk'
+import HomeSheet from './map/HomeSheet'
+import StopMoment from './map/StopMoment'
+import { MASCOT } from './data/avatars'
+import { localISO } from './data/walks'
 import confettiSvg from '../hp_assets/welcome/confetti.svg'
+import avatar1 from '../hp_assets/profiles/profile picture 1.svg'
+import avatar2 from '../hp_assets/profiles/profile picture 3.svg'
+import avatar3 from '../hp_assets/profiles/profile picture 5.svg'
 
-const C = {
-  bg: '#FAF8FF',
-  card: '#FFFFFF',
-  accent: 'rgb(255, 77, 158)',
-  accentPale: '#FFD4E8',
-  text: '#1D1D1D',
-  muted: '#777777',
-  border: '#EDD7F0',
-  teal: '#D8A3FF',
-  green: '#987AE3',
-  orange: '#FF9F5A',
+// The map library is big, so it loads only when the Map tab opens
+const MapCanvas = lazy(() => import('./map/MapCanvas'))
+
+const TINT = colors.primary
+const LABEL2 = 'var(--label-2)'
+const SEP = 'var(--sep)'
+const AVATARS = [avatar1, avatar2, avatar3]
+// Night map after dark, or whenever the phone is in dark mode
+const isNight = () => { const h = new Date().getHours(); return h >= 18 || h < 6 || Boolean(window.matchMedia?.('(prefers-color-scheme: dark)').matches) }
+const nearSanJose = (c) => distance(c, DOWNTOWN) < 15000
+
+// ---------- marker HTML ----------
+const dotHtml = (heading) => `<div class="hp-me">${heading ? '<div class="hp-me-cone"></div>' : ''}<div class="hp-me-dot"></div></div>`
+const pinHtml = (color, kind) => `<div class="hp-pin" style="--c:${color}">${iconSvg(kind || 'flag', '#fff', 16, 2.2)}</div>`
+const startHtml = (color) => `<div class="hp-start" style="--c:${color}"></div>`
+const stopHtml = (kind, color, added) => `<div class="hp-stop ${added ? 'is-added' : ''}" style="--c:${color}">${iconSvg(kind, added ? '#fff' : color, 18, 2)}</div>`
+const avatarHtml = (src) => `<img class="hp-avatar" src="${src}" alt="">`
+
+// ---------- small UI pieces ----------
+function GlassButton({ icon, label, onClick, active, size = 44 }) {
+  return (
+    <button className="glass hp-press" onClick={onClick} aria-label={label} aria-pressed={active}
+      style={{ width: size, height: size, borderRadius: 999, display: 'flex', alignItems: 'center', justifyContent: 'center', color: active ? TINT : 'var(--label)', padding: 0 }}>
+      <Icon name={icon} size={20} />
+    </button>
+  )
 }
 
-// SVG Pin Icons
-const StartingPointPinIcon = () => (
-  <img src={whereIcon} alt="Where" width="16" height="20" style={{ verticalAlign: 'middle', filter: `brightness(0) saturate(100%) invert(35%) sepia(59%) saturate(1149%) hue-rotate(306deg) brightness(103%) contrast(101%)` }} />
-)
-
-const DestinationPinIcon = () => (
-  <img src={destinationIcon} alt="Destination" width="16" height="20" style={{ verticalAlign: 'middle', filter: `brightness(0) saturate(100%) invert(35%) sepia(59%) saturate(1149%) hue-rotate(306deg) brightness(103%) contrast(101%)` }} />
-)
-
-// Additional SVG Icons
-const HelpIcon = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ display: 'block', flexShrink: 0 }}>
-    <text x="12" y="12" textAnchor="middle" dominantBaseline="central" fontSize="16" fontWeight="bold" fill={C.text}>?</text>
-  </svg>
-)
-
-const ShareIcon = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ display: 'block', flexShrink: 0 }}>
-    <circle cx="18" cy="5" r="2.5" stroke={C.text} strokeWidth="1.5" fill="none" />
-    <circle cx="6" cy="12" r="2.5" stroke={C.text} strokeWidth="1.5" fill="none" />
-    <circle cx="18" cy="19" r="2.5" stroke={C.text} strokeWidth="1.5" fill="none" />
-    <path d="M16.5 6L7.5 11" stroke={C.text} strokeWidth="1.5" strokeLinecap="round" />
-    <path d="M16.5 18L7.5 13" stroke={C.text} strokeWidth="1.5" strokeLinecap="round" />
-  </svg>
-)
-
-const ClockIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ display: 'block' }}>
-    <circle cx="12" cy="12" r="10" stroke={C.text} strokeWidth="1.5" />
-    <path d="M12 6V12L16 14" stroke={C.text} strokeWidth="1.5" strokeLinecap="round" />
-  </svg>
-)
-
-const DistanceIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ display: 'block' }}>
-    <path d="M3 12H21M3 12L6 9M3 12L6 15M21 12L18 9M21 12L18 15" stroke={C.text} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-)
-
-const SafetyIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ display: 'block' }}>
-    <path d="M12 2L4 5V11C4 16.55 12 21 12 21S20 16.55 20 11V5L12 2Z" stroke={C.text} strokeWidth="1.5" fill="none" />
-    <path d="M10 12L11.5 13.5L15 10" stroke={C.text} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-)
-
-const PeopleIcon = () => (
-  <svg width="20" height="20" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ display: 'block', flexShrink: 0, verticalAlign: 'middle' }}>
-    {/* Left person */}
-    <circle cx="8" cy="6" r="3" fill={C.text} />
-    <path d="M4 12C4 10.9 5.8 10 8 10C10.2 10 12 10.9 12 12V18H4V12Z" fill={C.text} />
-
-    {/* Right person */}
-    <circle cx="24" cy="6" r="3" fill={C.text} />
-    <path d="M20 12C20 10.9 21.8 10 24 10C26.2 10 28 10.9 28 12V18H20V12Z" fill={C.text} />
-
-    {/* Center person (back) */}
-    <circle cx="16" cy="4" r="2.5" fill={C.text} opacity="0.8" />
-    <path d="M13 10C13 9.2 14.2 8.5 16 8.5C17.8 8.5 19 9.2 19 10V15H13V10Z" fill={C.text} opacity="0.8" />
-  </svg>
-)
-
-// Preset starting points
-const STARTING_POINTS = [
-  'South Market Street',
-  'San Jose State University',
-  'Martin Luther King Jr. Library',
-  'Riverside Park',
-]
-
-// Preset destinations
-const DESTINATIONS = [
-  'Community Family Festival',
-  'Tech Museum',
-  'Little Italy',
-  'Downtown Market Street',
-  'Botanical Garden',
-  'Young-Hoff',
-]
-
-// Route stops positioned over existing attraction stamps in the static map image
-const routeStops = {
-  shortest: [
-    { id: "art", label: "Art Stop", emoji: "🎨", x: 30, y: 31, description: "A creative stop along your route.", reward: "Earn 12 tokens if you explore this stop.", hours: "Nearby attraction" },
-    { id: "shopping", label: "Local Shop", emoji: "🛍️", x: 53, y: 35, description: "A local shop along your walk.", reward: "Earn 10 tokens if you stop by.", hours: "Open until 7 PM" },
-    { id: "boba", label: "Boba Stop", emoji: "🧋", x: 49, y: 42, description: "A nearby boba shop along your route.", reward: "Earn 10 tokens if you check in.", hours: "Open now" },
-    { id: "icecream", label: "Ice Cream Spot", emoji: "🍦", x: 61, y: 49, description: "A sweet stop near your route.", reward: "Earn 8 tokens if you visit.", hours: "Open until 9 PM" },
-    { id: "drink", label: "Drink Stop", emoji: "🥤", x: 39, y: 67, description: "A refreshment stop along your walk.", reward: "Earn 6 tokens if you check in.", hours: "Open now" },
-    { id: "food", label: "Food Stop", emoji: "🥐", x: 59, y: 58, description: "A quick food stop near your route.", reward: "Earn 8 tokens if you stop by.", hours: "Open now" },
-  ],
-  lively: [
-    { id: "cafe", label: "Cafe Stop", emoji: "☕", x: 47, y: 34, description: "A nearby cafe along your route.", reward: "Earn 8 tokens if you check in.", hours: "Open now" },
-    { id: "shopping", label: "Local Shop", emoji: "🛍️", x: 55, y: 30, description: "A lively local shop along your walk.", reward: "Earn 10 tokens if you stop by.", hours: "Open until 7 PM" },
-    { id: "boba", label: "Boba Stop", emoji: "🧋", x: 51, y: 43, description: "A nearby boba shop along your route.", reward: "Earn 10 tokens if you check in.", hours: "Open now" },
-    { id: "art", label: "Art Stop", emoji: "🎨", x: 39, y: 39, description: "A colorful creative stop along your route.", reward: "Earn 12 tokens if you explore this stop.", hours: "Nearby attraction" },
-    { id: "icecream", label: "Ice Cream Spot", emoji: "🍦", x: 55, y: 57, description: "A sweet stop near your walk.", reward: "Earn 8 tokens if you visit.", hours: "Open until 9 PM" },
-  ],
-  scenic: [
-    { id: "green-stop-bottom", label: "Green Stop", emoji: "🌳", x: 31, y: 74, description: "A calm green stop along your scenic route.", reward: "Earn 10 tokens if you pause here.", hours: "Open public space" },
-    { id: "green-stop-lower-left", label: "Green Stop", emoji: "🌳", x: 25, y: 63, description: "A quiet green stop along your walk.", reward: "Earn 10 tokens if you stop by.", hours: "Open public space" },
-    { id: "green-stop-mid-left", label: "Green Stop", emoji: "🌳", x: 40, y: 45, description: "A shaded scenic stop nearby.", reward: "Earn 10 tokens if you pause here.", hours: "Open public space" },
-    { id: "green-stop-center", label: "Green Stop", emoji: "🌳", x: 55, y: 59, description: "A peaceful green moment along your route.", reward: "Earn 10 tokens if you visit.", hours: "Open public space" },
-    { id: "green-stop-right", label: "Green Stop", emoji: "🌳", x: 84, y: 48, description: "A scenic green stop near your walk.", reward: "Earn 10 tokens if you pause here.", hours: "Open public space" },
-    { id: "green-stop-top-right", label: "Green Stop", emoji: "🌳", x: 74, y: 27, description: "A calm outdoor stop near the route.", reward: "Earn 10 tokens if you stop by.", hours: "Open public space" },
-    { id: "museum", label: "Museum Stop", emoji: "🏛️", x: 60, y: 34, description: "A cultural landmark near your route.", reward: "Earn 15 tokens if you explore.", hours: "Open 10 AM – 5 PM" },
-    { id: "art", label: "Art Stop", emoji: "🎨", x: 48, y: 29, description: "A creative stop along your walk.", reward: "Earn 12 tokens if you explore this stop.", hours: "Nearby attraction" },
-  ]
+function PlaceRow({ place, from, onClick, last }) {
+  return (
+    <button onClick={onClick}
+      style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 12, padding: '10px 0', minHeight: 56, background: 'none', border: 'none', textAlign: 'left', cursor: 'pointer', boxShadow: last ? 'none' : `inset 0 -0.5px 0 ${SEP}`, transform: 'none' }}>
+      <span style={{ width: 34, height: 34, borderRadius: 999, background: 'rgba(255,77,158,0.12)', color: TINT, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+        <Icon name={place.kind || 'pin'} size={18} />
+      </span>
+      <span style={{ flex: 1, minWidth: 0 }}>
+        <span style={{ display: 'block', fontSize: 17, color: 'var(--label)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{place.name}</span>
+        {place.subtitle && <span style={{ display: 'block', fontSize: 13, color: LABEL2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{place.subtitle}</span>}
+      </span>
+      {from && place.coord && <span style={{ fontSize: 13, color: LABEL2, flexShrink: 0 }}>{formatDistance(distance(from, place.coord))}</span>}
+    </button>
+  )
 }
 
-// Route configuration: maps (destination) to (image, duration, description)
-const getRouteData = (startLocation, destination, routeType) => {
-  const start = startLocation?.toLowerCase().trim() || ''
-  const end = destination?.toLowerCase().trim() || ''
-
-  // Generic route selection based on destination + route type
-  // Little Italy routes
-  if (end.includes('italy')) {
-    if (routeType === 'shortest') {
-      return { img: libraryLittleItalyShortestImg, duration: 9, description: 'Quick route through quiet streets' }
-    } else if (routeType === 'lively') {
-      return { img: libraryLittleItalyLivelyImg, duration: 15, description: 'Popular route with shops & cafes' }
-    } else if (routeType === 'scenic') {
-      return { img: libraryLittleItalyScenicImg, duration: 20, description: 'Beautiful scenic route through parks' }
-    }
-  }
-
-  // Tech Museum routes (default for most starting points)
-  if (end.includes('tech museum')) {
-    if (routeType === 'shortest') {
-      return { img: sjsuTechShortestImg, duration: 9, description: 'Direct route' }
-    } else if (routeType === 'lively') {
-      return { img: sjsuTechLivelyImg, duration: 15, description: 'Popular route with shops & cafes' }
-    } else if (routeType === 'scenic') {
-      return { img: sjsuTechScenicImg, duration: 20, description: 'Parks and scenic views' }
-    }
-  }
-
-  // Young-Hoff routes
-  if (end.includes('young')) {
-    if (routeType === 'shortest') {
-      return { img: southMarketYoungHoffShortestImg, duration: 9, description: 'Quick route through quiet streets' }
-    } else if (routeType === 'lively') {
-      return { img: southMarketYoungHoffLivelyImg, duration: 15, description: 'Popular route with shops & cafes' }
-    } else if (routeType === 'scenic') {
-      return { img: southMarketYoungHoffScenicImg, duration: 20, description: 'Beautiful scenic route' }
-    }
-  }
-
-  // Farmers Market routes (from Home page "Nearby right now")
-  if (end.includes('farmers market')) {
-    if (routeType === 'shortest') {
-      return { img: farmersMarketShortestImg, duration: 9, description: 'Quick route through quiet streets' }
-    } else if (routeType === 'lively') {
-      return { img: farmersMarketLivelyImg, duration: 15, description: 'Popular route with shops & cafes' }
-    } else if (routeType === 'scenic') {
-      return { img: farmersMarketScenicImg, duration: 20, description: 'Beautiful scenic route through parks' }
-    }
-  }
-
-  // Comedy Night routes (from Home page "Nearby right now")
-  if (end.includes('comedy night')) {
-    if (routeType === 'shortest') {
-      return { img: comedyNightShortestImg, duration: 9, description: 'Quick route through quiet streets' }
-    } else if (routeType === 'lively') {
-      return { img: comedyNightLivelyImg, duration: 15, description: 'Popular route with shops & cafes' }
-    } else if (routeType === 'scenic') {
-      return { img: comedyNightScenicImg, duration: 20, description: 'Beautiful scenic route through parks' }
-    }
-  }
-
-  // Art Workshop routes (from Home page "Nearby right now")
-  if (end.includes('art workshop')) {
-    if (routeType === 'shortest') {
-      return { img: artWorkshopShortestImg, duration: 9, description: 'Quick route through quiet streets' }
-    } else if (routeType === 'lively') {
-      return { img: artWorkshopLivelyImg, duration: 15, description: 'Popular route with shops & cafes' }
-    } else if (routeType === 'scenic') {
-      return { img: artWorkshopScenicImg, duration: 20, description: 'Beautiful scenic route through parks' }
-    }
-  }
-
-  // Usual walk to Plaza de Cesar Chavez (single curated image for all route types)
-  if (end.includes('plaza') || end.includes('cesar chavez')) {
-    return { img: usualWalkImg, duration: 12, description: 'Your usual walk to Plaza de Cesar Chavez' }
-  }
-
-  // Default fallback: use Tech Museum shortest route for any other destination
-  return { img: sjsuTechShortestImg, duration: 9, description: 'Quick route' }
+function SectionLabel({ children }) {
+  return <div style={{ fontSize: 13, fontWeight: 600, color: LABEL2, textTransform: 'uppercase', letterSpacing: 0.2, margin: '16px 0 2px' }}>{children}</div>
 }
 
-export default function SafeMapView({ customPath, onSaveRoute }) {
-  const [startLocation, setStartLocation] = useState(customPath?.startLocation || '')
-  const [destination, setDestination] = useState(customPath?.endLocation || '')
-  const [selectedRouteType, setSelectedRouteType] = useState('shortest')
-  const [isRouting, setIsRouting] = useState(false)
-  const [routingProgress, setRoutingProgress] = useState(0)
-  const [showCompletion, setShowCompletion] = useState(false)
-  const [activeWalk, setActiveWalk] = useState(null)
-  const [showHelp, setShowHelp] = useState(false)
-  const [showShare, setShowShare] = useState(false)
-  const [showLighting, setShowLighting] = useState(false)
-  const [showEvents, setShowEvents] = useState(false)
-  const [isLocationPickerOpen, setIsLocationPickerOpen] = useState(true)
-  const [isModalExpanded, setIsModalExpanded] = useState(true)
-  const [selectedMapPin, setSelectedMapPin] = useState(null)
-  const [modalHeight, setModalHeight] = useState(420)
-  const [isDragging, setIsDragging] = useState(false)
-  const [dragStart, setDragStart] = useState(0)
+function PrimaryButton({ children, onClick, disabled, color = TINT, style }) {
+  return (
+    <button onClick={onClick} disabled={disabled} className="hp-press"
+      style={{ width: '100%', height: 50, borderRadius: 999, border: 'none', background: disabled ? 'var(--fill-strong)' : color, color: disabled ? '#AEAEB2' : '#fff', fontSize: 17, fontWeight: 600, cursor: disabled ? 'default' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, ...style }}>
+      {children}
+    </button>
+  )
+}
 
-  // Auto-expand modal when both locations are selected
+const clock = (secondsFromNow) => new Date(Date.now() + secondsFromNow * 1000).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
+
+// =====================================================================
+export default function SafeMapView({ onSeeAllPlans, customPath, onSaveRoute, userName, avatarSrc, upcoming, upcomingCount = 0, onPlan, onWalkPlan, onEditPlan, onEarn, onWalkComplete, tokenBalance = 0, contact }) {
+  const [phase, setPhase] = useState('explore') // explore | search | preview | walking | arrived
+  const [detent, setDetent] = useState('medium')
+  const [theme, setTheme] = useState(isNight() ? 'night' : 'day')
+  const [camNonce, setCamNonce] = useState(0)
+
+  const [me, setMe] = useState({ coord: DEMO_LOCATION.coord, real: false })
+  const [locating, setLocating] = useState(false)
+  const [from, setFrom] = useState(null) // null = my location
+  const [to, setTo] = useState(null)
+  const [searchFor, setSearchFor] = useState('to')
+  const [query, setQuery] = useState('')
+  const [results, setResults] = useState([])
+  const [searching, setSearching] = useState(false)
+  const [searchFailed, setSearchFailed] = useState(false)
+
+  const [routes, setRoutes] = useState(null)
+  const [routeError, setRouteError] = useState(false)
+  const [selected, setSelected] = useState('shortest')
+  const [added, setAdded] = useState([]) // stops added to the route
+  const [openStop, setOpenStop] = useState(null)
+
+  const [walkMode, setWalkMode] = useState('demo')
+  const [speed, setSpeed] = useState(20)
+  const [following, setFollowing] = useState(true)
+  const [visited, setVisited] = useState([])
+  const [toast, setToast] = useState(null)
+  const [sos, setSos] = useState(false)
+  const [saved, setSaved] = useState(false)
+  const [stopMoment, setStopMoment] = useState(null) // the stop just reached
+  const [approachBuzzed, setApproachBuzzed] = useState([])
+
+  const origin = from?.coord || me.coord
+  const originName = from?.name || (me.real ? 'My location' : DEMO_LOCATION.name)
+  const route = routes?.[selected] || null
+  const style = ROUTE_STYLES[selected]
+
+  const showToast = useCallback((text) => {
+    setToast(text)
+    clearTimeout(showToast.t)
+    showToast.t = setTimeout(() => setToast(null), 2600)
+  }, [])
+
+  // ---------- coming from Home / Events / Plan ----------
   useEffect(() => {
-    if (startLocation && destination) {
-      setIsModalExpanded(true)
-    }
-  }, [startLocation, destination])
+    if (!customPath) return
+    if (customPath.openSearch) { openSearch('to'); return }
+    let cancelled = false
+    ;(async () => {
+      const dest = customPath.endCoord
+        ? { name: customPath.endLocation, coord: customPath.endCoord, kind: customPath.endKind || 'pin' }
+        : await resolvePlace(customPath.endLocation || '')
+      const startText = customPath.startLocation || ''
+      const start = customPath.startCoord ? { name: startText, coord: customPath.startCoord, kind: 'pin' }
+        : !startText || /your location|my location|current location/i.test(startText) ? null : findKnown(startText) || (await resolvePlace(startText))
+      if (cancelled || !dest) return
+      setFrom(start)
+      setTo(dest)
+      setAdded([])
+      setSelected('shortest')
+      setPhase('preview')
+      setDetent('medium')
+    })()
+    return () => { cancelled = true }
+  }, [customPath])
 
-  // Route styles for different route types
-  const routeStyles = {
-    shortest: { color: 'rgb(92, 149, 254)', label: 'Shortest' },
-    lively: { color: 'rgb(255, 185, 51)', label: 'Lively' },
-    scenic: { color: 'rgb(210, 118, 255)', label: 'Scenic' },
-  }
-
-  // Route-specific pins - organized by route type and destination combo
-  const getRoutePins = () => {
-    const key = `${startLocation?.toLowerCase().includes('state') ? 'sjsu' : startLocation?.toLowerCase().includes('market') ? 'market' : 'library'}-${selectedRouteType}`
-
-    const pinsByRoute = {
-      'sjsu-shortest': [
-        { id: 'boba', label: 'Boba Stop', icon: '🧋', x: 48, y: 55, description: 'A nearby boba shop along your route.', reward: 'Earn 10 tokens if you stop by.', hours: 'Open until 8 PM' },
-        { id: 'icecream', label: 'Ice Cream Spot', icon: '🍦', x: 52, y: 63, description: 'A sweet stop near your route.', reward: 'Earn 8 tokens if you visit.', hours: 'Open until 9 PM' },
-        { id: 'art', label: 'Art Stop', icon: '🎨', x: 35, y: 33, description: 'A creative stop along your walk.', reward: 'Earn 12 tokens if you explore this stop.', hours: 'Nearby attraction' },
-      ],
-      'sjsu-lively': [
-        { id: 'cafe', label: 'Cafe Stop', icon: '☕', x: 45, y: 60, description: 'A lively cafe near your route.', reward: 'Earn 8 tokens if you check in.', hours: 'Open now' },
-        { id: 'music', label: 'Music Spot', icon: '🎵', x: 56, y: 48, description: 'A social stop with music or events nearby.', reward: 'Earn 12 tokens if you visit.', hours: 'Open until 10 PM' },
-        { id: 'boba2', label: 'Boba Stop', icon: '🧋', x: 50, y: 70, description: 'A favorite boba shop on the lively route.', reward: 'Earn 10 tokens if you stop by.', hours: 'Open until 8 PM' },
-      ],
-      'sjsu-scenic': [
-        { id: 'museum', label: 'Museum Stop', icon: '🏛️', x: 60, y: 42, description: 'A cultural landmark near your route.', reward: 'Earn 15 tokens if you explore.', hours: 'Open 10 AM - 5 PM' },
-        { id: 'park', label: 'Green Stop', icon: '🌳', x: 40, y: 50, description: 'A calmer scenic stop along the way.', reward: 'Earn 10 tokens if you stop by.', hours: 'Always open' },
-        { id: 'art2', label: 'Art Gallery', icon: '🎨', x: 48, y: 38, description: 'A creative space to explore.', reward: 'Earn 12 tokens if you visit.', hours: 'Open until 6 PM' },
-      ],
-      'market-shortest': [
-        { id: 'cafe2', label: 'Cafe Stop', icon: '☕', x: 45, y: 55, description: 'A quick coffee stop.', reward: 'Earn 8 tokens if you check in.', hours: 'Open now' },
-        { id: 'drink', label: 'Drink Stop', icon: '🥤', x: 52, y: 62, description: 'A refreshment stop near your route.', reward: 'Earn 6 tokens if you check in.', hours: 'Open until 9 PM' },
-      ],
-      'market-lively': [
-        { id: 'shop', label: 'Local Shop', icon: '🛍️', x: 48, y: 58, description: 'An interesting local shop to explore.', reward: 'Earn 10 tokens if you stop by.', hours: 'Open 10 AM - 6 PM' },
-        { id: 'music2', label: 'Music Venue', icon: '🎵', x: 54, y: 48, description: 'A venue with live music or events.', reward: 'Earn 12 tokens if you visit.', hours: 'Open until late' },
-      ],
-      'market-scenic': [
-        { id: 'park2', label: 'Parks & Gardens', icon: '🌳', x: 42, y: 52, description: 'Scenic green space along your route.', reward: 'Earn 10 tokens if you stop by.', hours: 'Always open' },
-        { id: 'museum2', label: 'Cultural Site', icon: '🏛️', x: 58, y: 40, description: 'A cultural landmark on your scenic route.', reward: 'Earn 15 tokens if you explore.', hours: 'Open 11 AM - 5 PM' },
-      ],
-      'library-shortest': [
-        { id: 'cafe3', label: 'Cafe Stop', icon: '☕', x: 48, y: 60, description: 'A nearby cafe along your route.', reward: 'Earn 8 tokens if you check in.', hours: 'Open now' },
-        { id: 'shop2', label: 'Local Shop', icon: '🛍️', x: 52, y: 48, description: 'An interesting shop to explore.', reward: 'Earn 10 tokens if you stop by.', hours: 'Open until 6 PM' },
-      ],
-      'library-lively': [
-        { id: 'music3', label: 'Music Spot', icon: '🎵', x: 50, y: 55, description: 'A lively spot with music or events.', reward: 'Earn 12 tokens if you visit.', hours: 'Open until 10 PM' },
-        { id: 'boba3', label: 'Boba Stop', icon: '🧋', x: 45, y: 65, description: 'A popular boba shop on the lively route.', reward: 'Earn 10 tokens if you stop by.', hours: 'Open until 8 PM' },
-      ],
-      'library-scenic': [
-        { id: 'park3', label: 'Scenic Park', icon: '🌳', x: 40, y: 55, description: 'A beautiful park along your scenic route.', reward: 'Earn 10 tokens if you stop by.', hours: 'Always open' },
-        { id: 'art3', label: 'Art Installation', icon: '🎨', x: 55, y: 42, description: 'Public art to explore and enjoy.', reward: 'Earn 12 tokens if you explore.', hours: 'Always visible' },
-      ],
-    }
-
-    return pinsByRoute[key] || pinsByRoute['sjsu-shortest']
-  }
-
-  // Auto-progress the route every 1.5 seconds, with click to skip 15%
+  // ---------- routes ----------
   useEffect(() => {
-    if (!isRouting || routingProgress >= 100) return
+    if (!to) { setRoutes(null); return }
+    let cancelled = false
+    setRoutes(null)
+    setRouteError(false)
+    fetchRouteSet(origin, to.coord, added.map((s) => s.coord))
+      .then((set) => { if (!cancelled) { setRoutes(set); setRouteError(Object.values(set).some((r) => r.fallback)) } })
+    return () => { cancelled = true }
+  }, [to, origin[0], origin[1], added]) // eslint-disable-line react-hooks/exhaustive-deps
 
-    const interval = setInterval(() => {
-      setRoutingProgress(prev => {
-        const newProgress = Math.min(100, prev + 10)
-        if (newProgress === 100) {
-          setShowCompletion(true)
-        }
-        return newProgress
+  // ---------- search (debounced) ----------
+  useEffect(() => {
+    if (phase !== 'search') return
+    const q = query.trim()
+    if (q.length < 2) { setResults([]); setSearching(false); return }
+    setSearching(true)
+    const t = setTimeout(() => {
+      searchPlaces(q, me.coord).then((r) => { setResults(r); setSearchFailed(false); setSearching(false) }).catch(() => { setResults([]); setSearchFailed(true); setSearching(false) })
+    }, 300)
+    return () => clearTimeout(t)
+  }, [query, phase, me.coord])
+
+  // ---------- suggested stops near the selected route ----------
+  const ideas = useMemo(() => {
+    if (!route || route.coords.length < 2 || route.fallback) return []
+    const list = STOP_IDEAS[selected] || []
+    return list.map((idea, i) => {
+      const existing = added.find((a) => a.id === idea.id)
+      if (existing) return existing
+      const at = route.meters * ((i + 1) / (list.length + 1))
+      return { ...idea, coord: offsetFrom(route.coords, route.cum, at, i % 2 ? -70 : 70) }
+    })
+  }, [route, selected, added])
+
+  // ---------- walking ----------
+  const walk = useWalk(route, { active: phase === 'walking', mode: walkMode, speed, paused: Boolean(stopMoment) && walkMode === 'demo' })
+
+  // Where each added stop sits along the route (meters from the start)
+  const stopsAlong = useMemo(() => (route ? added.map((s) => ({ ...s, at: nearestOnLine(route.coords, route.cum, s.coord).along })).sort((a, b) => a.at - b.at) : []), [route, added])
+  const nextStop = phase === 'walking' && walk ? stopsAlong.find((s) => !visited.includes(s.id) && s.at > walk.along - 12) : null
+  const toNextStop = nextStop && walk ? Math.max(0, nextStop.at - walk.along) : null
+
+  useEffect(() => {
+    if (phase !== 'walking' || !walk || !route || stopMoment) return
+    // Reached a stop: celebrate, give tokens, then carry on
+    const reached = stopsAlong.find((s) => !visited.includes(s.id) && walk.along >= s.at - 12)
+    if (reached) {
+      setVisited((v) => [...v, reached.id])
+      setStopMoment(reached)
+      onEarn?.({ label: reached.label, amount: reached.tokens, kind: 'stop' })
+      navigator.vibrate?.([30, 60, 30])
+      return
+    }
+    // Coming up: a light buzz once per stop
+    if (nextStop && toNextStop <= 120 && !approachBuzzed.includes(nextStop.id)) {
+      setApproachBuzzed((b) => [...b, nextStop.id])
+      navigator.vibrate?.(15)
+    }
+    if (walk.arrived) finishWalk()
+  }, [walk?.along, phase, stopMoment]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const finishWalk = () => {
+    const stopsDone = added.filter((s) => visited.includes(s.id))
+    const tokens = 10 + stopsDone.reduce((n, s) => n + s.tokens, 0)
+    onEarn?.({ label: `Walk to ${to?.name}`, amount: 10, kind: 'walk' })
+    const step = Math.max(1, Math.ceil(route.coords.length / 40))
+    onWalkComplete?.({
+      id: `walk-${Date.now()}`, at: Date.now(), date: localISO(new Date()),
+      from: originName, to: to?.name, fromCoord: from?.coord || null, toCoord: to?.coord,
+      meters: route.meters, seconds: route.seconds, style: selected, color: ROUTE_STYLES[selected]?.color,
+      stops: stopsDone.map((s) => ({ label: s.label, kind: s.kind, tokens: s.tokens })), tokens,
+      points: route.coords.filter((_, i) => i % step === 0 || i === route.coords.length - 1),
+    })
+    setPhase('arrived'); setDetent('medium')
+  }
+
+  // Hide the tab bar while walking (it lives outside this component)
+  useEffect(() => {
+    document.body.classList.toggle('hp-walking', phase === 'walking' || phase === 'arrived')
+    return () => document.body.classList.remove('hp-walking')
+  }, [phase])
+
+  // ---------- actions ----------
+  const locateMe = () => {
+    if (!navigator.geolocation) { showToast('Location isn’t available here'); return }
+    setLocating(true)
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setLocating(false)
+        const c = [pos.coords.longitude, pos.coords.latitude]
+        if (nearSanJose(c)) setMe({ coord: c, real: true })
+        else { setMe({ coord: DEMO_LOCATION.coord, real: false }); showToast('Outside San José, so using a downtown demo spot') }
+        setCamNonce((n) => n + 1)
+      },
+      () => { setLocating(false); showToast('Location is off, using a downtown demo spot'); setCamNonce((n) => n + 1) },
+      { enableHighAccuracy: true, timeout: 8000 }
+    )
+  }
+
+  const openSearch = (which = 'to') => {
+    setSearchFor(which)
+    setQuery('')
+    setResults([])
+    setPhase('search')
+    setDetent('tall')
+  }
+
+  const choosePlace = (place, which = searchFor) => {
+    if (!place.isMe) addRecent({ name: place.name, subtitle: place.subtitle, coord: place.coord, kind: place.kind })
+    if (which === 'from') setFrom(place.isMe ? null : place)
+    else setTo(place)
+    setAdded([])
+    setOpenStop(null)
+    setPhase('preview')
+    setDetent('medium')
+  }
+
+  const closeTrip = () => {
+    setTo(null); setFrom(null); setRoutes(null); setAdded([]); setOpenStop(null); setVisited([]); setSaved(false); setStopMoment(null)
+    setPhase('explore'); setDetent('medium'); setCamNonce((n) => n + 1)
+  }
+
+  const startWalk = () => {
+    if (!route) return
+    const nearStart = me.real && distance(me.coord, route.coords[0]) < 150
+    setWalkMode(nearStart ? 'gps' : 'demo')
+    setVisited([])
+    setApproachBuzzed([])
+    setStopMoment(null)
+    setFollowing(true)
+    setOpenStop(null)
+    setPhase('walking')
+  }
+
+  const toggleStop = (idea) => {
+    setOpenStop(null)
+    setAdded((list) => (list.some((s) => s.id === idea.id) ? list.filter((s) => s.id !== idea.id) : [...list, idea]))
+  }
+
+  const shareWalk = async () => {
+    const text = phase === 'walking' && walk
+      ? `I'm walking to ${to?.name} with Stroll. I should get there around ${clock(walk.secondsLeft)}.`
+      : `Walk with me to ${to?.name} on Stroll (${route ? formatMinutes(route.seconds) : ''}).`
+    try {
+      if (navigator.share) await navigator.share({ title: 'Stroll', text })
+      else { await navigator.clipboard.writeText(text); showToast('Copied, ready to paste') }
+    } catch { /* share sheet dismissed */ }
+  }
+
+  const saveWalk = () => {
+    if (!route || saved) return
+    onSaveRoute?.({
+      name: `${originName} to ${to?.name}`,
+      fromName: from ? originName : null,
+      fromCoord: from?.coord || null,
+      toName: to?.name,
+      toCoord: to?.coord,
+      color: style.color,
+      distance: formatDistance(route.meters),
+      duration: formatMinutes(route.seconds),
+      safetyScore: 90,
+      peopleWalking: 8 + ROUTE_ORDER.indexOf(selected) * 3,
+    })
+    setSaved(true)
+    showToast('Saved to your profile')
+  }
+
+  // ---------- map props ----------
+  const mapRoutes = useMemo(() => {
+    if (!routes) return []
+    const types = phase === 'walking' || phase === 'arrived' ? [selected] : ROUTE_ORDER
+    return types.map((t) => ({ id: t, coords: routes[t].coords, color: ROUTE_STYLES[t].color, active: t === selected }))
+  }, [routes, selected, phase])
+
+  const markers = useMemo(() => {
+    const list = []
+    const walkingNow = phase === 'walking' && walk
+    list.push({ id: 'me', coord: walkingNow ? walk.position : me.coord, html: dotHtml(walkingNow), rotate: walkingNow ? walk.bearing : null, z: 5, label: 'You' })
+    if (to && (phase === 'preview' || phase === 'walking' || phase === 'arrived')) {
+      list.push({ id: 'to', coord: to.coord, html: pinHtml(TINT, !to.kind || to.kind === 'pin' ? 'flag' : to.kind), anchor: 'bottom', z: 4, label: to.name })
+      if (from && !walkingNow) list.push({ id: 'from', coord: from.coord, html: startHtml(style.color), z: 3, label: from.name })
+    }
+    if (phase === 'preview' && route) {
+      ideas.forEach((s) => {
+        const isAdded = added.some((a) => a.id === s.id)
+        list.push({ id: `stop-${s.id}`, coord: s.coord, html: stopHtml(s.kind, style.color, isAdded), z: 2, label: `${s.label}${isAdded ? ', added' : ''}`, onClick: () => setOpenStop(s) })
       })
-    }, 1500)
-
-    return () => clearInterval(interval)
-  }, [isRouting, routingProgress])
-
-  // Handle click to advance route by 15%
-  const handleRouteClick = () => {
-    if (isRouting && routingProgress < 100) {
-      setRoutingProgress(prev => {
-        const newProgress = Math.min(100, prev + 15)
-        if (newProgress === 100) {
-          setShowCompletion(true)
-        }
-        return newProgress
+      ;[0.3, 0.56, 0.8].forEach((f, i) => {
+        list.push({ id: `nb-${i}`, coord: pointAt(route.coords, route.cum, route.meters * f).point, html: avatarHtml(AVATARS[i]), z: 1, label: 'Neighbor walking' })
       })
     }
-  }
-
-  // Handle modal dragging
-  useEffect(() => {
-    if (!isDragging) return
-
-    const handleMouseMove = (e) => {
-      const diff = dragStart - e.clientY
-      const newHeight = Math.max(300, Math.min(700, 480 + diff))
-      setModalHeight(newHeight)
+    if ((phase === 'walking' || phase === 'arrived') && route) {
+      added.forEach((s) => list.push({ id: `stop-${s.id}`, coord: s.coord, html: stopHtml(s.kind, style.color, true), z: 2, label: s.label }))
     }
+    return list
+  }, [phase, walk?.position?.[0], walk?.position?.[1], walk?.bearing, me, from, to, route, ideas, added, style.color]) // eslint-disable-line react-hooks/exhaustive-deps
 
-    const handleTouchMove = (e) => {
-      const diff = dragStart - e.touches[0].clientY
-      const newHeight = Math.max(300, Math.min(700, 480 + diff))
-      setModalHeight(newHeight)
+  const camera = useMemo(() => {
+    if (phase === 'walking' && walk && following) {
+      return { kind: 'follow', key: `w-${walk.along.toFixed(1)}-${following}`, center: walk.position, bearing: walk.bearing, pitch: 50, zoom: 17.3, padding: { top: 170, bottom: 230 }, duration: walkMode === 'demo' ? 0 : 900 }
     }
-
-    const handleEnd = () => {
-      setIsDragging(false)
-      if (modalHeight > 600) {
-        setIsModalExpanded(true)
-      }
+    if ((phase === 'preview' || phase === 'arrived') && route) {
+      const pts = [...route.coords, ...(phase === 'preview' ? ideas.map((s) => s.coord) : [])]
+      return { kind: 'fit', key: `fit-${phase}-${selected}-${route.meters.toFixed(0)}-${ideas.length}-${camNonce}`, coords: pts, padding: { top: 64, bottom: DETENTS.medium + 28, left: 40, right: 72 } }
     }
+    if (phase === 'explore') return { kind: 'center', key: `me-${camNonce}-${me.coord.join()}`, center: me.coord, zoom: 15.2, padding: { bottom: 200 } }
+    return null
+  }, [phase, walk?.along, following, route, ideas, selected, me.coord, camNonce, walkMode]) // eslint-disable-line react-hooks/exhaustive-deps
 
-    document.addEventListener('mousemove', handleMouseMove)
-    document.addEventListener('touchmove', handleTouchMove)
-    document.addEventListener('mouseup', handleEnd)
-    document.addEventListener('touchend', handleEnd)
-
-    return () => {
-      document.removeEventListener('mousemove', handleMouseMove)
-      document.removeEventListener('touchmove', handleTouchMove)
-      document.removeEventListener('mouseup', handleEnd)
-      document.removeEventListener('touchend', handleEnd)
-    }
-  }, [isDragging, dragStart, modalHeight])
-
-  // Get current route data based on selected route type
-  const currentRouteData = getRouteData(startLocation, destination, selectedRouteType)
-  const currentMapImage = currentRouteData.img
-
-  // Get people count based on route type
-  const getPeopleCount = () => {
-    if (selectedRouteType === 'shortest') return 12
-    if (selectedRouteType === 'lively') return 15
-    if (selectedRouteType === 'scenic') return 7
-    return 12
-  }
-
-  // Route type options
-  const routeTypes = [
-    { type: 'shortest', name: 'Shortest', color: 'rgb(92,149,254)', description: 'Quick route' },
-    { type: 'lively', name: 'Lively', color: '#FFB933', description: 'Popular routes with shops & cafes' },
-    { type: 'scenic', name: 'Scenic', color: 'rgb(152,122,227)', description: 'Parks, nature trails, scenic views' },
-  ]
-
-  const selectedType = routeTypes.find(t => t.type === selectedRouteType)
-
-  // Show WalkView if active
-  if (activeWalk) {
-    return (
-      <WalkView
-        path={activeWalk}
-        onClose={() => {
-          setActiveWalk(null)
-        }}
-      />
-    )
-  }
-
-  // Show congratulations screen if route is completed
-  if (isRouting && routingProgress === 100) {
-    return (
-      <div style={{ display: 'flex', flexDirection: 'column', height: '100%', width: '100%', position: 'relative', overflow: 'hidden', background: '#FAF8FF' }}>
-        <img
-          src={currentMapImage}
-          alt="Route map"
-          style={{
-            position: 'absolute',
-            inset: 0,
-            width: '100%',
-            height: '100%',
-            objectFit: 'cover',
-            filter: 'brightness(0.8) contrast(0.9)',
-            zIndex: 1,
-          }}
-        />
-        <div style={{
-          position: 'absolute',
-          inset: 0,
-          background: 'rgba(0, 0, 0, 0.5)',
-          zIndex: 10,
-        }} />
-        <div style={{
-          position: 'absolute',
-          top: '50%',
-          left: '50%',
-          transform: 'translate(-50%, -50%)',
-          background: 'white',
-          borderRadius: 24,
-          padding: '40px 28px',
-          textAlign: 'center',
-          boxShadow: '0 20px 60px rgba(0, 0, 0, 0.3)',
-          zIndex: 20,
-          maxWidth: '340px',
-          width: '90%',
-        }}>
-          <div style={{ fontSize: 56, marginBottom: 20, lineHeight: 1 }}>🎉</div>
-          <div style={{ fontSize: 32, fontWeight: 800, color: '#1D1D1D', marginBottom: 8 }}>
-            Congratulations!
-          </div>
-          <div style={{ fontSize: 18, fontWeight: 700, color: 'rgb(255, 77, 158)', marginBottom: 24 }}>
-            You earned 5 points
-          </div>
-
-          <div style={{ fontSize: 14, fontWeight: 700, color: '#777777', marginBottom: 12, textAlign: 'left' }}>
-            Free Coffee at Joe's Coffee
-          </div>
-
-          <div style={{
-            width: '100%',
-            height: 8,
-            background: '#EDD7F0',
-            borderRadius: 4,
-            overflow: 'hidden',
-            marginBottom: 12,
-          }}>
-            <div style={{
-              width: '20%',
-              height: '100%',
-              background: 'rgb(255, 77, 158)',
-              transition: 'width 0.3s',
-            }} />
-          </div>
-
-          <div style={{ fontSize: 12, color: '#777777', marginBottom: 24, lineHeight: 1.5 }}>
-            You have collected <strong>20 out of 100 points</strong> toward a free coffee
-          </div>
-
-          <button
-            onClick={() => {
-              setIsRouting(false)
-              setRoutingProgress(0)
-              setShowCompletion(false)
-            }}
-            style={{
-              width: '100%',
-              padding: '14px',
-              background: 'rgb(255, 77, 158)',
-              border: 'none',
-              borderRadius: 24,
-              color: 'white',
-              fontSize: 16,
-              fontWeight: 700,
-              cursor: 'pointer',
-              transition: 'all 0.2s',
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.transform = 'scale(1.02)'
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.transform = 'scale(1)'
-            }}
-          >
-            Collect
-          </button>
-        </div>
-      </div>
-    )
-  }
-
-  // Show routing screen if in progress
-  if (isRouting) {
-    return (
-      <div style={{ display: 'flex', flexDirection: 'column', height: '100%', width: '100%', position: 'relative', overflow: 'hidden' }}>
-        {/* Map with overlay */}
-        <div style={{ flex: 1, width: '100%', position: 'relative', overflow: 'hidden', cursor: 'pointer' }} onClick={handleRouteClick}>
-          <img
-            src={currentMapImage}
-            alt="Route map"
-            style={{
-              width: '100%',
-              height: '100%',
-              objectFit: 'cover',
-              backgroundColor: '#F5F5F5',
-              filter: 'brightness(1.1) contrast(1.05)',
-              pointerEvents: 'none',
-            }}
-          />
-          {/* Progress overlay */}
-          <div style={{
-            position: 'absolute',
-            top: '20px',
-            left: '20px',
-            right: '20px',
-            background: 'rgba(255, 255, 255, 0.95)',
-            borderRadius: 12,
-            padding: '14px',
-            backdropFilter: 'blur(10px)',
-            zIndex: 20,
-          }}>
-            <div style={{ fontSize: 12, color: C.muted, marginBottom: 6 }}>
-              {routingProgress}% along route
-            </div>
-            <div style={{
-              width: '100%',
-              height: 6,
-              background: C.border,
-              borderRadius: 3,
-              overflow: 'hidden',
-            }}>
-              <div style={{
-                width: `${routingProgress}%`,
-                height: '100%',
-                background: selectedType.color,
-                transition: 'width 0.3s',
-              }} />
-            </div>
-          </div>
-
-          {/* Confetti on completion */}
-          {showCompletion && (
-            <div style={{
-              position: 'absolute',
-              top: '50%',
-              left: '50%',
-              transform: 'translate(-50%, -50%)',
-              zIndex: 100,
-            }}>
-              <img src={confettiSvg} style={{ width: 200, height: 200 }} alt="Confetti" />
-            </div>
-          )}
-
-          {/* Help Dialog */}
-          {showHelp && (
-            <div style={{
-              position: 'absolute',
-              inset: 0,
-              background: 'rgba(0, 0, 0, 0.4)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              zIndex: 200,
-            }} onClick={() => setShowHelp(false)}>
-              <div style={{
-                background: C.card,
-                borderRadius: 24,
-                padding: '32px 24px',
-                maxWidth: '320px',
-                textAlign: 'center',
-                boxShadow: '0 20px 60px rgba(0, 0, 0, 0.3)',
-                position: 'relative',
-              }} onClick={(e) => e.stopPropagation()}>
-                <button
-                  onClick={() => setShowHelp(false)}
-                  style={{
-                    position: 'absolute',
-                    top: 16,
-                    right: 16,
-                    background: 'none',
-                    border: 'none',
-                    fontSize: 24,
-                    color: C.muted,
-                    cursor: 'pointer',
-                    padding: 0,
-                    width: 24,
-                    height: 24,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    transition: 'color 0.2s',
-                  }}
-                  onMouseEnter={(e) => e.target.style.color = C.text}
-                  onMouseLeave={(e) => e.target.style.color = C.muted}
-                >
-                  ✕
-                </button>
-                <div style={{ fontSize: 18, fontWeight: 700, color: C.text, marginBottom: 12 }}>
-                  Help Me
-                </div>
-                <div style={{ fontSize: 14, color: C.muted, marginBottom: 24, lineHeight: '1.5' }}>
-                  Let nearby neighbors walking along your route know that you may need assistance or would like them to look out for you.
-                </div>
-                <button
-                  onClick={() => setShowHelp(false)}
-                  style={{
-                    width: '100%',
-                    padding: '12px',
-                    background: 'rgb(255, 77, 158)',
-                    border: 'none',
-                    borderRadius: 20,
-                    cursor: 'pointer',
-                    fontSize: 14,
-                    fontWeight: 600,
-                    color: 'white',
-                  }}
-                >
-                  Notify neighbors
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* Share Dialog */}
-          {showShare && (
-            <div style={{
-              position: 'absolute',
-              inset: 0,
-              background: 'rgba(0, 0, 0, 0.4)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              zIndex: 200,
-            }} onClick={() => setShowShare(false)}>
-              <div style={{
-                background: C.card,
-                borderRadius: 24,
-                padding: '32px 24px',
-                maxWidth: '320px',
-                textAlign: 'center',
-                boxShadow: '0 20px 60px rgba(0, 0, 0, 0.3)',
-                position: 'relative',
-              }} onClick={(e) => e.stopPropagation()}>
-                <button
-                  onClick={() => setShowShare(false)}
-                  style={{
-                    position: 'absolute',
-                    top: 16,
-                    right: 16,
-                    background: 'none',
-                    border: 'none',
-                    fontSize: 24,
-                    color: C.muted,
-                    cursor: 'pointer',
-                    padding: 0,
-                    width: 24,
-                    height: 24,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    transition: 'color 0.2s',
-                  }}
-                  onMouseEnter={(e) => e.target.style.color = C.text}
-                  onMouseLeave={(e) => e.target.style.color = C.muted}
-                >
-                  ✕
-                </button>
-                <div style={{ fontSize: 18, fontWeight: 700, color: C.text, marginBottom: 12 }}>
-                  Share Your Location
-                </div>
-                <div style={{ fontSize: 14, color: C.muted, marginBottom: 24, lineHeight: '1.5' }}>
-                  Share your live location with someone in your contact list.
-                </div>
-                <button
-                  onClick={() => setShowShare(false)}
-                  style={{
-                    width: '100%',
-                    padding: '12px',
-                    background: 'rgb(255, 77, 158)',
-                    border: 'none',
-                    borderRadius: 20,
-                    cursor: 'pointer',
-                    fontSize: 14,
-                    fontWeight: 600,
-                    color: 'white',
-                  }}
-                >
-                  Share with contact
-                </button>
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Controls */}
-        <div style={{
-          padding: '12px 16px 120px 16px',
-          background: C.card,
-          borderTop: `1px solid ${C.border}`,
-          display: 'flex',
-          gap: 12,
-          zIndex: 20,
-          justifyContent: 'space-between',
-          alignItems: 'center',
-        }}>
-          <button
-            onClick={() => {
-              setIsRouting(false)
-              setRoutingProgress(0)
-              setShowCompletion(false)
-            }}
-            style={{
-              padding: '10px 16px',
-              background: C.card,
-              border: `1px solid ${C.border}`,
-              borderRadius: 20,
-              cursor: 'pointer',
-              fontSize: 14,
-              fontWeight: 600,
-              color: colors.error,
-              transition: 'all 0.2s',
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.background = C.bg
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.background = C.card
-            }}
-          >
-            End Route
-          </button>
-
-          <div style={{ display: 'flex', gap: 12 }}>
-            <button
-              onClick={() => setShowHelp(true)}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: 8,
-                padding: '10px 16px',
-                background: C.card,
-                border: `1px solid ${C.border}`,
-                borderRadius: 20,
-                cursor: 'pointer',
-                fontSize: 14,
-                fontWeight: 600,
-                color: C.text,
-                transition: 'all 0.2s',
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.background = C.bg
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.background = C.card
-              }}
-            >
-              <HelpIcon />
-              Help
-            </button>
-
-            <button
-              onClick={() => setShowShare(true)}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: 8,
-                padding: '10px 16px',
-                background: C.card,
-                border: `1px solid ${C.border}`,
-                borderRadius: 20,
-                cursor: 'pointer',
-                fontSize: 14,
-                fontWeight: 600,
-                color: C.text,
-                transition: 'all 0.2s',
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.background = C.bg
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.background = C.card
-              }}
-            >
-              <ShareIcon />
-              Share
-            </button>
-          </div>
-        </div>
-      </div>
-    )
-  }
-
-  const isLocationsSelected = startLocation && destination
+  // ---------- render ----------
+  const recents = getRecents()
+  const isAdded = (s) => added.some((a) => a.id === s.id)
 
   return (
-    <div style={{
-      display: 'flex',
-      flexDirection: 'column',
-      height: '100%',
-      width: '100%',
-      position: 'relative',
-      overflow: 'hidden',
-    }}>
-      {/* Map Container */}
-      <div style={{
-        flex: 1,
-        width: '100%',
-        position: 'relative',
-        overflow: 'hidden',
-        backgroundColor: '#F5F5F5',
-      }}>
-        {/* Layer 1: Map Base */}
-        <div
-          onClick={() => isModalExpanded && setIsModalExpanded(false)}
-          style={{
-            position: 'absolute',
-            inset: 0,
-            zIndex: 1,
-            cursor: 'pointer',
-          }}>
-          <img
-            src={!startLocation || !destination ? defaultMapImg : currentMapImage}
-            alt="Route map"
-            style={{
-              width: '100%',
-              height: '100%',
-              objectFit: 'cover',
-              backgroundColor: '#F5F5F5',
-              filter: 'brightness(1.1) contrast(1.05)',
-              display: 'block',
-            }}
-          />
+    <div style={{ position: 'relative', height: '100%', width: '100%', overflow: 'hidden', background: theme === 'night' ? '#1C1C1E' : '#ECECEC' }}>
+      <Suspense fallback={null}>
+        <MapCanvas
+          theme={theme}
+          routes={mapRoutes}
+          walked={phase === 'walking' ? walk?.walked : null}
+          markers={markers}
+          camera={camera}
+          onRouteClick={(id) => phase === 'preview' && setSelected(id)}
+          onMapClick={() => { setOpenStop(null); if (phase === 'preview' && detent === 'tall') setDetent('medium') }}
+          onUserMove={() => phase === 'walking' && setFollowing(false)}
+        />
+      </Suspense>
+
+      {/* ---------- floating controls ---------- */}
+      {phase !== 'walking' && (
+        <div style={{ position: 'absolute', top: 16, right: 16, zIndex: 20, display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <GlassButton icon={me.real ? 'locateFill' : 'locate'} label={locating ? 'Finding you' : 'Show my location'} active={me.real} onClick={locateMe} />
+          <GlassButton icon={theme === 'night' ? 'sun' : 'moon'} label={theme === 'night' ? 'Day map' : 'Night map'} onClick={() => setTheme((t) => (t === 'night' ? 'day' : 'night'))} />
         </div>
+      )}
+      {phase === 'explore' && !me.real && (
+        <button className="glass hp-press" onClick={locateMe} aria-label="You're at the demo spot, San José State. Use my real location"
+          style={{ position: 'absolute', top: 16, left: 52, zIndex: 20, borderRadius: 999, minHeight: 44, padding: '0 14px', border: 'none', fontSize: 13, color: 'var(--label)', display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer' }}>
+          <Icon name="walk" size={15} color={TINT} /> Demo spot · <span style={{ color: colors.textPink, fontWeight: 600 }}>Use my location</span>
+        </button>
+      )}
 
-        {/* Layer 2: Route Stop Buttons - Positioned over existing attraction stamps */}
-        {isLocationsSelected && routeStops[selectedRouteType] && (
-          <div
-            style={{
-              position: 'absolute',
-              inset: '0 0 320px 0',
-              zIndex: 8,
-              pointerEvents: 'none',
-              overflow: 'hidden',
-            }}>
-            {routeStops[selectedRouteType].map((stop) => (
-              <button
-                key={stop.id}
-                onClick={() => {
-                  setSelectedMapPin(stop)
-                }}
-                style={{
-                  position: 'absolute',
-                  left: `${stop.x}%`,
-                  top: `${stop.y}%`,
-                  transform: 'translate(-50%, -50%)',
-                  pointerEvents: 'auto',
-                  background: 'white',
-                  border: `3px solid ${routeStyles[selectedRouteType].color}`,
-                  borderRadius: '50%',
-                  width: '52px',
-                  height: '52px',
-                  fontSize: '28px',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  padding: 0,
-                  zIndex: 8,
-                  boxShadow: '0 6px 18px rgba(0, 0, 0, 0.14)',
-                  transition: 'transform 0.2s, box-shadow 0.2s',
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.transform = 'translate(-50%, -50%) scale(1.1)'
-                  e.currentTarget.style.boxShadow = '0 8px 24px rgba(0, 0, 0, 0.2)'
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.transform = 'translate(-50%, -50%) scale(1)'
-                  e.currentTarget.style.boxShadow = '0 6px 18px rgba(0, 0, 0, 0.14)'
-                }}
-              >
-                {stop.emoji}
-              </button>
-            ))}
+      {/* ---------- stop card ---------- */}
+      {openStop && phase === 'preview' && (
+        <div className="glass" role="dialog" aria-label={openStop.label}
+          style={{ position: 'absolute', left: 16, right: 16, top: 16, zIndex: 25, borderRadius: 22, padding: 14, display: 'flex', gap: 12, alignItems: 'center', animation: 'hpDrop .35s cubic-bezier(.2,.9,.25,1.1)' }}>
+          <span style={{ width: 44, height: 44, borderRadius: 999, background: style.color, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><Icon name={openStop.kind} size={22} /></span>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div style={{ fontSize: 17, fontWeight: 600 }}>{openStop.label}</div>
+            <div style={{ fontSize: 13, color: LABEL2 }}>{openStop.description} +{openStop.tokens} tokens</div>
           </div>
-        )}
+          <button onClick={() => toggleStop(openStop)} className="hp-press"
+            style={{ height: 36, padding: '0 14px', borderRadius: 999, border: 'none', fontSize: 15, fontWeight: 600, cursor: 'pointer', background: isAdded(openStop) ? 'var(--fill-strong)' : TINT, color: isAdded(openStop) ? 'var(--label)' : '#fff', flexShrink: 0 }}>
+            {isAdded(openStop) ? 'Remove' : 'Add stop'}
+          </button>
+        </div>
+      )}
 
-        {/* Layer 3: Pin Popup */}
-        {selectedMapPin && (
-          <div style={{
-            position: 'absolute',
-            top: '20px',
-            left: '16px',
-            right: '16px',
-            background: C.card,
-            borderRadius: 18,
-            padding: '18px',
-            boxShadow: '0 8px 28px rgba(0,0,0,0.16)',
-            zIndex: 40,
-            border: `2px solid ${C.border}`,
-            animation: 'slideDown 0.3s ease-out',
-          }}>
-            <style>{`
-              @keyframes slideDown {
-                from {
-                  transform: translateY(-20px);
-                  opacity: 0;
-                }
-                to {
-                  transform: translateY(0);
-                  opacity: 1;
-                }
-              }
-            `}</style>
-            <div style={{ display: 'flex', alignItems: 'flex-start', gap: 14 }}>
-              <div style={{
-                fontSize: 32,
-                lineHeight: '1',
-                minWidth: '32px',
-              }}>
-                {selectedMapPin.icon}
-              </div>
-              <div style={{ flex: 1 }}>
-                <div style={{ fontSize: 16, fontWeight: 700, color: C.text, marginBottom: 6 }}>
-                  {selectedMapPin.label}
-                </div>
-                <div style={{ fontSize: 13, color: C.muted, marginBottom: 8, lineHeight: '1.4' }}>
-                  {selectedMapPin.description}
-                </div>
-                <div style={{ fontSize: 13, color: C.accent, fontWeight: 700, marginBottom: 4 }}>
-                  {selectedMapPin.reward}
-                </div>
-                <div style={{ fontSize: 12, color: C.muted }}>
-                  {selectedMapPin.hours}
-                </div>
-              </div>
-              <button
-                onClick={() => setSelectedMapPin(null)}
-                style={{
-                  background: 'none',
-                  border: 'none',
-                  cursor: 'pointer',
-                  fontSize: 24,
-                  color: C.muted,
-                  padding: '0 4px',
-                  marginTop: -2,
-                  transition: 'color 0.2s',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-                onMouseEnter={(e) => e.target.style.color = C.text}
-                onMouseLeave={(e) => e.target.style.color = C.muted}
-              >
-                ✕
-              </button>
+      {/* ---------- walking HUD ---------- */}
+      {phase === 'walking' && walk && (
+        <>
+          <div className="glass" role="status" aria-live="polite"
+            style={{ position: 'absolute', top: 14, left: 12, right: 12, zIndex: 25, borderRadius: 24, padding: '14px 16px', display: 'flex', alignItems: 'center', gap: 14 }}>
+            <span style={{ width: 50, height: 50, borderRadius: 14, background: style.color, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              <Icon name={stepIcon(walk.next)} size={28} stroke={2.4} />
+            </span>
+            <div style={{ minWidth: 0 }}>
+              <div style={{ fontSize: 28, fontWeight: 700, letterSpacing: -0.3, lineHeight: 1.1 }}>{formatDistance(walk.toNext)}</div>
+              <div style={{ fontSize: 17, fontWeight: 500, color: 'var(--label)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{walk.next?.text}</div>
             </div>
           </div>
-        )}
-      </div>
+          {walk.offRoute && (
+            <div className="glass" style={{ position: 'absolute', top: 106, left: 12, right: 12, zIndex: 25, borderRadius: 999, padding: '8px 14px', fontSize: 15, textAlign: 'center' }}>You’re off the route. Head back to the line.</div>
+          )}
 
-      {/* Bottom Sheet Modal - Appears when picker is open or locations are selected */}
-      {(isLocationPickerOpen || isLocationsSelected) && (
-        <>
-          {/* Bottom Sheet */}
-          <div
-            onClick={() => !isModalExpanded && setIsModalExpanded(true)}
-            style={{
-              position: 'absolute',
-              bottom: 0,
-              left: 0,
-              right: 0,
-              background: C.card,
-              borderTopLeftRadius: 24,
-              borderTopRightRadius: 24,
-              padding: '20px 16px 100px 16px',
-              boxShadow: '0 -4px 16px rgba(0,0,0,0.12)',
-              maxHeight: '90vh',
-              overflowY: 'auto',
-              overflowX: 'hidden',
-              zIndex: 50,
-              animation: 'slideUp 0.3s ease-out',
-              transition: 'all 0.3s ease',
-              cursor: 'default',
-            }}
-          >
-            <style>{`
-              @keyframes slideUp {
-                from {
-                  transform: translateY(100%);
-                }
-                to {
-                  transform: translateY(0);
-                }
-              }
-              @keyframes fadeIn {
-                from {
-                  opacity: 0;
-                }
-                to {
-                  opacity: 1;
-                }
-              }
-            `}</style>
-
-            {/* Drag Handle */}
-            <div
-              onMouseDown={(e) => {
-                setIsDragging(true)
-                setDragStart(e.clientY)
-              }}
-              onTouchStart={(e) => {
-                setIsDragging(true)
-                setDragStart(e.touches[0].clientY)
-              }}
-              style={{
-                width: 40,
-                height: 4,
-                background: C.border,
-                borderRadius: 2,
-                margin: '0 auto 16px',
-                transition: 'margin 0.3s ease',
-                cursor: 'grab',
-              }} />
-
-            {/* Collapsed Preview */}
-            {!isModalExpanded && (
-              <div style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 8,
-                marginTop: '-8px',
-              }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <StartingPointPinIcon />
-                  <span style={{ fontSize: 14, color: startLocation ? C.text : C.muted }}>
-                    {startLocation || 'Where?'}
-                  </span>
+          {nextStop && toNextStop <= 120 && !stopMoment && (
+            <div className="glass" role="status" aria-live="polite"
+              style={{ position: 'absolute', top: walk.offRoute ? 152 : 106, left: 12, right: 68, zIndex: 25, borderRadius: 20, padding: '9px 12px', display: 'flex', alignItems: 'center', gap: 10, animation: 'hpDrop .3s ease-out' }}>
+              <span style={{ width: 34, height: 34, borderRadius: 999, background: style.color, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><Icon name={nextStop.kind} size={18} /></span>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ fontSize: 15, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  {toNextStop <= 40 ? `${nextStop.label} is just ahead` : `${nextStop.label} · ${formatDistance(toNextStop)} ahead`}
                 </div>
-                <div style={{ fontSize: 12, color: C.muted }}>→</div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <DestinationPinIcon />
-                  <span style={{ fontSize: 14, color: destination ? C.text : C.muted }}>
-                    {destination || 'Destination'}
-                  </span>
+                <div style={{ height: 4, borderRadius: 999, background: 'rgba(118,118,128,0.18)', marginTop: 5, overflow: 'hidden' }}>
+                  <div style={{ height: '100%', width: `${Math.min(100, (1 - toNextStop / 120) * 100)}%`, background: style.color, borderRadius: 999, transition: 'width 300ms linear' }} />
                 </div>
               </div>
-            )}
+              <span style={{ fontSize: 13, fontWeight: 700, color: colors.textPink, flexShrink: 0 }}>+{nextStop.tokens}</span>
+            </div>
+          )}
 
-            {/* Main Content - Only show when expanded */}
-            {isModalExpanded && (
-              <>
-                {/* Location Picker Section - Show when picker is open and locations not yet selected */}
-                {isLocationPickerOpen && (
-                  <div style={{ marginBottom: 20 }}>
-                    <div style={{ fontSize: 12, fontWeight: 700, color: C.muted, marginBottom: 12 }}>
-                      SELECT YOUR ROUTE
-                    </div>
-                    <RouteSelector
-                      startLocation={startLocation}
-                      onStartChange={(loc) => {
-                        setStartLocation(loc)
-                      }}
-                      startOptions={STARTING_POINTS}
-                      endLocation={destination}
-                      onEndChange={(loc) => {
-                        setDestination(loc)
-                      }}
-                      endOptions={DESTINATIONS}
-                    />
-                  </div>
-                )}
-
-
-                {/* Route Type Selection */}
-                {isLocationsSelected && (
-                  <>
-                    <div style={{ fontSize: 12, fontWeight: 700, color: C.muted, marginBottom: 10 }}>
-                      ROUTE TYPE
-                    </div>
-                    <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
-                      {routeTypes.map((route) => (
-                        <button
-                          key={route.type}
-                          onClick={() => setSelectedRouteType(route.type)}
-                          style={{
-                            flex: 1,
-                            padding: '10px 12px',
-                            background: C.card,
-                            color: selectedType.type === route.type ? 'rgb(255, 77, 158)' : C.text,
-                            border: `2px solid ${selectedType.type === route.type ? 'rgb(255, 77, 158)' : C.border}`,
-                            borderRadius: 12,
-                            fontSize: 12,
-                            fontWeight: 600,
-                            cursor: 'pointer',
-                            transition: 'all 0.2s',
-                          }}
-                        >
-                          {route.type}
-                        </button>
-                      ))}
-                    </div>
-
-                    {/* Route Details */}
-                    <div style={{
-                      background: C.bg,
-                      borderRadius: 12,
-                      padding: '12px',
-                      marginBottom: 16,
-                      border: `1px solid ${C.border}`,
-                    }}>
-                      <div style={{ fontSize: 11, color: C.muted, marginBottom: 6 }}>
-                        {currentRouteData.description}
-                      </div>
-                      <div style={{ display: 'flex', gap: 16, fontSize: 11, color: C.text, alignItems: 'center' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                          <ClockIcon />
-                          <span>{currentRouteData.duration} min walk</span>
-                        </div>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                          <DistanceIcon />
-                          <span>1.0 km</span>
-                        </div>
-                        <div style={{ display: 'flex', alignItems: 'center' }}>
-                          <span>{getPeopleCount()} neighbors on route</span>
-                        </div>
-                      </div>
-                      <div style={{ fontSize: 11, fontWeight: 700, color: 'rgb(29, 29, 29)', marginTop: 8, display: 'flex', alignItems: 'center', gap: 4 }}>
-                        <SafetyIcon />
-                        Safety: High
-                      </div>
-                    </div>
-
-                    {/* Start Route Button */}
-                    <button
-                      onClick={() => {
-                        setIsRouting(true)
-                        setRoutingProgress(0)
-                      }}
-                      style={{
-                        width: '100%',
-                        height: '32px',
-                        background: 'rgb(255, 77, 158)',
-                        color: 'white',
-                        border: 'none',
-                        borderRadius: 20,
-                        fontSize: 14,
-                        fontWeight: 700,
-                        cursor: 'pointer',
-                        transition: 'opacity 0.2s',
-                        marginBottom: 12,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                      }}
-                    >
-                      Start Route
-                    </button>
-                  </>
-                )}
-              </>
-            )}
+          <div style={{ position: 'absolute', right: 12, top: walk.offRoute ? 160 : 112, zIndex: 25, display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <GlassButton icon="share" label="Share my walk" onClick={shareWalk} />
+            <button className="glass hp-press" onClick={() => setSos(true)} aria-label="Safety options"
+              style={{ width: 48, height: 48, borderRadius: 999, background: '#FF3B30', color: '#fff', border: '2px solid var(--card)', boxShadow: '0 4px 14px rgba(255,59,48,0.4)', fontSize: 14, fontWeight: 800, padding: 0, cursor: 'pointer' }}>SOS</button>
+            {!following && <GlassButton icon="locateFill" label="Recenter" active onClick={() => setFollowing(true)} />}
           </div>
+
+          <div className="glass" style={{ position: 'absolute', left: 12, right: 12, bottom: 22, zIndex: 25, borderRadius: 30, padding: '14px 14px 14px 20px', display: 'flex', alignItems: 'center', gap: 12 }}>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ fontSize: 22, fontWeight: 700, letterSpacing: -0.2 }}>{clock(walk.secondsLeft)} <span style={{ fontSize: 15, fontWeight: 500, color: LABEL2 }}>arrival</span></div>
+              <div style={{ fontSize: 15, color: LABEL2 }}>{formatMinutes(walk.secondsLeft)} · {formatDistance(walk.remaining)}</div>
+              {walkMode === 'demo' && (
+                <button onClick={() => setSpeed((s) => (s === 20 ? 60 : s === 60 ? 5 : 20))} aria-label="Change demo speed"
+                  style={{ marginTop: 6, border: 'none', background: 'var(--fill)', borderRadius: 999, padding: '3px 10px', fontSize: 12, fontWeight: 600, color: 'var(--label)', cursor: 'pointer' }}>
+                  Demo walk · {speed}× speed
+                </button>
+              )}
+            </div>
+            <button onClick={() => { setPhase('preview'); setDetent('medium') }} className="hp-press"
+              style={{ height: 50, padding: '0 22px', borderRadius: 999, border: 'none', background: '#FF3B30', color: '#fff', fontSize: 17, fontWeight: 600, cursor: 'pointer' }}>End</button>
+          </div>
+          {stopMoment && (
+            <StopMoment key={stopMoment.id} stop={stopMoment} color={style.color} destination={to?.name} balance={tokenBalance}
+              onContinue={() => setStopMoment(null)} />
+          )}
         </>
+      )}
+
+      {/* ---------- SOS sheet ---------- */}
+      {sos && (
+        <div role="dialog" aria-label="Safety options" onClick={() => setSos(false)} style={{ position: 'absolute', inset: 0, zIndex: 60, background: 'rgba(0,0,0,0.35)', display: 'flex', alignItems: 'flex-end' }}>
+          <div onClick={(e) => e.stopPropagation()} style={{ width: '100%', background: 'var(--bg)', borderTopLeftRadius: 38, borderTopRightRadius: 38, padding: '10px 16px 34px', animation: 'hpUp .35s cubic-bezier(.2,.9,.25,1.05)' }}>
+            <div style={{ width: 36, height: 5, borderRadius: 3, background: 'var(--label-3)', margin: '0 auto 14px' }} />
+            <div style={{ fontSize: 22, fontWeight: 700, marginBottom: 4 }}>Need help?</div>
+            <div style={{ fontSize: 15, color: LABEL2, marginBottom: 16 }}>Your walk keeps going in the background.</div>
+            <div style={{ background: 'var(--card)', borderRadius: 14, overflow: 'hidden' }}>
+              <a href="tel:911" style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '0 16px', minHeight: 52, color: '#FF3B30', fontSize: 17, fontWeight: 600, textDecoration: 'none', boxShadow: `inset 0 -0.5px 0 ${SEP}` }}>
+                <Icon name="phone" size={20} /> Call 911
+              </a>
+              <button onClick={() => { setSos(false); shareWalk() }} style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 12, padding: '0 16px', minHeight: 52, background: 'none', border: 'none', fontSize: 17, color: 'var(--label)', cursor: 'pointer', transform: 'none' }}>
+                <Icon name="share" size={20} color={TINT} /> Send my route and arrival time
+              </button>
+              {contact?.phone && (
+                <a href={`sms:${contact.phone.replace(/[^\d+]/g, '')}?&body=${encodeURIComponent(`I'm walking to ${to?.name} with Stroll${walk ? `, arriving around ${clock(walk.secondsLeft)}` : ''}.`)}`}
+                  style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '0 16px', minHeight: 52, color: 'var(--label)', fontSize: 17, textDecoration: 'none', boxShadow: `inset 0 0.5px 0 ${SEP}` }}>
+                  <Icon name="message" size={20} color={TINT} /> Text {contact.label || 'my contact'} my route
+                </a>
+              )}
+            </div>
+            <PrimaryButton onClick={() => setSos(false)} color="#fff" style={{ marginTop: 12, color: 'var(--label)' }}>Cancel</PrimaryButton>
+          </div>
+        </div>
+      )}
+
+      {/* ---------- toast ---------- */}
+      {toast && (
+        <div role="status" className="glass" style={{ position: 'absolute', left: 16, right: 16, margin: '0 auto', width: 'fit-content', maxWidth: 'calc(100% - 32px)', top: phase === 'walking' ? 112 : 72, zIndex: 70, borderRadius: 999, padding: '9px 16px', fontSize: 15, fontWeight: 500, textAlign: 'center', animation: 'hpDrop .3s ease-out' }}>
+          {toast}
+        </div>
+      )}
+
+      {/* ---------- sheet ---------- */}
+      {phase === 'explore' && detent !== 'tall' && (
+        <img src={avatarSrc || MASCOT} alt="" aria-hidden="true" className="hp-mascot"
+          style={{ position: 'absolute', right: 14, bottom: DETENTS[detent] - 30, height: 104, width: 'auto', zIndex: 31, pointerEvents: 'none', transition: 'bottom 420ms cubic-bezier(.2,.9,.25,1.08)' }} />
+      )}
+
+      {phase !== 'walking' && (
+        <Sheet detent={detent} onDetent={setDetent} tint={phase === 'explore'}
+          label={phase === 'preview' ? 'Route options' : phase === 'arrived' ? 'Walk complete' : phase === 'explore' ? 'Explore' : 'Search places'}>
+
+          {phase === 'explore' && (
+            <HomeSheet userName={userName} me={me.coord} upcoming={upcoming} upcomingCount={upcomingCount} onSeeAll={onSeeAllPlans}
+              onSearch={() => openSearch('to')}
+              onPlan={() => onPlan?.()}
+              onWalkPlan={onWalkPlan} onEditPlan={onEditPlan}
+              recents={recents} onRecent={(p) => choosePlace(p, 'to')}
+              onRoute={({ from: f, to: t }) => { if (!t) return; setFrom(f || null); setTo(t); setAdded([]); setSelected('shortest'); setPhase('preview'); setDetent('medium') }} />
+          )}
+
+          {phase === 'search' && (
+            <>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <label style={{ flex: 1, height: 44, borderRadius: 999, background: 'var(--fill)', display: 'flex', alignItems: 'center', gap: 8, padding: '0 14px', color: LABEL2 }}>
+                  <Icon name="search" size={18} />
+                  <input autoFocus value={query} onChange={(e) => setQuery(e.target.value)} placeholder={searchFor === 'from' ? 'Start from…' : 'Search places or addresses'}
+                    aria-label="Search places" autoComplete="off" autoCorrect="off" spellCheck={false} data-1p-ignore data-lpignore="true" name="hp-place-search" type="search"
+                    style={{ flex: 1, border: 'none', background: 'transparent', fontSize: 17, color: 'var(--label)', outline: 'none', minWidth: 0 }} />
+                </label>
+                <button onClick={() => { if (to) { setPhase('preview'); setDetent('medium') } else { setPhase('explore'); setDetent('small') } }}
+                  style={{ border: 'none', background: 'none', color: colors.textPink, fontSize: 17, cursor: 'pointer', padding: 0, transform: 'none' }}>Cancel</button>
+              </div>
+
+              {searchFor === 'from' && (
+                <PlaceRow place={{ name: 'My location', subtitle: me.real ? 'Where you are now' : 'Demo spot downtown', kind: 'locateFill' }} onClick={() => choosePlace({ isMe: true })} />
+              )}
+
+              {(() => {
+                const mine = curatedMatches(query).slice(0, query ? 4 : 6)
+                return mine.length > 0 && (
+                  <>
+                    <SectionLabel>{query ? 'Stroll spots' : 'Suggested'}</SectionLabel>
+                    {mine.map((p, i) => <PlaceRow key={p.id} place={p} from={me.coord} last={i === mine.length - 1} onClick={() => choosePlace(p)} />)}
+                  </>
+                )
+              })()}
+
+              {!query && recents.length > 0 && (
+                <>
+                  <SectionLabel>Recent</SectionLabel>
+                  {recents.map((p, i) => <PlaceRow key={p.name} place={{ ...p, kind: 'history' }} from={me.coord} last={i === recents.length - 1} onClick={() => choosePlace(p)} />)}
+                </>
+              )}
+
+              {query.trim().length >= 2 && (
+                <>
+                  <SectionLabel>Places</SectionLabel>
+                  {searching && results.length === 0 && <div style={{ padding: '14px 0', color: LABEL2, fontSize: 15 }}>Searching…</div>}
+                  {!searching && results.length === 0 && <div role="status" style={{ padding: '14px 0', color: LABEL2, fontSize: 15 }}>{searchFailed ? 'Can’t search right now. Check your connection, or pick a suggested place.' : 'No places found near San José'}</div>}
+                  {results.map((p, i) => <PlaceRow key={p.id} place={p} from={me.coord} last={i === results.length - 1} onClick={() => choosePlace(p)} />)}
+                </>
+              )}
+            </>
+          )}
+
+          {phase === 'preview' && to && (
+            <>
+              <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <h2 style={{ margin: 0, fontSize: 22, fontWeight: 700, letterSpacing: -0.2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{to.name}</h2>
+                  <button onClick={() => openSearch('from')} style={{ border: 'none', background: 'none', padding: 0, marginTop: 2, fontSize: 15, color: LABEL2, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4, transform: 'none' }}>
+                    From <span style={{ color: colors.textPink, fontWeight: 500 }}>{originName}</span>
+                  </button>
+                </div>
+                <button onClick={closeTrip} aria-label="Close route" className="hp-press"
+                  style={{ width: 30, height: 30, borderRadius: 999, border: 'none', background: 'var(--fill)', color: LABEL2, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0, cursor: 'pointer', flexShrink: 0 }}>
+                  <Icon name="close" size={14} stroke={2.6} />
+                </button>
+              </div>
+
+              <div role="radiogroup" aria-label="Route style" style={{ display: 'flex', gap: 8, marginTop: 14 }}>
+                {ROUTE_ORDER.map((t) => {
+                  const r = routes?.[t]
+                  const on = t === selected
+                  const s = ROUTE_STYLES[t]
+                  return (
+                    <button key={t} role="radio" aria-checked={on} onClick={() => setSelected(t)} className="hp-press"
+                      style={{ flex: 1, minWidth: 0, borderRadius: 16, padding: '10px 10px 9px', textAlign: 'left', cursor: 'pointer', border: 'none', background: on ? `${s.color}1A` : 'var(--fill)', boxShadow: on ? `inset 0 0 0 2px ${s.color}` : 'none' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 13, fontWeight: 600, color: on ? 'var(--label)' : LABEL2 }}>
+                        <span style={{ width: 8, height: 8, borderRadius: 999, background: s.color }} /> {s.label}
+                      </div>
+                      <div style={{ fontSize: 22, fontWeight: 700, letterSpacing: -0.3, marginTop: 4, color: 'var(--label)' }}>
+                        {r ? formatMinutes(r.seconds) : <span className="hp-skeleton" style={{ display: 'inline-block', width: 54, height: 20, borderRadius: 6 }} />}
+                      </div>
+                      <div style={{ fontSize: 13, color: LABEL2 }}>{r ? formatDistance(r.meters) : '\u00A0'}</div>
+                    </button>
+                  )
+                })}
+              </div>
+
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 12, fontSize: 15, color: LABEL2 }}>
+                <span style={{ display: 'flex', flexShrink: 0 }}>
+                  {AVATARS.map((a, i) => <img key={i} src={a} alt="" style={{ width: 22, height: 22, borderRadius: 999, border: '2px solid var(--card)', marginLeft: i ? -7 : 0, background: 'var(--bg)' }} />)}
+                </span>
+                <span>{8 + ROUTE_ORDER.indexOf(selected) * 3} neighbors walking · {style.blurb}</span>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 6, fontSize: 15, color: 'var(--label-strong)' }}>
+                <Icon name="shield" size={18} color="#34C759" /> {style.safety}
+              </div>
+
+              {routeError && <div style={{ marginTop: 8, fontSize: 13, color: 'var(--warn-text)' }}>Directions are offline, so this is a straight-line estimate.</div>}
+
+              <div style={{ display: 'flex', gap: 10, marginTop: 14 }}>
+                <PrimaryButton onClick={startWalk} disabled={!route} style={{ flex: 1 }}>
+                  <Icon name="walk" size={20} /> {route ? 'Start walking' : 'Finding routes…'}
+                </PrimaryButton>
+                <PrimaryButton onClick={() => onPlan?.({ from: from || { isMe: true, name: 'My location', coord: me.coord }, to })} color="rgba(255,77,158,0.12)"
+                  style={{ width: 'auto', flex: '0 0 auto', padding: '0 18px', color: colors.textPink }}>
+                  <Icon name="calendar" size={18} /> Plan
+                </PrimaryButton>
+              </div>
+
+              {ideas.length > 0 && (
+                <>
+                  <SectionLabel>Stops along the way</SectionLabel>
+                  <div style={{ background: 'var(--card)', borderRadius: 14, padding: '0 14px', boxShadow: '0 0 0 0.5px rgba(0,0,0,0.08)' }}>
+                    {ideas.map((s, i) => {
+                      const on = isAdded(s)
+                      return (
+                        <div key={s.id} style={{ display: 'flex', alignItems: 'center', gap: 12, minHeight: 56, boxShadow: i < ideas.length - 1 ? `inset 0 -0.5px 0 ${SEP}` : 'none' }}>
+                          <span style={{ width: 32, height: 32, borderRadius: 999, background: on ? style.color : `${style.color}1F`, color: on ? '#fff' : style.color, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><Icon name={s.kind} size={17} /></span>
+                          <div style={{ flex: 1, minWidth: 0 }}>
+                            <div style={{ fontSize: 17 }}>{s.label}</div>
+                            <div style={{ fontSize: 13, color: LABEL2 }}>+{s.tokens} tokens</div>
+                          </div>
+                          <button onClick={() => toggleStop(s)} aria-label={on ? `Remove ${s.label}` : `Add ${s.label}`} className="hp-press"
+                            style={{ width: 32, height: 32, borderRadius: 999, border: 'none', background: on ? style.color : 'var(--fill)', color: on ? '#fff' : 'var(--label)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0, cursor: 'pointer' }}>
+                            <Icon name={on ? 'check' : 'plus'} size={16} stroke={2.6} />
+                          </button>
+                        </div>
+                      )
+                    })}
+                  </div>
+                </>
+              )}
+            </>
+          )}
+
+          {phase === 'arrived' && route && (
+            <div style={{ textAlign: 'center' }}>
+              <img src={confettiSvg} alt="" style={{ width: 110, height: 110, margin: '-6px auto 0', display: 'block', animation: 'hpPop .6s cubic-bezier(.2,.9,.25,1.3)' }} />
+              <h2 style={{ margin: '2px 0 2px', fontSize: 28, fontWeight: 700, letterSpacing: -0.3 }}>You made it!</h2>
+              <div style={{ fontSize: 15, color: LABEL2 }}>{originName} to {to?.name}</div>
+              <div style={{ display: 'flex', background: 'var(--card)', borderRadius: 18, marginTop: 14, boxShadow: '0 0 0 0.5px rgba(0,0,0,0.08)' }}>
+                {[
+                  [formatMinutes(route.seconds), 'walk'],
+                  [formatDistance(route.meters), 'distance'],
+                  [`${visited.length}`, visited.length === 1 ? 'stop' : 'stops'],
+                  [`+${10 + added.filter((s) => visited.includes(s.id)).reduce((n, s) => n + s.tokens, 0)}`, 'tokens'],
+                ].map(([v, l], i) => (
+                  <div key={l} style={{ flex: 1, padding: '12px 4px', boxShadow: i ? `inset 0.5px 0 0 ${SEP}` : 'none' }}>
+                    <div style={{ fontSize: 20, fontWeight: 700 }}>{v}</div>
+                    <div style={{ fontSize: 12, color: LABEL2 }}>{l}</div>
+                  </div>
+                ))}
+              </div>
+              <div style={{ display: 'flex', gap: 10, marginTop: 14 }}>
+                <PrimaryButton onClick={saveWalk} color={saved ? 'var(--fill-strong)' : 'rgba(255,77,158,0.12)'} style={{ color: saved ? '#8E8E93' : colors.textPink }}>
+                  <Icon name={saved ? 'check' : 'plus'} size={18} /> {saved ? 'Saved' : 'Save walk'}
+                </PrimaryButton>
+                <PrimaryButton onClick={shareWalk} color="var(--fill)" style={{ color: 'var(--label)' }}>
+                  <Icon name="share" size={18} /> Share
+                </PrimaryButton>
+              </div>
+              <PrimaryButton onClick={closeTrip} style={{ marginTop: 10 }}>Done</PrimaryButton>
+            </div>
+          )}
+        </Sheet>
       )}
     </div>
   )
